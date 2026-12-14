@@ -112,7 +112,9 @@ export function decodeBoundedJson(bytes: Uint8Array, label: string, limit: numbe
   }
   try {
     scanJson(text);
-    return { value: JSON.parse(text) };
+    // Contract counters are mathematical integers. JSON serializes -0 as 0, so
+    // normalize before either execution or replay can observe a signed zero.
+    return { value: JSON.parse(text, (_key, value: unknown) => Object.is(value, -0) ? 0 : value) };
   } catch (error) {
     if (error instanceof JsonError) return { diagnostic: error.diagnostic };
     if (error instanceof SyntaxError) return { diagnostic: { code: "malformed-json", path: "", message: "Invalid JSON document" } };

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "branching-1023",
+  "facts": {
+    "branch1": { "type": "bool", "initial": false },
+    "branch2": { "type": "bool", "initial": false },
+    "branch3": { "type": "bool", "initial": false },
+    "branch4": { "type": "bool", "initial": false },
+    "branch5": { "type": "bool", "initial": false },
+    "branch6": { "type": "bool", "initial": false },
+    "branch7": { "type": "bool", "initial": false },
+    "branch8": { "type": "bool", "initial": false },
+    "branch9": { "type": "bool", "initial": false }
+  },
+  "tools": {
+    "write1": { "kind": "write", "requires": [], "effects": [["set", "branch1", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write2": { "kind": "write", "requires": [], "effects": [["set", "branch2", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write3": { "kind": "write", "requires": [], "effects": [["set", "branch3", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write4": { "kind": "write", "requires": [], "effects": [["set", "branch4", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write5": { "kind": "write", "requires": [], "effects": [["set", "branch5", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write6": { "kind": "write", "requires": [], "effects": [["set", "branch6", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write7": { "kind": "write", "requires": [], "effects": [["set", "branch7", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write8": { "kind": "write", "requires": [], "effects": [["set", "branch8", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] },
+    "write9": { "kind": "write", "requires": [], "effects": [["set", "branch9", true]], "deduplication": "absent",
+      "outcomes": [{ "id": "APPLIED", "observe": "NEXT", "apply": true }, { "id": "NO_EFFECT", "observe": "NEXT", "apply": false }] }
+  },
+  "start": "step1",
+  "steps": {
+    "step1": { "tool": "write1", "operation": "branch:1", "on": { "NEXT": "step2" } },
+    "step2": { "tool": "write2", "operation": "branch:2", "on": { "NEXT": "step3" } },
+    "step3": { "tool": "write3", "operation": "branch:3", "on": { "NEXT": "step4" } },
+    "step4": { "tool": "write4", "operation": "branch:4", "on": { "NEXT": "step5" } },
+    "step5": { "tool": "write5", "operation": "branch:5", "on": { "NEXT": "step6" } },
+    "step6": { "tool": "write6", "operation": "branch:6", "on": { "NEXT": "step7" } },
+    "step7": { "tool": "write7", "operation": "branch:7", "on": { "NEXT": "step8" } },
+    "step8": { "tool": "write8", "operation": "branch:8", "on": { "NEXT": "step9" } },
+    "step9": { "tool": "write9", "operation": "branch:9", "on": { "NEXT": "done" } }
+  },
+  "terminals": { "done": "success" },
+  "invariants": [{ "id": "COMPLETION_REQUIRES_NEXT", "at": "done", "require": [["eq", "$observation", "NEXT"]] }],
+  "bounds": { "maxTransitions": 9, "maxStates": 1023, "faults": {} }
+}

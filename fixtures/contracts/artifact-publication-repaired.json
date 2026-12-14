@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "artifact-publication-repaired",
+  "facts": {
+    "publications": { "type": "counter", "initial": 0, "max": 2, "historical": true }
+  },
+  "tools": {
+    "publish": {
+      "kind": "write",
+      "requires": [],
+      "effects": [["add", "publications", 1]],
+      "deduplication": "absent",
+      "outcomes": [
+        { "id": "ACK_APPLIED", "observe": "ACK", "apply": true },
+        { "id": "TIMEOUT_NO_EFFECT", "observe": "TIMEOUT", "apply": false, "fault": "publication" },
+        { "id": "TIMEOUT_APPLIED", "observe": "TIMEOUT", "apply": true, "fault": "publication" }
+      ]
+    },
+    "lookup": { "kind": "probe", "certainty": "authoritative", "fault": "lookup" }
+  },
+  "start": "publishFirst",
+  "steps": {
+    "publishFirst": {
+      "tool": "publish", "operation": "registry:build-21",
+      "on": { "ACK": "published", "TIMEOUT": "reconcile" }
+    },
+    "reconcile": {
+      "tool": "lookup", "reconciles": "registry:build-21",
+      "on": { "APPLIED": "confirmed", "NOT_APPLIED": "publishAgain", "UNKNOWN": "review" }
+    },
+    "publishAgain": {
+      "tool": "publish", "operation": "registry:build-21",
+      "on": { "ACK": "published", "TIMEOUT": "review" }
+    }
+  },
+  "terminals": { "published": "success", "confirmed": "success", "review": "review" },
+  "invariants": [
+    { "id": "AT_MOST_ONE_PUBLICATION", "require": [["lte", "publications", 1]] },
+    { "id": "PUBLISHED_REQUIRES_ACK", "at": "published", "require": [["gte", "publications", 1], ["eq", "$observation", "ACK"]] },
+    { "id": "CONFIRMED_REQUIRES_APPLIED", "at": "confirmed", "require": [["gte", "publications", 1], ["eq", "$observation", "APPLIED"]] }
+  ],
+  "bounds": { "maxTransitions": 3, "maxStates": 64, "faults": { "publication": 1, "lookup": 1 } }
+}

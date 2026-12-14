@@ -57,3 +57,14 @@ node src/cli.ts replay fixtures/warehouse-abort.json docs/evidence/warehouse-res
 ```
 
 The first two analyses exit `1` for duplicate restock and residual inventory hold. The repaired analysis exits `0` for a bounded safety pass. The unknown guarantee analysis exits `2` for conditional risk. A proven counterexample can still be reported when a separate branch has been cut off by the state cap. Check `search.stateLimitReached` for that distinction. The report shows fulfillment, confirmed compensated abort, and paths that stop for review. The [warehouse oracle](docs/warehouse-experiment.md) defines each outcome.
+
+## Publication reconciliation and verification
+
+```sh
+node src/cli.ts analyze-contract fixtures/contracts/artifact-publication-repaired.json
+node src/cli.ts replay-contract fixtures/contracts/artifact-publication-unsafe.json docs/evidence/declarative-artifact-publication.json
+node --test test/differential.test.ts test/artifact-publication.test.ts test/resource.test.ts
+node scripts/benchmark.ts
+```
+
+The publication example retries after an authoritative result of `NOT_APPLIED`. It confirms an applied publication without retrying and leaves unavailable or unknown lookups for review. The unsafe variant retries even when lookup confirmed publication. See the [publication oracle](docs/artifact-publication-oracle.md) and [differential method](docs/differential-method.md). Benchmark timings and memory samples are separate from canonical analyzer reports.

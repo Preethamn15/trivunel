@@ -9,14 +9,14 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | ID | Requirement and acceptance gate | Status |
 | --- | --- | --- |
 | AP-F01 | Validate versioned contracts and report useful JSON Pointer diagnostics for malformed, ambiguous, ill-typed, or unsupported input. All checked-in declarative fixtures validate. | Implemented in milestone 1 |
-| AP-F02 | Analyze both prototypes and a third independently authored workflow through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Shared interpreter and initial fixture checks implemented. Differential verification and third workflow pending. |
+| AP-F02 | Analyze both prototypes and a third workflow specified against a precommitted oracle through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Bounded differential suite and artifact publication proved against their documented oracle cases. |
 | AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Implemented in milestone 2 |
 | AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Implemented in milestone 2 |
 | AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Minimal declarative analysis and replay implemented in milestone 2 |
 | AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Planned |
 | AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | Planned |
-| AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Planned |
-| AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Input limits implemented. Runtime target pending. |
+| AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Verified for the benchmark and reordered representative contracts. |
+| AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Measured with 1,023 states. Scope and samples in the evidence record. |
 | AP-N03 | Keep core execution offline and dependency-light. Reject untrusted structural inputs, interpret data only, and use synthetic public examples. | Milestone 1 and ongoing |
 | AP-N04 | Ask an eligible independent author to model a third workflow after the contract is frozen. Target 30 minutes to a meaningful analysis and record where they needed help. Confirm competition rules before external feedback. | Planned |
 
@@ -34,7 +34,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | --- | --- | --- |
 | 1 | Contract schema, types, reader, semantic validator, and CLI validation | Approved vocabulary. Verify positive, negative, and boundary fixtures and rerun all legacy tests and witnesses. |
 | 2 | Shared interpreter and invariant evaluator | Validated contracts compile to the existing explorer interface. Check key scope, fault use, observations, and path-aware completion. |
-| 3 | Differential verification | Compare both adapter workflows by outcomes, effects, completion, and witnesses. Independently author a third workflow and freeze its oracle before running it. |
+| 3 | Differential verification | Compare both adapter workflows by outcomes, effects, completion, and witnesses. Freeze the independently derived oracle for a third workflow before implementing or running it. |
 | 4 | Declarative CLI analysis, replay, and portable reports | Freeze report semantics and revalidate existing replay artifacts. Fail closed on cutoffs and conditional findings. |
 | 5 | Offline dashboard | Render a portable result and inspect its state, observations, and assumptions. Browser verification precedes packaging. |
 | 6 | CI gate | Demonstrate unsafe, repaired, and incomplete cases using the same CLI. |

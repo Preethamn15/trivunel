@@ -1,0 +1,95 @@
+{
+  "environment": {
+    "node": "v24.22.0",
+    "os": "Darwin",
+    "release": "27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M5",
+    "logicalCpus": 10,
+    "availableParallelism": 10,
+    "ramMiB": 16384
+  },
+  "measurement": "Validation, compilation, exploration and report construction in one process. Excludes file reads, CLI startup, and report serialization from the timer. Memory is sampled at trial boundaries and is process-wide.",
+  "results": [
+    {
+      "path": "contracts/voucher-repaired.json",
+      "runs": 20,
+      "warmups": 3,
+      "states": 6,
+      "verdict": "pass-within-bounds",
+      "milliseconds": {
+        "min": 0.209,
+        "p50": 0.33,
+        "p95": 0.686,
+        "max": 0.915
+      },
+      "sampledProcessMiB": {
+        "rssBefore": 94.5,
+        "rssMax": 98.7,
+        "heapBefore": 11.31,
+        "heapMax": 11.91
+      },
+      "reportSha256": "df230aef759e90b1bb8e90c249672a209f66db5fe93b18a5b8928390e4e7fc8c"
+    },
+    {
+      "path": "contracts/warehouse.json",
+      "runs": 20,
+      "warmups": 3,
+      "states": 15,
+      "verdict": "violation",
+      "milliseconds": {
+        "min": 0.405,
+        "p50": 0.47,
+        "p95": 0.726,
+        "max": 0.819
+      },
+      "sampledProcessMiB": {
+        "rssBefore": 98.97,
+        "rssMax": 99.16,
+        "heapBefore": 11.86,
+        "heapMax": 12.06
+      },
+      "reportSha256": "8b526685b2f05b0bcaaad85c6ff8252228fef57c4e3b3822ead4ab6af18c7dfe"
+    },
+    {
+      "path": "contracts/artifact-publication-repaired.json",
+      "runs": 20,
+      "warmups": 3,
+      "states": 9,
+      "verdict": "pass-within-bounds",
+      "milliseconds": {
+        "min": 0.203,
+        "p50": 0.23,
+        "p95": 0.349,
+        "max": 0.466
+      },
+      "sampledProcessMiB": {
+        "rssBefore": 99.23,
+        "rssMax": 99.41,
+        "heapBefore": 11.85,
+        "heapMax": 12.17
+      },
+      "reportSha256": "24a6895a15c84d9a00b5a49360161253c08fa84dd0c10bf805a3b5ebe527b52c"
+    },
+    {
+      "path": "benchmarks/branching-1023.json",
+      "runs": 20,
+      "warmups": 3,
+      "states": 1023,
+      "verdict": "pass-within-bounds",
+      "milliseconds": {
+        "min": 4.968,
+        "p50": 5.501,
+        "p95": 6.462,
+        "max": 7.679
+      },
+      "sampledProcessMiB": {
+        "rssBefore": 107.56,
+        "rssMax": 131.02,
+        "heapBefore": 17.47,
+        "heapMax": 27.64
+      },
+      "reportSha256": "0e31a6e87554d0e06dc0dbc41227d101e4c6c93f797977f1e71d8fff03b16780"
+    }
+  ]
+}

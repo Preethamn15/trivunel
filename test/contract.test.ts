@@ -8,7 +8,8 @@ import { validateContract } from "../src/contract.ts";
 import { CONTRACT_LIMITS, CONTRACT_SCHEMA_V1 } from "../src/contract-schema.ts";
 
 const examples = new URL("../fixtures/contracts/", import.meta.url);
-const names = ["voucher-repaired", "voucher-unknown", "voucher", "warehouse-abort", "warehouse-repaired", "warehouse-unknown", "warehouse"];
+const names = ["artifact-publication-repaired", "artifact-publication-unsafe", "artifact-publication-unknown",
+  "voucher-repaired", "voucher-unknown", "voucher", "warehouse-abort", "warehouse-repaired", "warehouse-unknown", "warehouse"];
 
 function fixture(name = "voucher-repaired") {
   // Use ordinary JSON here so negative tests can deliberately break the contract shape.
@@ -45,7 +46,7 @@ function withProbe() {
   return value;
 }
 
-test("all seven declarative fixtures validate, including intentionally unsafe policies", () => {
+test("all ten declarative fixtures validate, including intentionally unsafe policies", () => {
   const files = readdirSync(examples).filter((name) => name.endsWith(".json")).sort();
   assert.deepEqual(files, names.map((name) => `${name}.json`).sort());
   for (const file of files) {

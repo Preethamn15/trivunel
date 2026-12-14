@@ -1,0 +1,144 @@
+{
+  "formatVersion": 2,
+  "contractHash": "11bc813869d7043ebf63bf0f77a56b7c26b89e231f3d5e736b5fc92dc9351a21",
+  "semanticsVersion": "1.0.0",
+  "proof": {
+    "formatVersion": 1,
+    "checkerVersion": "0.1.0",
+    "modelHash": "a3bb9f29c978cf07b3630ef63ea1096665d48042297af0fffe896b41addf5f2e",
+    "basis": "declared-contract",
+    "invariant": "invariant/AT_MOST_ONE_PUBLICATION",
+    "trace": {
+      "initial": {
+        "assumptionWorld": "world-1",
+        "world": {
+          "facts": {},
+          "history": {
+            "publications": 0
+          },
+          "appliedOperations": [],
+          "appliedRequests": []
+        },
+        "controller": {
+          "position": {
+            "kind": "step",
+            "id": "publishFirst",
+            "attempts": 0
+          },
+          "observation": "NONE",
+          "operationAttempts": {}
+        },
+        "remainingFaults": {
+          "lookup": 1,
+          "publication": 1
+        },
+        "hasViolation": false
+      },
+      "steps": [
+        {
+          "transition": "publishFirst/outcome/TIMEOUT_APPLIED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {},
+              "history": {
+                "publications": 1
+              },
+              "appliedOperations": [
+                "registry:build-21"
+              ],
+              "appliedRequests": [
+                "[\"registry:build-21\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "step",
+                "id": "reconcile",
+                "attempts": 0
+              },
+              "observation": "TIMEOUT",
+              "operationAttempts": {
+                "registry:build-21": 1
+              }
+            },
+            "remainingFaults": {
+              "lookup": 1,
+              "publication": 0
+            },
+            "hasViolation": false
+          }
+        },
+        {
+          "transition": "reconcile/probe/APPLIED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {},
+              "history": {
+                "publications": 1
+              },
+              "appliedOperations": [
+                "registry:build-21"
+              ],
+              "appliedRequests": [
+                "[\"registry:build-21\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "step",
+                "id": "publishAgain",
+                "attempts": 0
+              },
+              "observation": "APPLIED",
+              "operationAttempts": {
+                "registry:build-21": 1
+              }
+            },
+            "remainingFaults": {
+              "lookup": 1,
+              "publication": 0
+            },
+            "hasViolation": false
+          }
+        },
+        {
+          "transition": "publishAgain/outcome/ACK_APPLIED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {},
+              "history": {
+                "publications": 2
+              },
+              "appliedOperations": [
+                "registry:build-21"
+              ],
+              "appliedRequests": [
+                "[\"registry:build-21\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "terminal",
+                "id": "published",
+                "classification": "success"
+              },
+              "observation": "ACK",
+              "operationAttempts": {
+                "registry:build-21": 2
+              }
+            },
+            "remainingFaults": {
+              "lookup": 1,
+              "publication": 0
+            },
+            "hasViolation": true
+          }
+        }
+      ]
+    },
+    "checksum": "087526bb31248b6cc9fadbe3aed341bc6b8fcd4ca63319c2695900dd51e88f34"
+  }
+}

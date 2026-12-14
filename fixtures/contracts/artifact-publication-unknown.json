@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "artifact-publication-unknown",
+  "facts": {
+    "publications": { "type": "counter", "initial": 0, "max": 2, "historical": true }
+  },
+  "tools": {
+    "publish": {
+      "kind": "write",
+      "requires": [],
+      "effects": [["add", "publications", 1]],
+      "deduplication": "absent",
+      "outcomes": [
+        { "id": "ACK_APPLIED", "observe": "ACK", "apply": true },
+        { "id": "TIMEOUT_NO_EFFECT", "observe": "TIMEOUT", "apply": false, "fault": "publication" },
+        { "id": "TIMEOUT_APPLIED", "observe": "TIMEOUT", "apply": true, "fault": "publication" }
+      ]
+    },
+    "lookup": { "kind": "probe", "certainty": "unknown" }
+  },
+  "start": "publishFirst",
+  "steps": {
+    "publishFirst": {
+      "tool": "publish", "operation": "registry:build-21",
+      "on": { "ACK": "published", "TIMEOUT": "reconcile" }
+    },
+    "reconcile": {
+      "tool": "lookup", "reconciles": "registry:build-21",
+      "on": { "UNKNOWN": "review" }
+    }
+  },
+  "terminals": { "published": "success", "review": "review" },
+  "invariants": [
+    { "id": "AT_MOST_ONE_PUBLICATION", "require": [["lte", "publications", 1]] },
+    { "id": "PUBLISHED_REQUIRES_ACK", "at": "published", "require": [["gte", "publications", 1], ["eq", "$observation", "ACK"]] }
+  ],
+  "bounds": { "maxTransitions": 3, "maxStates": 64, "faults": { "publication": 1 } }
+}
