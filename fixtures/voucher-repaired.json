@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "workflow": "voucher-issuance",
+  "orderId": "O-17",
+  "retry": "same-key",
+  "deduplication": "declared",
+  "bounds": { "maxAttempts": 2, "maxFaults": 1, "maxTransitions": 4, "maxStates": 100 }
+}

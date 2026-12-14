@@ -1,0 +1,86 @@
+{
+  "formatVersion": 1,
+  "checkerVersion": "0.1.0",
+  "modelHash": "cc124783ae05dedd301d7bd184797c72d42d4c3417c64f982cb21f52b77641ca",
+  "basis": "declared-contract",
+  "invariant": "AT_MOST_ONE_VOUCHER",
+  "trace": {
+    "initial": {
+      "world": {
+        "provider": "absent",
+        "issuedKeys": []
+      },
+      "controller": {
+        "phase": "PREPARE",
+        "observation": "NONE",
+        "attempts": 0
+      },
+      "analysis": {
+        "faults": 0,
+        "firstOutcome": null
+      }
+    },
+    "steps": [
+      {
+        "transition": "prepare",
+        "state": {
+          "world": {
+            "provider": "absent",
+            "issuedKeys": []
+          },
+          "controller": {
+            "phase": "ISSUE",
+            "observation": "NONE",
+            "attempts": 0
+          },
+          "analysis": {
+            "faults": 0,
+            "firstOutcome": null
+          }
+        }
+      },
+      {
+        "transition": "issue/1/TIMEOUT_APPLIED",
+        "state": {
+          "world": {
+            "provider": "absent",
+            "issuedKeys": [
+              "voucher:O-17"
+            ]
+          },
+          "controller": {
+            "phase": "ISSUE",
+            "observation": "TIMEOUT",
+            "attempts": 1
+          },
+          "analysis": {
+            "faults": 1,
+            "firstOutcome": "TIMEOUT_APPLIED"
+          }
+        }
+      },
+      {
+        "transition": "issue/2/ACK_APPLIED",
+        "state": {
+          "world": {
+            "provider": "absent",
+            "issuedKeys": [
+              "voucher:O-17",
+              "voucher:O-17"
+            ]
+          },
+          "controller": {
+            "phase": "COMPLETE",
+            "observation": "ACK",
+            "attempts": 2
+          },
+          "analysis": {
+            "faults": 1,
+            "firstOutcome": "TIMEOUT_APPLIED"
+          }
+        }
+      }
+    ]
+  },
+  "checksum": "c7441e475131cd755bf7aa7965bc336e98a5c3edd544a7ec7b25ac051cd07c0b"
+}
