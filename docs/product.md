@@ -9,10 +9,10 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | ID | Requirement and acceptance gate | Status |
 | --- | --- | --- |
 | AP-F01 | Validate versioned contracts and report useful JSON Pointer diagnostics for malformed, ambiguous, ill-typed, or unsupported input. All checked-in declarative fixtures validate. | Implemented in milestone 1 |
-| AP-F02 | Analyze both prototypes and a third independently authored workflow through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Planned |
-| AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Prototype only |
-| AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Prototype only |
-| AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Prototype only |
+| AP-F02 | Analyze both prototypes and a third independently authored workflow through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Shared interpreter and initial fixture checks implemented. Differential verification and third workflow pending. |
+| AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Implemented in milestone 2 |
+| AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Implemented in milestone 2 |
+| AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Minimal declarative analysis and replay implemented in milestone 2 |
 | AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Planned |
 | AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | Planned |
 | AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Planned |
@@ -23,8 +23,8 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 ## Boundaries and decisions
 
 - **CLI-first and local-first.** Node 24 and TypeScript suit the existing prototypes. Reuse the Node test runner. Use a local static report viewer built with React and TypeScript subject to later review. A service, database, and paid inference are unnecessary for this scope.
-- **Data contract before interpretation.** Keep one authored structural schema. Derive TypeScript types from it and expose a machine-readable JSON Schema. Semantic checks handle facts, graph routing, and operation ownership. The first milestone ends at validation.
-- **Preserve the explorer and evidence.** Later, compile a valid contract to `StateModel` for the existing breadth-first search. Leave legacy prototype replay available while developing the declarative path. Bind new witnesses to versioned semantics and validated contract content.
+- **Data contract before interpretation.** Keep one authored structural schema. Derive TypeScript types from it and expose a machine-readable JSON Schema. Semantic checks handle facts, graph routing, and operation ownership before interpretation.
+- **Preserve the explorer and evidence.** Compile valid contracts to `StateModel` for the existing breadth-first search. Legacy prototype replay remains available. Declarative witnesses bind versioned semantics and validated contract content.
 - **MVP.** Closed JSON vocabulary, sequential workflows with bounded retries, explicit effect and observation modeling, key assumptions, compensation, read-only reconciliation, invariants, portable reports, offline reviewer dashboard, and a CI example. Defer MCP, visual authoring, diff views, arbitrary contracts over code, and workflow generation.
 - **Unsupported.** No live action execution, unbounded or parallel workflows, late commits, crash recovery, expiry of deduplication keys, partial application within one outcome, dynamic payloads, or inference of real provider conformance. See [Contract v1](contract-v1.md) for what the model can express.
 

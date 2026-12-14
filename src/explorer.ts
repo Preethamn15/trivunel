@@ -34,11 +34,13 @@ function traceTo<State>(visit: Visit<State>): Trace<State> {
 export function explore<State, Terminal extends string, Invariant extends string>(
   model: StateModel<State, Terminal, Invariant>,
   bounds: SearchBounds,
+  findingGroup?: (state: State, invariant: Invariant) => string,
 ) {
   const queue: Visit<State>[] = [];
   const seen = new Set<string>();
   const terminalStates: { result: Terminal; state: State }[] = [];
   const findings: { invariant: Invariant; visit: Visit<State> }[] = [];
+  const seenFindings = new Set<string>();
   let stateLimitReached = false;
   let horizonFrontier = 0;
   let deduplicatedTransitions = 0;
@@ -60,7 +62,14 @@ export function explore<State, Terminal extends string, Invariant extends string
   for (const state of model.initial) enqueue(state, null, null);
   for (let index = 0; index < queue.length; index++) {
     const visit = queue[index];
-    for (const invariant of model.violations(visit.state)) findings.push({ invariant, visit });
+    for (const invariant of model.violations(visit.state)) {
+      const group = findingGroup?.(visit.state, invariant);
+      if (group !== undefined) {
+        if (seenFindings.has(group)) continue;
+        seenFindings.add(group);
+      }
+      findings.push({ invariant, visit });
+    }
 
     const terminal = model.terminal(visit.state);
     if (terminal !== null) {

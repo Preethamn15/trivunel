@@ -1,6 +1,7 @@
 import { closeSync, openSync, readSync, writeFileSync } from "node:fs";
 import { CONTRACT_LIMITS, CONTRACT_SCHEMA_V1 } from "./contract-schema.ts";
 import { validateContract } from "./contract.ts";
+import { analyzeDeclarative, DECLARATIVE_WITNESS_LIMIT, replayDeclarative } from "./declarative.ts";
 import { isRecord } from "./model-input.ts";
 import { analyzeVoucher, replayVoucher } from "./voucher.ts";
 import { analyzeWarehouse, replayWarehouse } from "./warehouse.ts";
@@ -55,10 +56,11 @@ function main(args: string[]): void {
     }
     return;
   }
-  if (command === "analyze" && modelPath &&
+  if ((command === "analyze" || command === "analyze-contract") && modelPath &&
       (args.length === 2 || (args.length === 4 && option === "--export" && outputPath))) {
-    const model = readJson(modelPath);
-    const analysis = modelAdapter(model).analyze(model);
+    const model = command === "analyze" ? readJson(modelPath) : null;
+    const analysis = command === "analyze-contract" ? analyzeDeclarative(readInput(modelPath, CONTRACT_LIMITS.bytes))
+      : modelAdapter(model).analyze(model);
     if (outputPath) {
       const witness = analysis.safety.counterexample;
       if (!witness) throw new Error("Analysis found no counterexample to export");
@@ -78,7 +80,11 @@ function main(args: string[]): void {
     printJson(modelAdapter(model).replay(model, readJson(option)));
     return;
   }
-  throw new Error("Usage: node src/cli.ts schema | validate CONTRACT | analyze MODEL [--export NEW_WITNESS] | replay MODEL WITNESS");
+  if (command === "replay-contract" && args.length === 3 && modelPath && option) {
+    printJson(replayDeclarative(readInput(modelPath, CONTRACT_LIMITS.bytes), readInput(option, DECLARATIVE_WITNESS_LIMIT)));
+    return;
+  }
+  throw new Error("Usage: node src/cli.ts schema | validate CONTRACT | analyze MODEL [--export WITNESS] | replay MODEL WITNESS | analyze-contract CONTRACT [--export WITNESS] | replay-contract CONTRACT WITNESS");
 }
 
 try {

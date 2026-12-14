@@ -10,7 +10,17 @@ node src/cli.ts validate fixtures/contracts/voucher-repaired.json
 node src/cli.ts validate fixtures/contracts/warehouse-unknown.json
 ```
 
-`schema` prints the editor-readable structural JSON Schema. `validate` also checks raw input and cross-references. It prints JSON and exits `0` on success or `2` on invalid input. The unsafe, repaired, and unknown-guarantee examples in `fixtures/contracts/` are accepted as well-formed contracts. The CLI currently analyzes only the legacy prototype fixtures. See the [contract semantics](docs/contract-v1.md) and [product requirements](docs/product.md).
+`schema` prints the editor-readable structural JSON Schema. `validate` also checks raw input and cross-references. It prints JSON and exits `0` on success or `2` on invalid input. The unsafe, repaired, and unknown-guarantee examples in `fixtures/contracts/` are accepted as well-formed contracts. See the [contract semantics](docs/contract-v1.md) and [product requirements](docs/product.md).
+
+## Scope of declarative analysis and replay
+
+```sh
+node src/cli.ts analyze-contract fixtures/contracts/voucher-repaired.json
+node src/cli.ts analyze-contract fixtures/contracts/warehouse-unknown.json
+node src/cli.ts replay-contract fixtures/contracts/voucher.json docs/evidence/declarative-voucher.json
+```
+
+`analyze-contract` exits `0` for a bounded pass, `1` for a witnessed violation across all modeled worlds, and `2` for a conditional finding, incomplete run, or input error. A bounded pass can include review terminals. Use the terminal classification and `validCompletion` together. The optional `--export NEW_WITNESS` writes the first shortest discovered witness to a new path. Replay checks each transition and the invariant under the same contract hash and interpreter semantics version. It does not re-run the search or certify witness authorship. Original `analyze` and `replay` commands still use the handwritten adapters.
 
 ## Run the experiment
 

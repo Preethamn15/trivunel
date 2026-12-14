@@ -1,6 +1,6 @@
 # AgentPreflight feasibility prototype
 
-AgentPreflight is the internal working title for a local tool that explores how a modeled workflow handles ambiguous external effects. The current milestone freezes and validates the declarative contract. Shared interpretation, the dashboard, and live MCP work require a later milestone.
+AgentPreflight is the internal working title for a local tool that explores how a modeled workflow handles ambiguous external effects. The current milestone implements the declarative interpreter and minimal analysis and replay. Comprehensive differential verification, the production CLI, the dashboard, and live MCP work require later milestones.
 
 - Keep the checker small and dependency-free. Use plain, finite state, explicit tool guarantees, immutable transitions, and stable outcome ordering. Separate external effects from the workflow's observations. Evaluate invariants on every reached state, and report completion reachability separately.
 - Check results against the independent oracles in `docs/feasibility-experiment.md` and `docs/warehouse-experiment.md`. Exercise both timeout variants, resource cutoffs, and export/replay rejection paths. Run `node --test`, strict TypeScript checking, and the documented CLI demos before recording a verified milestone. Describe results in terms of the exact model and bounds.

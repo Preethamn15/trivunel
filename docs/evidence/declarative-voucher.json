@@ -1,0 +1,154 @@
+{
+  "formatVersion": 2,
+  "contractHash": "b4a85a082e89bfbd34a75cea2e44beabd83419a413108f3f82f9839a2295d036",
+  "semanticsVersion": "1.0.0",
+  "proof": {
+    "formatVersion": 1,
+    "checkerVersion": "0.1.0",
+    "modelHash": "4f9f5fd955611c2981959a4100608286fecfdc85d208eea0d53cb15efdf2e118",
+    "basis": "declared-contract",
+    "invariant": "invariant/AT_MOST_ONE_VOUCHER",
+    "trace": {
+      "initial": {
+        "assumptionWorld": "world-1",
+        "world": {
+          "facts": {
+            "prepared": false
+          },
+          "history": {
+            "issued": 0
+          },
+          "appliedOperations": [],
+          "appliedRequests": []
+        },
+        "controller": {
+          "position": {
+            "kind": "step",
+            "id": "prepare",
+            "attempts": 0
+          },
+          "observation": "NONE",
+          "operationAttempts": {}
+        },
+        "remainingFaults": {
+          "issue": 1
+        },
+        "hasViolation": false
+      },
+      "steps": [
+        {
+          "transition": "prepare/outcome/PREPARED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {
+                "prepared": true
+              },
+              "history": {
+                "issued": 0
+              },
+              "appliedOperations": [
+                "prepare:O-17"
+              ],
+              "appliedRequests": [
+                "[\"prepare:O-17\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "step",
+                "id": "issue",
+                "attempts": 0
+              },
+              "observation": "PREPARED",
+              "operationAttempts": {
+                "prepare:O-17": 1
+              }
+            },
+            "remainingFaults": {
+              "issue": 1
+            },
+            "hasViolation": false
+          }
+        },
+        {
+          "transition": "issue/outcome/TIMEOUT_APPLIED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {
+                "prepared": true
+              },
+              "history": {
+                "issued": 1
+              },
+              "appliedOperations": [
+                "prepare:O-17",
+                "voucher:O-17"
+              ],
+              "appliedRequests": [
+                "[\"prepare:O-17\",1]",
+                "[\"voucher:O-17\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "step",
+                "id": "issue",
+                "attempts": 1
+              },
+              "observation": "TIMEOUT",
+              "operationAttempts": {
+                "prepare:O-17": 1,
+                "voucher:O-17": 1
+              }
+            },
+            "remainingFaults": {
+              "issue": 0
+            },
+            "hasViolation": false
+          }
+        },
+        {
+          "transition": "issue/outcome/ACK_APPLIED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {
+                "prepared": true
+              },
+              "history": {
+                "issued": 2
+              },
+              "appliedOperations": [
+                "prepare:O-17",
+                "voucher:O-17"
+              ],
+              "appliedRequests": [
+                "[\"prepare:O-17\",1]",
+                "[\"voucher:O-17\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "terminal",
+                "id": "complete",
+                "classification": "success"
+              },
+              "observation": "ACK",
+              "operationAttempts": {
+                "prepare:O-17": 1,
+                "voucher:O-17": 2
+              }
+            },
+            "remainingFaults": {
+              "issue": 0
+            },
+            "hasViolation": true
+          }
+        }
+      ]
+    },
+    "checksum": "368550beb0758c50aa34070e8a90f9a625a77748dbc1d83ae453dfc08f5ea397"
+  }
+}

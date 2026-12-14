@@ -1,0 +1,202 @@
+{
+  "formatVersion": 2,
+  "contractHash": "dea4900992ec9a193bb0a8048cfa0a22488e0acf9d0c79bf6fa1c2641915dff7",
+  "semanticsVersion": "1.0.0",
+  "proof": {
+    "formatVersion": 1,
+    "checkerVersion": "0.1.0",
+    "modelHash": "679e21996569e9bc1dac7f45bd7a8c2893ec317865a8dcfb920e33aa8aa2ee1c",
+    "basis": "declared-contract",
+    "invariant": "invariant/NO_DUPLICATE_RESTOCK",
+    "trace": {
+      "initial": {
+        "assumptionWorld": "world-1",
+        "world": {
+          "facts": {
+            "available": 1,
+            "courierBooked": false,
+            "holdActive": false
+          },
+          "history": {
+            "restockCredits": 0
+          },
+          "appliedOperations": [],
+          "appliedRequests": []
+        },
+        "controller": {
+          "position": {
+            "kind": "step",
+            "id": "reserve",
+            "attempts": 0
+          },
+          "observation": "NONE",
+          "operationAttempts": {}
+        },
+        "remainingFaults": {
+          "release": 2
+        },
+        "hasViolation": false
+      },
+      "steps": [
+        {
+          "transition": "reserve/outcome/RESERVED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {
+                "available": 0,
+                "courierBooked": false,
+                "holdActive": true
+              },
+              "history": {
+                "restockCredits": 0
+              },
+              "appliedOperations": [
+                "hold:W-21"
+              ],
+              "appliedRequests": [
+                "[\"hold:W-21\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "step",
+                "id": "book",
+                "attempts": 0
+              },
+              "observation": "RESERVED",
+              "operationAttempts": {
+                "hold:W-21": 1
+              }
+            },
+            "remainingFaults": {
+              "release": 2
+            },
+            "hasViolation": false
+          }
+        },
+        {
+          "transition": "book/outcome/REJECTED_NO_EFFECT",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {
+                "available": 0,
+                "courierBooked": false,
+                "holdActive": true
+              },
+              "history": {
+                "restockCredits": 0
+              },
+              "appliedOperations": [
+                "hold:W-21"
+              ],
+              "appliedRequests": [
+                "[\"hold:W-21\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "step",
+                "id": "release",
+                "attempts": 0
+              },
+              "observation": "BOOKING_REJECTED",
+              "operationAttempts": {
+                "booking:W-21": 1,
+                "hold:W-21": 1
+              }
+            },
+            "remainingFaults": {
+              "release": 2
+            },
+            "hasViolation": false
+          }
+        },
+        {
+          "transition": "release/outcome/TIMEOUT_APPLIED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {
+                "available": 1,
+                "courierBooked": false,
+                "holdActive": false
+              },
+              "history": {
+                "restockCredits": 1
+              },
+              "appliedOperations": [
+                "hold:W-21",
+                "release:W-21"
+              ],
+              "appliedRequests": [
+                "[\"hold:W-21\",1]",
+                "[\"release:W-21\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "step",
+                "id": "release",
+                "attempts": 1
+              },
+              "observation": "RELEASE_TIMEOUT",
+              "operationAttempts": {
+                "booking:W-21": 1,
+                "hold:W-21": 1,
+                "release:W-21": 1
+              }
+            },
+            "remainingFaults": {
+              "release": 1
+            },
+            "hasViolation": false
+          }
+        },
+        {
+          "transition": "release/outcome/ACK_APPLIED",
+          "state": {
+            "assumptionWorld": "world-1",
+            "world": {
+              "facts": {
+                "available": 2,
+                "courierBooked": false,
+                "holdActive": false
+              },
+              "history": {
+                "restockCredits": 2
+              },
+              "appliedOperations": [
+                "hold:W-21",
+                "release:W-21"
+              ],
+              "appliedRequests": [
+                "[\"hold:W-21\",1]",
+                "[\"release:W-21\",1]"
+              ]
+            },
+            "controller": {
+              "position": {
+                "kind": "terminal",
+                "id": "aborted",
+                "classification": "compensated"
+              },
+              "observation": "RELEASE_ACK",
+              "operationAttempts": {
+                "booking:W-21": 1,
+                "hold:W-21": 1,
+                "release:W-21": 2
+              }
+            },
+            "remainingFaults": {
+              "release": 1
+            },
+            "hasViolation": true
+          }
+        }
+      ]
+    },
+    "checksum": "9d7dd0fe6e96199576127e7342a88f3aa5a8da5aa908821a07f14b6848d7e639"
+  }
+}

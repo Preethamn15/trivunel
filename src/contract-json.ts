@@ -98,9 +98,9 @@ function scanJson(text: string): void {
   if (index !== text.length) fail("", "Unexpected content after JSON value");
 }
 
-export function decodeContract(bytes: Uint8Array): { value: unknown } | { diagnostic: ContractDiagnostic } {
-  if (bytes.byteLength > CONTRACT_LIMITS.bytes) {
-    return { diagnostic: { code: "input-limit", path: "", message: "Contract exceeds 256 KiB" } };
+export function decodeBoundedJson(bytes: Uint8Array, label: string, limit: number): { value: unknown } | { diagnostic: ContractDiagnostic } {
+  if (bytes.byteLength > limit) {
+    return { diagnostic: { code: "input-limit", path: "", message: `${label} exceeds ${limit / 1024} KiB` } };
   }
   let text: string;
   try {
@@ -108,7 +108,7 @@ export function decodeContract(bytes: Uint8Array): { value: unknown } | { diagno
     text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
   } catch (error) {
     if (!(error instanceof TypeError)) throw error;
-    return { diagnostic: { code: "invalid-utf8", path: "", message: "Contract must use valid UTF-8" } };
+    return { diagnostic: { code: "invalid-utf8", path: "", message: `${label} must use valid UTF-8` } };
   }
   try {
     scanJson(text);
@@ -118,4 +118,8 @@ export function decodeContract(bytes: Uint8Array): { value: unknown } | { diagno
     if (error instanceof SyntaxError) return { diagnostic: { code: "malformed-json", path: "", message: "Invalid JSON document" } };
     throw error;
   }
+}
+
+export function decodeContract(bytes: Uint8Array) {
+  return decodeBoundedJson(bytes, "Contract", CONTRACT_LIMITS.bytes);
 }
