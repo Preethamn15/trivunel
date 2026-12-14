@@ -99,3 +99,29 @@ The two-transition horizon reached a live compensation frontier and found no com
 - **Next contract boundary.** Both models appear expressible with one finite declarative format covering typed current facts and append-only effects, observation-only controller guards, named outcomes with explicit world effects, per-operation keys and retry budgets, alternate assumptions, and terminal invariants. Define canonical serialization and transition IDs as part of that format. Both models still have handwritten transitions, keys, and completion summaries. The tests support a contract-engine experiment, not a claim that a shared interpreter has been implemented or verified.
 
 **GO for a minimal declarative contract engine, pending user review.** Use these two prewritten oracles and preserved replay artifacts as the acceptance bar for the next phase. The warehouse fixture still assumes definitive booking outcomes, one order, no concurrent actors, stable keys, and no late commits or crashes. Keep the full product paused.
+
+## Third session — milestone 1 contract specification and validation
+
+**Objective:** freeze and validate the declarative contract vocabulary before implementing the shared interpreter. The actual selected model identifier and reasoning effort still require manual confirmation. Neither was observable in this session. Codex used read-only workspace inspection, controlled edits, the shell for test and CLI verification, the locally available TypeScript compiler, and local Git. Implementation was performed in this session without delegation. Official lifecycle-stage names are still pending confirmation.
+
+### Decisions and artifacts
+
+- [Product requirements, architecture, and roadmap](product.md) distinguish milestone 1 from the planned interpreter, report, dashboard, and CI work. The internal submission target remains January 10, 2027.
+- [Contract v1](contract-v1.md) freezes invocation precondition checks, the separation of effects and acknowledgments, shared operation identity and deduplication, named fault budgets, and explicit compensation and reconciliation. It specifies plain integer notation so rounding during JSON decoding cannot turn a fractional token into an apparently valid integer.
+- `src/contract-schema.ts` is the authored structural definition and derives the TypeScript types. `src/contract-json.ts` checks bounded raw input before JSON decoding can discard duplicate keys. `src/contract-structure.ts`, `src/contract-semantics.ts`, `src/contract-diagnostics.ts`, and `src/contract.ts` handle validation and JSON Pointer diagnostics. `src/cli.ts` adds `schema` and `validate` while keeping legacy commands available.
+- `fixtures/contracts/` contains seven declarative voucher and warehouse fixtures, including unsafe, repaired, and unknown guarantees. `test/contract.test.ts` adds 25 tests. No dependencies were introduced. Strict checking used TypeScript 6.0.3 already available in the VS Code installation and existing local Node type declarations.
+
+### Commands and results
+
+| Check | Observed result |
+| --- | --- |
+| `git status --short --branch`, `git log`, and inspection of `AGENTS.md` | Clean baseline on `main` at `0008c62`. |
+| Baseline `node --test`, TypeScript API strict no-emit check, and the three legacy `node src/cli.ts replay` runs | 28 tests passed, eight TypeScript files passed, and all three legacy witnesses reproduced their invariant failures. |
+| `node --test` after implementation | 53 passed, 0 failed, 0 skipped, including all 28 existing tests. |
+| `for contract in fixtures/contracts/*.json; do node src/cli.ts validate "$contract"; done` and `node src/cli.ts schema` | Seven fixture validations succeeded. The CLI exported the v1 structural schema. Validation rejects byte, depth, and assumption cutoffs, ambiguous JSON keys and numbers, and invalid graph and tool relationships. |
+| `git diff 0008c62 --exit-code -- src/explorer.ts src/voucher.ts src/warehouse.ts src/witness.ts docs/evidence` | No changes to the explorer, legacy adapters, replay core, or committed witnesses. All three legacy replays repeated their baseline checksums. |
+| `git archive --format=tar b14ea4c` into an isolated temporary directory, followed by tests, strict no-emit check, seven fixture validations, schema emission, and three replays | 53 passed, 0 failed, 0 skipped. Strict TypeScript checking passed for 15 files. All seven fixtures validated, and the three legacy witnesses replayed with identical checksums. |
+
+`7ebcfd0` records the approved requirements and contract decisions. `b14ea4c` records the validator, fixtures, tests, and run instructions. The local Git identity warning from the previous milestone still applies before publication.
+
+**GO for implementing the shared interpreter after review.** Validation proves well-formed input and the specified static checks. It does not establish that declarative outcomes match the handwritten adapters or that any provider honors its guarantee. Keep both independent oracles and the legacy witnesses as the differential acceptance bar. Runtime state exhaustion, application effects, canonical analysis reports, and declarative replay are subsequent work. The contract language remains bounded and excludes concurrent calls, late commits, expiry, and crashes.
