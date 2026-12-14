@@ -55,3 +55,47 @@ On paper, this fits the same engine interface for initial states, successors, id
 The voucher proof is bounded to one order, one controller, one fault in the standard fixture, and a declared matching-key lifetime covering the run. It excludes late commits, concurrency, provider inconsistency, expiry, and process crashes. A declared provider guarantee is an input assumption. The prototype cannot verify that a real provider implements it. No live tools, external infrastructure, or paid APIs were used.
 
 **GO on the bounded engine approach.** The required experiment passed against the independent oracle. Before broadening the product, verify that a second executable workflow fits a shared contract design without changing the checker. The next phase requires user review.
+
+## Second session — warehouse generalization
+
+The objective was to validate a second workflow through the same checker. The selected model identifier and reasoning effort both require manual confirmation. Neither setting was observable in this session. Codex used workspace inspection and editing, shell execution, a bundled TypeScript compiler in no-emit mode, and local Git. No dependencies or external services were used. The official lifecycle labels remain pending confirmation.
+
+### Milestones and checks
+
+| Command or artifact | Observed result |
+| --- | --- |
+| `git status --short --branch`, `git log`, `git remote -v`, and inspection of `AGENTS.md` | Clean baseline `main` at `7c3e856`, three local commits, no remotes. |
+| Baseline `node --test`, strict no-emit check, and `node src/cli.ts replay fixtures/voucher.json docs/evidence/voucher-counterexample.json` | 15 tests passed, strict TypeScript 6.0.3 passed for four files, and voucher replay reproduced `AT_MOST_ONE_VOUCHER`. |
+| [Warehouse oracle](warehouse-experiment.md) | The paper specification and oracle were committed in `eb66997` before writing the adapter. |
+| `node --test` and `node --test test/voucher.test.ts` | 28 combined tests passed, 0 failed or skipped. The isolated original suite passed all 15 tests. The warehouse suite covers the hand-derived retry histories and their distinct terminal projection, unsafe abort, state and horizon cutoffs, and replay checks. |
+| Strict TypeScript 6.0.3 check via the local VS Code compiler API and existing Node declarations | An initial test-helper narrowing error was corrected. All eight TypeScript files passed the final strict no-emit check. |
+| `node src/cli.ts analyze` on all four warehouse fixtures and temporary retry, stop, and bounds controls | The inline CLI comparison matched the oracle controls. The repaired model showed acknowledged recovery after both first-timeout variants. Exit codes were `1` for violations, `2` for conditional risk or incomplete exploration, and `0` for the bounded safety passes. |
+| Warehouse CLI export and replay, with tamper and cross-workflow checks | Both exported witnesses replayed with exit `0`. An edited world snapshot and a voucher witness supplied to the warehouse model both returned exit `2`. |
+| `git diff 7c3e856 --exit-code -- src/explorer.ts docs/evidence/voucher-counterexample.json` | The explorer and original voucher witness are byte-for-byte identical to baseline. The tests also regenerate the same voucher witness bytes. |
+| `git archive --format=tar c3ddcb2` followed by clean-export tests, type checking, and all three committed replays | 28 tests passed. Strict no-emit checking passed for eight files. The voucher witness and both warehouse witnesses reproduced their invariant failures. |
+| `git log --format='%ae%n%ce'` with address classification | The history uses a machine-derived local address in both author and committer metadata. A public clone may expose the machine name and local account information. Inspect or update identity before public release. Existing commits were not changed or rewritten. |
+
+### Results at the declared warehouse bounds
+
+The counts are distinct explored states and distinct terminal states. An invalid terminal is counted separately from valid fulfillment, valid compensated abort, or a stop for review.
+
+| Model | Safety | States | Fulfilled | Compensated abort | Review | Invalid terminal |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same-key retry without deduplication | Violation | 20 | 1 | 3 | 8 | 2 |
+| Abort on unconfirmed release | Violation | 8 | 1 | 1 | 0 | 3 |
+| Same-key retry with declared deduplication | Pass within bounds | 19 | 1 | 4 | 8 | 0 |
+| Same-key retry with unknown deduplication | Conditional risk | 39 | 2 | 7 | 16 | 2 |
+| Stop for review with unknown deduplication | Pass within bounds | 16 | 2 | 2 | 6 | 0 |
+| Fresh retry key with declared deduplication | Violation | 20 | 1 | 3 | 8 | 2 |
+
+The two-transition horizon reached a live compensation frontier and found no compensated abort within the horizon. The one-state cap reported `incomplete` and both completion types were undetermined. Both [duplicate restock](evidence/warehouse-duplicate-counterexample.json) and [residual hold](evidence/warehouse-residual-counterexample.json) witnesses were generated from the CLI and committed with the adapter in `c3ddcb2`.
+
+### Engineering review and contract implications
+
+- **Exploration and deduplication.** The FIFO traversal and `StateModel` interface are unchanged. Voucher and warehouse use separate domain adapters. The warehouse key contains provider behavior, current state, historical credit keys, controller state, and fault budget. It retains first-release labels for outcome coverage. After an initial committed timeout, a second pre-effect timeout and a timed-out deduplicated reply converge in the declared-provider run. Their world state, observation, history, and remaining resources match. A first timeout in the before-effect world and one in the after-effect world remain distinct despite identical controller observations. The repaired run observed one deduplicated transition.
+- **Observation and conclusions.** The recovery policy uses only the observed outcome, the attempt count, and configured policy. Provider behavior affects the simulated world and historical credits. A definite rejection applies to that attempt and cannot clear an earlier ambiguous result. A terminal abort without an acknowledged release is invalid even when the hold was in fact cleared. Completion in the warehouse summary requires a terminal outcome with no violations. That suffices here because the only non-terminal safety failure, a duplicate historical credit, persists for the rest of the run. A future model with recoverable invariant violations will need path-aware success semantics.
+- **Bounds and unknown guarantees.** Attempt and fault limits are part of the domain model. The explorer applies transition and state limits independent of the domain. A transition-bound pass applies only to that horizon. A state-cap cutoff can leave unknown branches, even if a known counterexample already establishes a failure. The two provider alternatives are fixed within each trace. Conditional risk requires the weaker modeled alternative for this fixture. A safe stop for review does not establish successful compensation or verify provider behavior.
+- **Replay and validity.** Both adapters now use the same normalized-model hash, witness envelope, step reconstruction, and checksum verification. Replay rejects transitions beyond a terminal or prior violation. It validates the steps under the declared model and does not certify authorship or independently prove shortest length. Fixture routing lives in the CLI, outside exploration.
+- **Next contract boundary.** Both models appear expressible with one finite declarative format covering typed current facts and append-only effects, observation-only controller guards, named outcomes with explicit world effects, per-operation keys and retry budgets, alternate assumptions, and terminal invariants. Define canonical serialization and transition IDs as part of that format. Both models still have handwritten transitions, keys, and completion summaries. The tests support a contract-engine experiment, not a claim that a shared interpreter has been implemented or verified.
+
+**GO for a minimal declarative contract engine, pending user review.** Use these two prewritten oracles and preserved replay artifacts as the acceptance bar for the next phase. The warehouse fixture still assumes definitive booking outcomes, one order, no concurrent actors, stable keys, and no late commits or crashes. Keep the full product paused.
