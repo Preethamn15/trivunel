@@ -125,3 +125,50 @@ The two-transition horizon reached a live compensation frontier and found no com
 `7ebcfd0` records the approved requirements and contract decisions. `b14ea4c` records the validator, fixtures, tests, and run instructions. The local Git identity warning from the previous milestone still applies before publication.
 
 **GO for implementing the shared interpreter after review.** Validation proves well-formed input and the specified static checks. It does not establish that declarative outcomes match the handwritten adapters or that any provider honors its guarantee. Keep both independent oracles and the legacy witnesses as the differential acceptance bar. Runtime state exhaustion, application effects, canonical analysis reports, and declarative replay are subsequent work. The contract language remains bounded and excludes concurrent calls, late commits, expiry, and crashes.
+
+## Fourth session — milestone 2 shared declarative interpreter
+
+**Objective:** interpret validated v1 contracts through the existing `StateModel` interface and initially verify the seven declarative fixtures. The selected model identifier and reasoning effort remain unobservable and require manual confirmation. Codex used workspace inspection and edits, local shell tests, the locally available TypeScript compiler, CLI runs, Git, and a temporary archive for independent clean-export verification. No dependencies were added and no modeled tools were executed.
+
+### Implementation decisions and review
+
+- `src/interpreter.ts` compiles current and historical facts, visible observations, operation-wide key sequences, step-local retry counts, fault pools, and fixed provider alternatives to `StateModel`. The router uses observations and retry state. World facts are visible to applicability checks, invariant checks, modeled effects, and the explicitly authoritative probe. An unknown probe emits `UNKNOWN`. The warehouse booking rejection is untagged and therefore consumes no compensation fault.
+- Invocation preconditions run before deduplication. They can block a call without dispatching or charging a fault. Applying outcomes record request and operation membership, and known duplicate requests still use the selected observation and consume tagged faults. Compensators use an explicit write and preserve historical effects. The two return paths after a lost acknowledgment and before-effect timeout can therefore diverge when deduplication is absent and converge after a repair.
+- Counter overflow and underflow leave the prior external world and observation intact and stop the path with an explicit diagnostic. The modeled attempt and tagged fault remain recorded. A live horizon, state cap, or incomplete runtime path blocks a pass. A discovered failure still survives an incomplete search. An overall violation can span different failing rules in different worlds. A rule witnessed in a subset of worlds is conditional.
+- The state key includes persistent prior-violation history, preventing a recovered-looking state from merging into a valid completion if its path violated an invariant earlier. Terminal reachability is reported by assumption world. Review terminals never count as successful or compensated completion. Repaired warehouse cases can still reach review after compensation faults exhaust attempts.
+- The explorer change is limited to optional retention of the first finding per caller-supplied group. The declarative caller groups by assumption world and rule. Admission, traversal, invariant evaluation, terminal collection, and legacy finding retention keep their existing behavior. This bounds redundant trace materialization without pruned outcomes.
+- `src/declarative.ts` reports coverage and world-specific findings and binds the shortest exported witness to a normalized contract hash and interpreter semantics version `1.0.0`. Replay checks the transition snapshots and the named invariant. The digest checks integrity and is not a signature or an independent shortest-path search. `analyze-contract` and `replay-contract` are additive milestone CLI commands.
+
+### Observed fixture results
+
+All seven searches completed within their declared bounds. The observed verdicts and witness lengths matched the previously committed [voucher oracle](feasibility-experiment.md) and [warehouse oracle](warehouse-experiment.md). Initial verification does not establish full differential equivalence.
+
+| Fixture | Declarative result | States, declarative / handwritten | First shortest witness |
+| --- | --- | ---: | --- |
+| Voucher unsafe | Violation | 7 / 7 | Duplicate voucher, 3 transitions |
+| Voucher repaired | Pass within bounds | 6 / 7 | Both timeout histories can complete with one issuance |
+| Voucher unknown | Conditional risk | 13 / 14 | Duplicate voucher in the absent alternative only, 3 transitions |
+| Warehouse unsafe | Violation | 15 / 20 | Duplicate restock, 4 transitions |
+| Warehouse repaired | Pass within bounds | 13 / 19 | Both first-timeout histories can compensate with one credit. Other histories reach review. |
+| Warehouse unknown | Conditional risk | 28 / 39 | Duplicate restock in the absent alternative only, 4 transitions |
+| Warehouse abort | Violation | 8 / 8 | Abort with residual hold, 3 transitions. A separate finding flags abort without a release acknowledgment. |
+
+The handwritten adapters retain the first outcome for reporting, which keeps some converging histories as separate states. The declarative key omits that reporting-only label. It retains distinct worlds, current and historical facts, budgets, observations, operation identities, and prior violation history. Consequently, raw state and terminal counts differ. Both repaired timeout histories are exercised explicitly so convergence cannot hide a missed recovery. Full projected-state and path comparison remains a next-milestone task.
+
+Exported and replayed the [duplicate voucher](evidence/declarative-voucher.json), [duplicate restock](evidence/declarative-warehouse-duplicate.json), and [residual hold](evidence/declarative-warehouse-residual.json) witnesses. The original three legacy witnesses and both adapter source files remain byte-for-byte at the baseline versions.
+
+### Commands and verification
+
+| Check | Observed result |
+| --- | --- |
+| `git status --short --branch`, `git log`, and review of `AGENTS.md`, `docs/product.md`, and `docs/contract-v1.md` | Clean baseline at `fd597bc`. |
+| Baseline `node --test`, strict no-emit check, all seven `validate` calls, and three legacy `replay` calls | 53 tests passed. Strict TypeScript 6.0.3 passed for 15 files. The contracts validated and the three legacy hashes matched. |
+| `node --test test/declarative.test.ts` during development and final `node --test` | Final total 76 passed, 0 failed, 0 skipped, including the 53 baseline tests and 23 interpreter tests. Controls include counter overflow and underflow, an unsupported position, horizon and state limits, fresh keys across two sites, and prior-violation merging. |
+| Strict TypeScript 6.0.3 via the existing VS Code compiler API and existing Node declarations | Passed for all 18 TypeScript files. |
+| CLI `analyze-contract` across all seven fixtures, and CLI `analyze` across the seven corresponding handwritten fixtures | Matched initial oracle verdicts and exit codes. Observed differences are recorded above. |
+| CLI `analyze-contract --export` and `replay-contract` on three committed witnesses | Reproduced all three invariants. Tests rejected edited states, duplicate fields, contract and semantics-version mismatches, checksum changes, and export overwrites. |
+| `git archive --format=tar 2754f6e`, temporary clean export, followed by tests, strict no-emit check, fixture validation and analysis, and six replays | 76 tests passed. All 18 files type-checked. Seven fixtures validated and analyzed, and all three declarative and three legacy witnesses replayed. |
+
+`2754f6e` records the interpreter, reporting and replay slice, tests, and generated witnesses. The automatically derived local author identity remains subject to review before any public release.
+
+**GO for comprehensive differential verification after review.** The first seven oracle checks support the shared interpreter. Complete equivalence, a third independently specified workflow, production CLI and reports, dashboard, and release gates are later work. Supported runs are finite, sequential, and assume the declared provider behavior. Concurrent calls, key expiry, late commits, and process crashes remain outside the v1 model.
