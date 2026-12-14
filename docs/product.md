@@ -12,9 +12,9 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | AP-F02 | Analyze both prototypes and a third workflow specified against a precommitted oracle through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Bounded differential suite and artifact publication proved against their documented oracle cases. |
 | AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Implemented in milestone 2 |
 | AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Implemented in milestone 2 |
-| AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Minimal declarative analysis and replay implemented in milestone 2 |
-| AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Planned |
-| AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | Planned |
+| AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Production CLI replays standalone and embedded witnesses in milestone 4. |
+| AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Portable CLI report implemented in milestone 4. Viewer planned. |
+| AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | CLI gate implemented in milestone 4. CI integration planned. |
 | AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Verified for the benchmark and reordered representative contracts. |
 | AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Measured with 1,023 states. Scope and samples in the evidence record. |
 | AP-N03 | Keep core execution offline and dependency-light. Reject untrusted structural inputs, interpret data only, and use synthetic public examples. | Milestone 1 and ongoing |

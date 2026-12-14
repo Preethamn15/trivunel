@@ -334,7 +334,7 @@ test("four independent unknown guarantees fit the cap but a fifth is rejected", 
   rejected(value, "assumption-limit", "/tools/stage4/deduplication");
 });
 
-test("CLI emits the same structural schema, validates files, and refuses to analyze new contracts", (t) => {
+test("CLI retains structural validation and analyzes versioned declarative contracts", (t) => {
   function call(...args: string[]) {
     return spawnSync(process.execPath, ["src/cli.ts", ...args], { encoding: "utf8" });
   }
@@ -356,5 +356,7 @@ test("CLI emits the same structural schema, validates files, and refuses to anal
   const limit = call("validate", big);
   assert.equal(limit.status, 2);
   assert.equal(JSON.parse(limit.stdout).diagnostics[0].code, "input-limit");
-  assert.equal(call("analyze", path).status, 2);
+  const analysis = call("analyze", path, "--json");
+  assert.equal(analysis.status, 0, analysis.stderr);
+  assert.equal(JSON.parse(analysis.stdout).verdict, "pass-within-bounds");
 });

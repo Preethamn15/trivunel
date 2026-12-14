@@ -40,4 +40,4 @@ The analyzed status is separate from coverage. A finding witnessed in only some 
 
 The shared explorer can retain the first finding per caller-supplied group without changing state visitation. Declarative analysis groups by rule and assumption world, exposes the shortest length and affected worlds for each rule, and exports the overall first shortest witness. Replay reconstructs the stored path and checks its named rule, model binding, and checksum. It does not validate shortest length by another search.
 
-The validated v1 fixtures encode the voucher and warehouse oracle scenarios. No semantic equivalence is claimed before differential verification. Concurrency, late effects, partial atomic updates, crashes, dynamic payloads, key expiry, and provider inconsistency remain outside v1.
+The v1 voucher and warehouse fixtures passed the documented bounded differential checks against the handwritten adapters. See the [differential method](differential-method.md) and the [portable report format](portable-report-v1.md). Concurrency, late effects, partial atomic updates, crashes, dynamic payloads, key expiry, and provider inconsistency remain outside v1.

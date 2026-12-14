@@ -2,10 +2,11 @@ import { decodeBoundedJson } from "./contract-json.ts";
 import type { ContractV1 } from "./contract-schema.ts";
 import { validateContract } from "./contract.ts";
 import { explore } from "./explorer.ts";
+import type { SearchBounds } from "./explorer.ts";
 import { compileContract } from "./interpreter.ts";
 import type { RuntimeDiagnostic } from "./interpreter.ts";
 import { isRecord, matchesKeys } from "./model-input.ts";
-import { hashJson, makeCounterexample, replayCounterexample } from "./witness.ts";
+import { hashJson, makeCounterexample, replayCounterexample, WitnessError } from "./witness.ts";
 
 export const INTERPRETER_SEMANTICS_VERSION = "1.0.0";
 export const DECLARATIVE_WITNESS_LIMIT = 1024 * 1024;
@@ -36,10 +37,20 @@ function basis(contract: ContractV1) {
 }
 
 export function analyzeDeclarative(contractBytes: Uint8Array) {
-  const contract = loadContract(contractBytes);
+  return analyzeContract(loadContract(contractBytes));
+}
+
+/** Analyze a validated contract. CLI limits may narrow the search without changing its identity. */
+export function analyzeContract(contract: ContractV1, limits?: SearchBounds) {
   const identity = binding(contract);
+  if (limits && (!Number.isSafeInteger(limits.maxTransitions) || limits.maxTransitions < 1 ||
+      limits.maxTransitions > identity.bounds.maxTransitions || !Number.isSafeInteger(limits.maxStates) ||
+      limits.maxStates < 1 || limits.maxStates > identity.bounds.maxStates)) {
+    throw new RangeError("Analysis limits must be positive integers within the declared bounds");
+  }
+  const bounds = limits ?? identity.bounds;
   const machine = compileContract(contract);
-  const result = explore(machine, identity.bounds, (state, rule) => `${state.assumptionWorld}/${rule}`);
+  const result = explore(machine, bounds, (state, rule) => `${state.assumptionWorld}/${rule}`);
   const byRule = new Map<string, { worlds: string[]; shortestTransitions: number }>();
   const violatingWorlds = new Set<string>();
   for (const { invariant, trace } of result.findings) {
@@ -102,7 +113,7 @@ export function analyzeDeclarative(contractBytes: Uint8Array) {
     contractHash: identity.contractHash,
     semanticsVersion: identity.semanticsVersion,
     assumptions: machine.worlds,
-    bounds: { ...identity.bounds, faults: machine.initial[0].remainingFaults },
+    bounds: { ...bounds, faults: machine.initial[0].remainingFaults },
     coverage: { complete, ...result.search, runtimeDiagnostics: [...runtimeDiagnostics.values()] },
     safety: {
       status,
@@ -116,16 +127,19 @@ export function analyzeDeclarative(contractBytes: Uint8Array) {
 }
 
 export function replayDeclarative(contractBytes: Uint8Array, witnessBytes: Uint8Array) {
-  const contract = loadContract(contractBytes);
+  return replayContract(loadContract(contractBytes), witnessBytes);
+}
+
+export function replayContract(contract: ContractV1, witnessBytes: Uint8Array) {
   const identity = binding(contract);
   const decoded = decodeBoundedJson(witnessBytes, "Witness", DECLARATIVE_WITNESS_LIMIT);
-  if ("diagnostic" in decoded) throw new Error(`Invalid witness JSON: ${decoded.diagnostic.message}`);
+  if ("diagnostic" in decoded) throw new WitnessError(`Invalid witness JSON: ${decoded.diagnostic.message}`);
 
   const { value: witness } = decoded;
   if (!isRecord(witness) || !matchesKeys(witness, ["formatVersion", "contractHash", "semanticsVersion", "proof"]) ||
       witness.formatVersion !== 2 || witness.contractHash !== identity.contractHash ||
       witness.semanticsVersion !== identity.semanticsVersion || !isRecord(witness.proof)) {
-    throw new Error("Invalid declarative witness or mismatched contract or semantics version");
+    throw new WitnessError("Invalid declarative witness or mismatched contract or semantics version");
   }
   const machine = compileContract(contract);
   const target = witness.proof.invariant;
