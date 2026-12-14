@@ -1,0 +1,44 @@
+# Product and architecture
+
+## Who it serves
+
+AgentPreflight helps maintainers review a workflow that changes external state through tools. Authors define a small workflow, provider assumptions, and invariants. Reviewers inspect what the world did alongside what the controller observed. Maintainers edit a recovery policy and use a repeatable gate in CI. The product is a local pre-execution analysis tool. It accepts bounded models and never dispatches the modeled tools.
+
+## Requirements
+
+| ID | Requirement and acceptance gate | Status |
+| --- | --- | --- |
+| AP-F01 | Validate versioned contracts and report useful JSON Pointer diagnostics for malformed, ambiguous, ill-typed, or unsupported input. All checked-in declarative fixtures validate. | Milestone 1 |
+| AP-F02 | Analyze both prototypes and a third independently authored workflow through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Planned |
+| AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Prototype only |
+| AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Prototype only |
+| AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Prototype only |
+| AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Planned |
+| AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | Planned |
+| AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Planned |
+| AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Input limits in milestone 1. Runtime target pending. |
+| AP-N03 | Keep core execution offline and dependency-light. Reject untrusted structural inputs, interpret data only, and use synthetic public examples. | Milestone 1 and ongoing |
+| AP-N04 | Ask an eligible independent author to model a third workflow after the contract is frozen. Target 30 minutes to a meaningful analysis and record where they needed help. Confirm competition rules before external feedback. | Planned |
+
+## Boundaries and decisions
+
+- **CLI-first and local-first.** Node 24 and TypeScript suit the existing prototypes. Reuse the Node test runner. Use a local static report viewer built with React and TypeScript subject to later review. A service, database, and paid inference are unnecessary for this scope.
+- **Data contract before interpretation.** Keep one authored structural schema. Derive TypeScript types from it and expose a machine-readable JSON Schema. Semantic checks handle facts, graph routing, and operation ownership. The first milestone ends at validation.
+- **Preserve the explorer and evidence.** Later, compile a valid contract to `StateModel` for the existing breadth-first search. Leave legacy prototype replay available while developing the declarative path. Bind new witnesses to versioned semantics and validated contract content.
+- **MVP.** Closed JSON vocabulary, sequential workflows with bounded retries, explicit effect and observation modeling, key assumptions, compensation, read-only reconciliation, invariants, portable reports, offline reviewer dashboard, and a CI example. Defer MCP, visual authoring, diff views, arbitrary contracts over code, and workflow generation.
+- **Unsupported.** No live action execution, unbounded or parallel workflows, late commits, crash recovery, expiry of deduplication keys, partial application within one outcome, dynamic payloads, or inference of real provider conformance. See [Contract v1](contract-v1.md) for what the model can express.
+
+## Module responsibilities and milestones
+
+| Order | Deliverable | Dependency and exit check |
+| --- | --- | --- |
+| 1 | Contract schema, types, reader, semantic validator, and CLI validation | Approved vocabulary. Verify positive, negative, and boundary fixtures and rerun all legacy tests and witnesses. |
+| 2 | Shared interpreter and invariant evaluator | Validated contracts compile to the existing explorer interface. Check key scope, fault use, observations, and path-aware completion. |
+| 3 | Differential verification | Compare both adapter workflows by outcomes, effects, completion, and witnesses. Independently author a third workflow and freeze its oracle before running it. |
+| 4 | Declarative CLI analysis, replay, and portable reports | Freeze report semantics and revalidate existing replay artifacts. Fail closed on cutoffs and conditional findings. |
+| 5 | Offline dashboard | Render a portable result and inspect its state, observations, and assumptions. Browser verification precedes packaging. |
+| 6 | CI gate | Demonstrate unsafe, repaired, and incomplete cases using the same CLI. |
+| 7 | Optional read-only MCP | Start only with schedule room after the gate. It runs analysis, never modeled tools. |
+| 8 | Release and evidence | Clean-export tests, replay, packaging, reviewer instructions, and evidence index. Target verification by January 9, 2027 and internal submission on January 10. Drop MCP and trim the dashboard before cutting verification. |
+
+The contract layer is independent of the explorer, the CLI is the process boundary, and the planned browser viewer consumes portable reports rather than reading provider state. Public naming, repository creation, and deployment remain separately approved decisions. Use the supplied rubric and wait for official lifecycle labels before tagging the evidence.
