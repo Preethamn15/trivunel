@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "workflow": "warehouse-compensation",
+  "orderId": "W-21",
+  "recovery": "abort-on-failure",
+  "releaseDeduplication": "declared",
+  "bounds": { "maxReleaseAttempts": 2, "maxReleaseFaults": 2, "maxTransitions": 4, "maxStates": 128 }
+}

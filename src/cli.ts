@@ -1,5 +1,7 @@
 import { closeSync, openSync, readSync, writeFileSync } from "node:fs";
+import { isRecord } from "./model-input.ts";
 import { analyzeVoucher, replayVoucher } from "./voucher.ts";
+import { analyzeWarehouse, replayWarehouse } from "./warehouse.ts";
 
 const MAX_INPUT_BYTES = 1_048_576;
 
@@ -24,11 +26,19 @@ function printJson(value: unknown): void {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
 }
 
+function modelAdapter(model: unknown) {
+  if (isRecord(model) && model.workflow === "warehouse-compensation") {
+    return { analyze: analyzeWarehouse, replay: replayWarehouse };
+  }
+  return { analyze: analyzeVoucher, replay: replayVoucher };
+}
+
 function main(args: string[]): void {
   const [command, modelPath, option, outputPath] = args;
   if (command === "analyze" && modelPath &&
       (args.length === 2 || (args.length === 4 && option === "--export" && outputPath))) {
-    const analysis = analyzeVoucher(readJson(modelPath));
+    const model = readJson(modelPath);
+    const analysis = modelAdapter(model).analyze(model);
     if (outputPath) {
       const witness = analysis.safety.counterexample;
       if (!witness) throw new Error("Analysis found no counterexample to export");
@@ -44,7 +54,8 @@ function main(args: string[]): void {
     return;
   }
   if (command === "replay" && args.length === 3 && modelPath && option) {
-    printJson(replayVoucher(readJson(modelPath), readJson(option)));
+    const model = readJson(modelPath);
+    printJson(modelAdapter(model).replay(model, readJson(option)));
     return;
   }
   throw new Error("Usage: node src/cli.ts analyze MODEL [--export NEW_WITNESS] or node src/cli.ts replay MODEL WITNESS");

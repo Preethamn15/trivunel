@@ -1,9 +1,8 @@
-import { createHash } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
 import { explore } from "./explorer.ts";
-import type { StateModel, Trace } from "./explorer.ts";
+import type { StateModel } from "./explorer.ts";
+import { choice, integer, isRecord, matchesKeys, orderId } from "./model-input.ts";
+import { CHECKER_VERSION, hashJson, makeCounterexample, replayCounterexample } from "./witness.ts";
 
-const CHECKER_VERSION = "0.1.0";
 const OUTCOMES = ["ACK_APPLIED", "TIMEOUT_NO_EFFECT", "TIMEOUT_APPLIED"] as const;
 const RETRY_POLICIES = ["same-key", "fresh-key", "stop-for-review"] as const;
 const GUARANTEES = ["declared", "absent", "unknown"] as const;
@@ -33,36 +32,13 @@ export type VoucherState = {
   analysis: { faults: number; firstOutcome: Outcome | null };
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function matchesKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  return Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
-}
-
-function choice<T extends string>(value: unknown, allowed: readonly T[], name: string): T {
-  const matched = allowed.find((item) => item === value);
-  if (matched === undefined) throw new Error(`${name} must be one of ${allowed.join(", ")}`);
-  return matched;
-}
-
-function integer(value: unknown, min: number, max: number, name: string): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) {
-    throw new Error(`${name} must be an integer from ${min} to ${max}`);
-  }
-  return value;
-}
-
 export function parseVoucherModel(input: unknown): VoucherModel {
   const keys = ["schemaVersion", "workflow", "orderId", "retry", "deduplication", "bounds"];
   if (!isRecord(input) || !matchesKeys(input, keys) || input.schemaVersion !== 1 ||
       input.workflow !== "voucher-issuance") {
     throw new Error("Expected a version 1 voucher-issuance model with the documented fields");
   }
-  if (typeof input.orderId !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(input.orderId)) {
-    throw new Error("orderId must contain 1–64 letters, digits, underscores, or hyphens");
-  }
+  const identifier = orderId(input.orderId);
   const bounds = input.bounds;
   if (!isRecord(bounds) || !matchesKeys(bounds, ["maxAttempts", "maxFaults", "maxTransitions", "maxStates"])) {
     throw new Error("bounds must contain maxAttempts, maxFaults, maxTransitions, and maxStates");
@@ -71,7 +47,7 @@ export function parseVoucherModel(input: unknown): VoucherModel {
   return {
     schemaVersion: 1,
     workflow: "voucher-issuance",
-    orderId: input.orderId,
+    orderId: identifier,
     retry: choice(input.retry, RETRY_POLICIES, "retry"),
     deduplication: choice(input.deduplication, GUARANTEES, "deduplication"),
     bounds: {
@@ -157,24 +133,9 @@ export function voucherMachine(model: VoucherModel): StateModel<VoucherState, Te
   };
 }
 
-function hash(value: unknown): string {
-  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
-}
-
-function makeCounterexample(model: VoucherModel, invariant: Invariant, trace: Trace<VoucherState>) {
-  const body = {
-    formatVersion: 1,
-    checkerVersion: CHECKER_VERSION,
-    modelHash: hash(model),
-    basis: model.deduplication === "unknown" ? "modeled-alternative" : "declared-contract",
-    invariant,
-    trace,
-  };
-  return { ...body, checksum: hash(body) };
-}
-
 export function analyzeVoucher(input: unknown) {
   const model = parseVoucherModel(input);
+  const basis = model.deduplication === "unknown" ? "modeled-alternative" : "declared-contract";
   const machine = voucherMachine(model);
   const result = explore(machine, model.bounds);
   const first = result.findings[0];
@@ -194,13 +155,13 @@ export function analyzeVoucher(input: unknown) {
   const complete = terminals.some(({ outcome }) => outcome === "COMPLETE");
   return {
     checkerVersion: CHECKER_VERSION,
-    modelHash: hash(model),
+    modelHash: hashJson(model),
     model,
     search: result.search,
     safety: {
       status,
       failingProviders: [...failingProviders],
-      counterexample: first ? makeCounterexample(model, first.invariant, first.trace) : null,
+      counterexample: first ? makeCounterexample(model, basis, first.invariant, first.trace) : null,
     },
     completion: {
       reachability: complete ? "reachable" : result.search.stateLimitReached ? "undetermined" : "not-reached-within-bounds",
@@ -211,36 +172,6 @@ export function analyzeVoucher(input: unknown) {
 
 export function replayVoucher(input: unknown, witness: unknown) {
   const model = parseVoucherModel(input);
-  if (!isRecord(witness) || witness.formatVersion !== 1 || witness.checkerVersion !== CHECKER_VERSION ||
-      witness.modelHash !== hash(model) || !isRecord(witness.trace)) {
-    throw new Error("Invalid witness or mismatched model or checker version");
-  }
-  const traceData = witness.trace;
-  const traceSteps = traceData.steps;
-  if (!Array.isArray(traceSteps)) throw new Error("Invalid witness steps");
-  const machine = voucherMachine(model);
-  const initial = machine.initial.find((state) => isDeepStrictEqual(state, traceData.initial));
-  if (!initial || traceSteps.length > model.bounds.maxTransitions || traceSteps.length >= model.bounds.maxStates) {
-    throw new Error("Witness has an invalid initial state or exceeds the model bounds");
-  }
-
-  const trace: Trace<VoucherState> = { initial, steps: [] };
-  let state = initial;
-  for (const [index, step] of traceSteps.entries()) {
-    if (!isRecord(step) || machine.violations(state).length > 0) {
-      throw new Error(`Invalid witness step ${index + 1}`);
-    }
-    const transition = machine.successors(state).find(({ id }) => id === step.transition);
-    if (!transition || !isDeepStrictEqual(transition.state, step.state)) {
-      throw new Error(`Witness does not reproduce transition ${index + 1}`);
-    }
-    trace.steps.push({ transition: transition.id, state: transition.state });
-    state = transition.state;
-  }
-
-  const invariant = machine.violations(state).find((failed) => failed === witness.invariant);
-  if (!invariant) throw new Error("Witness does not violate the stated invariant");
-  const counterexample = makeCounterexample(model, invariant, trace);
-  if (!isDeepStrictEqual(counterexample, witness)) throw new Error("Invalid witness metadata or checksum");
-  return { status: "reproduced", counterexample };
+  const basis = model.deduplication === "unknown" ? "modeled-alternative" : "declared-contract";
+  return replayCounterexample(model, basis, voucherMachine(model), witness);
 }

@@ -1,0 +1,129 @@
+{
+  "formatVersion": 1,
+  "checkerVersion": "0.1.0",
+  "modelHash": "d42fa711dbfca9cc93a8b9bf6341e024328904acb96941f6fb1140580ce48682",
+  "basis": "declared-contract",
+  "invariant": "NO_DUPLICATE_RESTOCK",
+  "trace": {
+    "initial": {
+      "world": {
+        "provider": "absent",
+        "available": 1,
+        "reservationActive": false,
+        "courierBooked": false
+      },
+      "history": {
+        "restockKeys": []
+      },
+      "controller": {
+        "phase": "RESERVE",
+        "observation": "NONE",
+        "releaseAttempts": 0
+      },
+      "analysis": {
+        "releaseFaults": 0,
+        "firstReleaseOutcome": null
+      }
+    },
+    "steps": [
+      {
+        "transition": "reserve",
+        "state": {
+          "world": {
+            "provider": "absent",
+            "available": 0,
+            "reservationActive": true,
+            "courierBooked": false
+          },
+          "history": {
+            "restockKeys": []
+          },
+          "controller": {
+            "phase": "BOOK",
+            "observation": "RESERVED",
+            "releaseAttempts": 0
+          },
+          "analysis": {
+            "releaseFaults": 0,
+            "firstReleaseOutcome": null
+          }
+        }
+      },
+      {
+        "transition": "book/REJECTED_NO_EFFECT",
+        "state": {
+          "world": {
+            "provider": "absent",
+            "available": 0,
+            "reservationActive": true,
+            "courierBooked": false
+          },
+          "history": {
+            "restockKeys": []
+          },
+          "controller": {
+            "phase": "RELEASE",
+            "observation": "BOOKING_REJECTED",
+            "releaseAttempts": 0
+          },
+          "analysis": {
+            "releaseFaults": 0,
+            "firstReleaseOutcome": null
+          }
+        }
+      },
+      {
+        "transition": "release/1/TIMEOUT_APPLIED",
+        "state": {
+          "world": {
+            "provider": "absent",
+            "available": 1,
+            "reservationActive": false,
+            "courierBooked": false
+          },
+          "history": {
+            "restockKeys": [
+              "release:W-21"
+            ]
+          },
+          "controller": {
+            "phase": "RELEASE",
+            "observation": "RELEASE_TIMEOUT",
+            "releaseAttempts": 1
+          },
+          "analysis": {
+            "releaseFaults": 1,
+            "firstReleaseOutcome": "TIMEOUT_APPLIED"
+          }
+        }
+      },
+      {
+        "transition": "release/2/ACK_APPLIED",
+        "state": {
+          "world": {
+            "provider": "absent",
+            "available": 2,
+            "reservationActive": false,
+            "courierBooked": false
+          },
+          "history": {
+            "restockKeys": [
+              "release:W-21",
+              "release:W-21"
+            ]
+          },
+          "controller": {
+            "phase": "ABORTED",
+            "observation": "RELEASE_ACK",
+            "releaseAttempts": 2
+          },
+          "analysis": {
+            "releaseFaults": 1,
+            "firstReleaseOutcome": "TIMEOUT_APPLIED"
+          }
+        }
+      }
+    ]
+  },
+  "checksum": "54bff1eae97295a82eb40f37bb2384fe37b921aef6b8516697dc695c748740e3"
+}
