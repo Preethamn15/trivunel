@@ -1,0 +1,121 @@
+import { CONTRACT_LIMITS } from "./contract-schema.ts";
+import { pointer } from "./contract-diagnostics.ts";
+import type { ContractDiagnostic } from "./contract-diagnostics.ts";
+
+class JsonError extends Error {
+  readonly diagnostic: ContractDiagnostic;
+
+  constructor(diagnostic: ContractDiagnostic) {
+    super(diagnostic.message);
+    this.diagnostic = diagnostic;
+  }
+}
+
+// Scan original tokens before JSON.parse can discard repeated decoded keys.
+function scanJson(text: string): void {
+  let index = 0;
+  const whitespace = /[ \t\r\n]*/y;
+  const scalar = /(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/y;
+
+  function skipWhitespace(): void {
+    whitespace.lastIndex = index;
+    index += whitespace.exec(text)![0].length;
+  }
+
+  function fail(path: string, message: string, code = "malformed-json", offset = index): never {
+    throw new JsonError({ code, path, message, offset });
+  }
+
+  function readString(path: string): string {
+    const start = index++;
+    while (index < text.length) {
+      const character = text[index++];
+      if (character === "\\") index++;
+      else if (character === '"') {
+        try {
+          return JSON.parse(text.slice(start, index));
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          fail(path, "Invalid JSON string", "malformed-json", start);
+        }
+      }
+    }
+    fail(path, "Unterminated JSON string", "malformed-json", start);
+  }
+
+  function readContainer(path: string, depth: number, object: boolean): void {
+    if (depth > CONTRACT_LIMITS.depth) fail(path, `Container nesting exceeds ${CONTRACT_LIMITS.depth}`, "input-limit");
+    const close = object ? "}" : "]";
+    const keys = new Set<string>();
+    index++;
+    skipWhitespace();
+    if (text[index] === close) {
+      index++;
+      return;
+    }
+    for (let item = 0; ; item++) {
+      let name: string | number = item;
+      if (object) {
+        if (text[index] !== '"') fail(path, "Expected an object property name");
+        const start = index;
+        name = readString(path);
+        if (keys.has(name)) fail(pointer(path, name), "Duplicate JSON property", "duplicate-key", start);
+        keys.add(name);
+        skipWhitespace();
+        if (text[index] !== ":") fail(pointer(path, name), "Expected ':' after property name");
+        index++;
+      }
+      readValue(pointer(path, name), depth + 1);
+      skipWhitespace();
+      if (text[index] === close) {
+        index++;
+        return;
+      }
+      if (text[index] !== ",") fail(path, `Expected ',' or '${close}'`);
+      index++;
+      skipWhitespace();
+    }
+  }
+
+  function readValue(path: string, depth: number): void {
+    skipWhitespace();
+    const character = text[index];
+    if (character === "{" || character === "[") readContainer(path, depth, character === "{");
+    else if (character === '"') readString(path);
+    else {
+      scalar.lastIndex = index;
+      const token = scalar.exec(text)?.[0];
+      if (token === undefined) fail(path, "Expected a JSON value");
+      if (/^-?[0-9]/.test(token) && /[.eE]/.test(token)) {
+        fail(path, "Contract numbers must use plain integer notation", "number-format");
+      }
+      index = scalar.lastIndex;
+    }
+  }
+
+  readValue("", 1);
+  skipWhitespace();
+  if (index !== text.length) fail("", "Unexpected content after JSON value");
+}
+
+export function decodeContract(bytes: Uint8Array): { value: unknown } | { diagnostic: ContractDiagnostic } {
+  if (bytes.byteLength > CONTRACT_LIMITS.bytes) {
+    return { diagnostic: { code: "input-limit", path: "", message: "Contract exceeds 256 KiB" } };
+  }
+  let text: string;
+  try {
+    // Keep a BOM visible so it is rejected by the JSON scanner.
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    return { diagnostic: { code: "invalid-utf8", path: "", message: "Contract must use valid UTF-8" } };
+  }
+  try {
+    scanJson(text);
+    return { value: JSON.parse(text) };
+  } catch (error) {
+    if (error instanceof JsonError) return { diagnostic: error.diagnostic };
+    if (error instanceof SyntaxError) return { diagnostic: { code: "malformed-json", path: "", message: "Invalid JSON document" } };
+    throw error;
+  }
+}

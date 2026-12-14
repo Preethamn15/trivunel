@@ -8,7 +8,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 
 | ID | Requirement and acceptance gate | Status |
 | --- | --- | --- |
-| AP-F01 | Validate versioned contracts and report useful JSON Pointer diagnostics for malformed, ambiguous, ill-typed, or unsupported input. All checked-in declarative fixtures validate. | Milestone 1 |
+| AP-F01 | Validate versioned contracts and report useful JSON Pointer diagnostics for malformed, ambiguous, ill-typed, or unsupported input. All checked-in declarative fixtures validate. | Implemented in milestone 1 |
 | AP-F02 | Analyze both prototypes and a third independently authored workflow through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Planned |
 | AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Prototype only |
 | AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Prototype only |
@@ -16,7 +16,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Planned |
 | AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | Planned |
 | AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Planned |
-| AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Input limits in milestone 1. Runtime target pending. |
+| AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Input limits implemented. Runtime target pending. |
 | AP-N03 | Keep core execution offline and dependency-light. Reject untrusted structural inputs, interpret data only, and use synthetic public examples. | Milestone 1 and ongoing |
 | AP-N04 | Ask an eligible independent author to model a third workflow after the contract is frozen. Target 30 minutes to a meaningful analysis and record where they needed help. Confirm competition rules before external feedback. | Planned |
 

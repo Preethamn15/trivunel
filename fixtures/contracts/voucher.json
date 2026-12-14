@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "voucher-o17",
+  "facts": {
+    "prepared": { "type": "bool", "initial": false },
+    "issued": { "type": "counter", "initial": 0, "max": 2, "historical": true }
+  },
+  "tools": {
+    "prepareOrder": {
+      "kind": "write",
+      "requires": [["eq", "prepared", false]],
+      "effects": [["set", "prepared", true]],
+      "deduplication": "absent",
+      "outcomes": [{ "id": "PREPARED", "observe": "PREPARED", "apply": true }]
+    },
+    "issueVoucher": {
+      "kind": "write",
+      "requires": [["eq", "prepared", true]],
+      "effects": [["add", "issued", 1]],
+      "deduplication": "absent",
+      "outcomes": [
+        { "id": "ACK_APPLIED", "observe": "ACK", "apply": true },
+        { "id": "TIMEOUT_NO_EFFECT", "observe": "TIMEOUT", "apply": false, "fault": "issue" },
+        { "id": "TIMEOUT_APPLIED", "observe": "TIMEOUT", "apply": true, "fault": "issue" }
+      ]
+    }
+  },
+  "start": "prepare",
+  "steps": {
+    "prepare": { "tool": "prepareOrder", "operation": "prepare:O-17", "on": { "PREPARED": "issue" } },
+    "issue": {
+      "tool": "issueVoucher",
+      "operation": "voucher:O-17",
+      "retry": { "on": ["TIMEOUT"], "maxAttempts": 2, "key": "same", "exhausted": "review" },
+      "on": { "ACK": "complete" }
+    }
+  },
+  "terminals": { "complete": "success", "review": "review" },
+  "invariants": [
+    { "id": "AT_MOST_ONE_VOUCHER", "require": [["lte", "issued", 1]] },
+    {
+      "id": "COMPLETION_REQUIRES_ACKNOWLEDGED_EFFECT",
+      "at": "complete",
+      "require": [["gte", "issued", 1], ["eq", "$observation", "ACK"]]
+    }
+  ],
+  "bounds": { "maxTransitions": 4, "maxStates": 100, "faults": { "issue": 1 } }
+}

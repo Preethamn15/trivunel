@@ -2,6 +2,16 @@
 
 AgentPreflight is the internal working title for a local workflow recovery checker. This prototype explores synthetic voucher issuance and warehouse compensation. External effects are modeled in memory.
 
+## Declarative contract validation
+
+```sh
+node src/cli.ts schema
+node src/cli.ts validate fixtures/contracts/voucher-repaired.json
+node src/cli.ts validate fixtures/contracts/warehouse-unknown.json
+```
+
+`schema` prints the editor-readable structural JSON Schema. `validate` also checks raw input and cross-references. It prints JSON and exits `0` on success or `2` on invalid input. The unsafe, repaired, and unknown-guarantee examples in `fixtures/contracts/` are accepted as well-formed contracts. The CLI currently analyzes only the legacy prototype fixtures. See the [contract semantics](docs/contract-v1.md) and [product requirements](docs/product.md).
+
 ## Run the experiment
 
 Use Node.js 24 or later. The prototype has no package dependencies.

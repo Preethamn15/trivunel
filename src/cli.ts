@@ -1,25 +1,32 @@
 import { closeSync, openSync, readSync, writeFileSync } from "node:fs";
+import { CONTRACT_LIMITS, CONTRACT_SCHEMA_V1 } from "./contract-schema.ts";
+import { validateContract } from "./contract.ts";
 import { isRecord } from "./model-input.ts";
 import { analyzeVoucher, replayVoucher } from "./voucher.ts";
 import { analyzeWarehouse, replayWarehouse } from "./warehouse.ts";
 
 const MAX_INPUT_BYTES = 1_048_576;
 
-function readJson(path: string): unknown {
+function readInput(path: string, maxBytes: number): Buffer {
   const descriptor = openSync(path, "r");
   try {
-    const bytes = Buffer.alloc(MAX_INPUT_BYTES + 1);
+    const bytes = Buffer.alloc(maxBytes + 1);
     let size = 0;
     while (size < bytes.length) {
       const count = readSync(descriptor, bytes, size, bytes.length - size, null);
       if (count === 0) break;
       size += count;
     }
-    if (size > MAX_INPUT_BYTES) throw new Error("JSON input exceeds 1 MiB");
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, size)));
+    return bytes.subarray(0, size);
   } finally {
     closeSync(descriptor);
   }
+}
+
+function readJson(path: string): unknown {
+  const bytes = readInput(path, MAX_INPUT_BYTES);
+  if (bytes.byteLength > MAX_INPUT_BYTES) throw new Error("JSON input exceeds 1 MiB");
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
 function printJson(value: unknown): void {
@@ -35,6 +42,19 @@ function modelAdapter(model: unknown) {
 
 function main(args: string[]): void {
   const [command, modelPath, option, outputPath] = args;
+  if (command === "schema" && args.length === 1) {
+    printJson(CONTRACT_SCHEMA_V1);
+    return;
+  }
+  if (command === "validate" && modelPath && args.length === 2) {
+    const result = validateContract(readInput(modelPath, CONTRACT_LIMITS.bytes));
+    if (result.ok) printJson({ ok: true, schemaVersion: result.contract.schemaVersion, id: result.contract.id });
+    else {
+      printJson(result);
+      process.exitCode = 2;
+    }
+    return;
+  }
   if (command === "analyze" && modelPath &&
       (args.length === 2 || (args.length === 4 && option === "--export" && outputPath))) {
     const model = readJson(modelPath);
@@ -58,7 +78,7 @@ function main(args: string[]): void {
     printJson(modelAdapter(model).replay(model, readJson(option)));
     return;
   }
-  throw new Error("Usage: node src/cli.ts analyze MODEL [--export NEW_WITNESS] or node src/cli.ts replay MODEL WITNESS");
+  throw new Error("Usage: node src/cli.ts schema | validate CONTRACT | analyze MODEL [--export NEW_WITNESS] | replay MODEL WITNESS");
 }
 
 try {

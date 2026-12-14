@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "warehouse-w21-unknown",
+  "facts": {
+    "available": { "type": "counter", "initial": 1, "max": 2 },
+    "holdActive": { "type": "bool", "initial": false },
+    "courierBooked": { "type": "bool", "initial": false },
+    "restockCredits": { "type": "counter", "initial": 0, "max": 2, "historical": true }
+  },
+  "tools": {
+    "reserveStock": {
+      "kind": "write",
+      "requires": [["gte", "available", 1], ["eq", "holdActive", false]],
+      "effects": [["add", "available", -1], ["set", "holdActive", true]],
+      "deduplication": "absent",
+      "outcomes": [{ "id": "RESERVED", "observe": "RESERVED", "apply": true }]
+    },
+    "bookCourier": {
+      "kind": "write",
+      "requires": [["eq", "holdActive", true]],
+      "effects": [["set", "courierBooked", true]],
+      "deduplication": "absent",
+      "outcomes": [
+        { "id": "ACK", "observe": "BOOKING_ACK", "apply": true },
+        { "id": "REJECTED_NO_EFFECT", "observe": "BOOKING_REJECTED", "apply": false }
+      ]
+    },
+    "releaseStock": {
+      "kind": "write",
+      "requires": [["eq", "courierBooked", false]],
+      "effects": [["set", "holdActive", false], ["add", "available", 1], ["add", "restockCredits", 1]],
+      "deduplication": "unknown",
+      "outcomes": [
+        { "id": "ACK_APPLIED", "observe": "RELEASE_ACK", "apply": true },
+        { "id": "REJECTED_NO_EFFECT", "observe": "RELEASE_REJECTED", "apply": false, "fault": "release" },
+        { "id": "TIMEOUT_NO_EFFECT", "observe": "RELEASE_TIMEOUT", "apply": false, "fault": "release" },
+        { "id": "TIMEOUT_APPLIED", "observe": "RELEASE_TIMEOUT", "apply": true, "fault": "release" }
+      ]
+    }
+  },
+  "start": "reserve",
+  "steps": {
+    "reserve": { "tool": "reserveStock", "operation": "hold:W-21", "on": { "RESERVED": "book" } },
+    "book": {
+      "tool": "bookCourier",
+      "operation": "booking:W-21",
+      "on": { "BOOKING_ACK": "fulfilled", "BOOKING_REJECTED": "release" }
+    },
+    "release": {
+      "tool": "releaseStock",
+      "operation": "release:W-21",
+      "compensates": "hold:W-21",
+      "retry": { "on": ["RELEASE_REJECTED", "RELEASE_TIMEOUT"], "maxAttempts": 2, "key": "same", "exhausted": "review" },
+      "on": { "RELEASE_ACK": "aborted" }
+    }
+  },
+  "terminals": { "fulfilled": "success", "aborted": "compensated", "review": "review" },
+  "invariants": [
+    { "id": "NO_DUPLICATE_RESTOCK", "require": [["lte", "restockCredits", 1]] },
+    {
+      "id": "ABORT_WITHOUT_RESIDUAL_EFFECTS",
+      "at": "aborted",
+      "require": [["eq", "holdActive", false], ["eq", "courierBooked", false]]
+    },
+    { "id": "ABORT_REQUIRES_RELEASE_ACK", "at": "aborted", "require": [["eq", "$observation", "RELEASE_ACK"]] },
+    {
+      "id": "FULFILLMENT_REQUIRES_BOOKING_AND_HOLD",
+      "at": "fulfilled",
+      "require": [["eq", "courierBooked", true], ["eq", "holdActive", true], ["eq", "$observation", "BOOKING_ACK"]]
+    }
+  ],
+  "bounds": { "maxTransitions": 4, "maxStates": 128, "faults": { "release": 2 } }
+}
