@@ -202,3 +202,34 @@ Exported and replayed the [duplicate voucher](evidence/declarative-voucher.json)
 `5b2ef43` freezes the oracle and method. `5b4c40c` records the verification suite, publication fixture and witness, signed-zero correction, and benchmark. The commits retain the existing local author identity; address that metadata before publication.
 
 **GO for production CLI and portable report development after review.** The audited bounded workflow projections, replay, and resource controls support that next step. The results do not establish provider guarantees or equivalence beyond the tested workflow families, bounds, and policies. Late commits, concurrent requests, crash recovery, partial application, and key expiry remain outside v1. The production CLI, report package, dashboard, release CI, and any permitted usability feedback remain later work.
+
+## Milestone 4 · Production CLI and portable reports
+
+Turn the verified bounded interpreter into an offline CLI with portable reports, replay, and fail-closed process exits. Official lifecycle labels remain pending confirmation.
+
+| Setting or capability | Recorded use |
+| --- | --- |
+| Model and reasoning effort | Both require manual confirmation. The selected model identifier and reasoning setting were not observable. |
+| Codex workspace editing and shell execution | Implemented the CLI, closed report schema, bounded report reader, export handling, and evidence-based explanations. Ran tests, strict TypeScript checking, fixture comparisons, archive verification, and replay. |
+| Local Git | Verified the clean baseline at `6032cc1`. Committed the CLI, tests, examples and documentation as `2687ae4`. Git used its machine-derived local author address. Review metadata before public release. |
+
+The primary `analyze` and `replay` commands now accept declarative contracts. The legacy model dispatch and explicit prototype aliases retain their JSON output and original exit mapping. The existing breadth-first explorer, interpreter, handwritten adapters, checked-in contracts and saved witnesses were preserved. The shared declarative wrapper accepts smaller search ceilings and keeps witnesses bound to the original contract. The shared replay code now distinguishes an invalid witness from an unexpected failure.
+
+| Command or check | Observed result |
+| --- | --- |
+| `node --test --test-reporter=dot` and strict TypeScript no-emit on baseline | 99 tests passed. TypeScript 6.0.3 passed for 22 files. |
+| CLI validation, analysis and replay at baseline | All seven handwritten models and ten declarative contracts returned expected results. All seven existing witnesses replayed. The verification command uses the publication oracle's bounded pass for the unknown-lookup case. |
+| `node --test --test-reporter=spec` after implementation | 120 passed, zero failed and zero skipped. The new CLI suite covers parser behavior, mixed verdicts, explicit completion, canonical output, old and new replay, tampering, no-overwrite exports, size limits and stdout failure. |
+| Strict no-emit through the existing TypeScript 6.0.3 API on `src/*.ts test/*.ts scripts/*.ts`, and `git diff --check` | All 27 TypeScript files passed and the diff had no whitespace errors. No toolchain dependency was installed. An earlier check caught a constructor parameter property unsupported by Node's strip-only execution. It was replaced with an explicit property. |
+| `node src/cli.ts analyze CONTRACT --json --gate --export-report FILE`, `validate --report FILE`, and `replay CONTRACT FILE --json` | Nine reports generated. All validated and matched fresh canonical output. All five embedded witnesses reproduced. The warehouse conditional fixture also produced identical bytes over ten runs and with reversed object-key order. |
+| `analyze fixtures/benchmarks/branching-1023.json --gate --json` | A bounded pass over 1,023 states through the production interface. |
+| `git diff 6032cc1 --exit-code -- src/explorer.ts src/interpreter.ts src/voucher.ts src/warehouse.ts fixtures docs/evidence` | No changes in the checked paths. |
+| Clean temporary export from `git archive --format=tar 2687ae4` | Repeated all 120 tests and strict checking on 27 files. All 17 workflow fixture analyses, seven original witness replays, nine byte-matched reports, five embedded witness replays and the 1,023-state benchmark passed from the committed snapshot. |
+
+| Contract variant | Unsafe | Repaired | Unknown |
+| --- | --- | --- | --- |
+| Voucher | Violation, 7 states, exit 1 | Pass, 6 states, exit 0 | Conditional risk, 13 states, exit 3 |
+| Warehouse compensation | Violation, 15 states, exit 1 | Pass, 13 states, exit 0 | Conditional risk, 28 states, exit 3 |
+| Artifact publication | Violation, 10 states, exit 1 | Pass, 9 states, exit 0 | Bounded pass with reachable review and success, 6 states, exit 0 |
+
+[Portable report v1](portable-report-v1.md) defines report fields and limits. [Example reports](examples/reports) contain synthetic data only. The report carries one replayable witness and summarizes additional findings. Report validation checks structure and internal consistency. Replay checks the stored counterexample against the contract. Neither operation certifies all analysis claims in an externally supplied report. The completion gate is explicitly opt-in and existential per assumption world. File exports require a filesystem that supports hard links, and exports to two destinations are separate operations.
