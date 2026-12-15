@@ -33,6 +33,12 @@ Gitleaks reported no credential matches in the scanned local history. Targeted s
 
 All 23 commits at the start of review used a machine-derived author and committer identity with an address outside the GitHub no-reply domain. Changing Git configuration only affects subsequent commits. Choose a verified public identity before publication. If retaining a meaningful public commit sequence is required, get approval to prepare a separate sanitized publication copy and verify its metadata and artifacts while preserving the original local history. Review the proposed public history against the competition's evidence rules before choosing a publication strategy. [GitHub commit-email settings](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
 
+## Clean-export and performance results
+
+From correction commit `8d5f3e5`, offline installs reproduced both lockfiles. All **128 core**, **nine Chromium**, and **12 MCP** tests passed along with all three strict TypeScript checks and the production dashboard build. The differential suite, 17 fixture analyses, nine canonical reports, seven original witnesses, and six generated witnesses in both forms passed. The SDK demo matched byte for byte. All three repaired policies returned zero when run through the actual release action shell with completion required. Actionlint reported zero errors across both workflow files.
+
+The four in-process benchmark report hashes matched the baseline. For the 1,023-state workload, in-process median time was 2.896 ms at the baseline and 2.992 ms at the candidate. The corresponding p95 medians were 3.754 ms and 3.893 ms. In ten paired runs including process startup and report serialization, the median CLI times were 64.997 ms and 64.490 ms. This is a same-host sample for the committed workload. [Benchmark measurements](evidence/release/benchmark-comparison.json)
+
 ## Publication checklist
 
 - [x] Verify the engine and legacy fixtures against the recorded oracles. Preserve witness replay and canonical sample reports.

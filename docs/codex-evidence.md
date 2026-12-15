@@ -322,3 +322,28 @@ The transport reserves stdout for protocol messages. The official SDK dropped sy
 | `git archive --format=tar a270f41` with clean offline installs from both lockfiles | All 120 core, eight browser and twelve MCP tests passed. All three strict TypeScript checks and the production build passed. The 17 fixture analyses, CI gate cases, seven original witness replays, six newly generated witness replays in each representation, and nine canonical report comparisons passed again. The MCP demo and dashboard build assets matched byte for byte. |
 
 See [local MCP setup and security limits](mcp.md). AI host compatibility beyond the official SDK, non-macOS process behavior, abrupt parent termination cleanup, and hosted CI remain separate verification boundaries.
+
+## Milestone 8 · Final security and release review
+
+Independently recheck the release candidate, reproduce and correct verified defects, and identify the publication decisions that remain. The release recommendation is NARROW. The engineering evidence is ready for owner review. Publication depends on privacy, licensing, naming and competition decisions.
+
+| Item | Recorded use |
+| --- | --- |
+| Model and reasoning effort | The selected model identifier and effort require manual confirmation. |
+| Workspace, source and protocol review | Examined the engine, report validation, CLI I/O, dashboard worker and import lifecycle, SDK subprocess boundary, CI workflows, and both lockfiles. Used isolated CLI fixtures, an actual Chromium reproduction, the official SDK client, and source review to exercise the boundaries. |
+| Dependency and release security | Ran full and production-only npm audits for both lockfiles, checked the manifest license inventory and browser runtime notice, reconfirmed three official Action tag SHAs, and linted both workflows with checksum-verified actionlint 1.7.12. |
+| Privacy and capture | Ran redacted Gitleaks and a targeted scan of tracked files and 173 distinct historical text blobs at the baseline. Reviewed only the class and count of Git identity matches. Captured and visually inspected Chromium desktop and mobile images and checked their PNG metadata. |
+| Local Git | Baseline `7638461`. Verified fixes, regression cases, runtime notices, CI checks, screenshots and readiness guide in `8d5f3e5`. The existing machine-derived Git identity remains a publication blocker. |
+
+| Command or check | Result |
+| --- | --- |
+| Baseline `node --test`, dashboard and MCP suites, three strict checks, dashboard build and `scripts/verify-ci.ts` | 120 core, eight browser and 12 MCP tests passed. Canonical fixture reports, original replay and CI gate cases passed. |
+| Targeted reproductions | A valid zero-transition horizon caused production CLI exit `6`. Report validation accepted a pass with a missing assumption alternative and a witness with an inconsistent world. The baseline reader accepted an escaped lone surrogate. Chromium reproduced a completed import overwriting the displayed verdict after the dialog closed. The final suite verifies each correction. |
+| Isolated filesystem and MCP checks | The CLI refused existing output links, identical destinations reached through parent aliases, nonregular input, and a staging permission failure. MCP verified exact argv, empty child environment, scratch permissions, timeouts, cancellation, disconnect, and process cleanup. |
+| npm audits, static CI checks and privacy screening | Four npm audits returned zero known advisories. The Action pins matched their release tags, and both workflows passed static lint. Gitleaks reported no credential matches. All 23 baseline commits exposed a machine-derived Git identity. No identity value was copied into this record. |
+| `git archive --format=tar 8d5f3e5`, offline lockfile installs and local workflow command bodies | 128 core, nine Chromium and 12 MCP tests passed, with no failures or skips. All three strict TypeScript checks passed. The build matched the working production assets. All 17 fixture analyses, nine canonical reports, seven original witnesses, six new standalone and embedded witness replays, and CI gate cases passed. The MCP demo matched byte for byte. |
+| Paired `scripts/benchmark.ts` and end-to-end CLI measurements against the baseline | All four report hashes matched. For 1,023 states, in-process p50/p95 were 2.992/3.893 ms versus 2.896/3.754 ms at baseline. The median end-to-end CLI run was 64.490 ms versus 64.997 ms. The benchmark is scoped to this environment and workload. |
+
+[Release readiness, severity and ownership checklist](release-readiness.md) · [Benchmark evidence](evidence/release/benchmark-comparison.json) · [Desktop Chromium capture](evidence/release/desktop-overview.png) · [Mobile Chromium capture](evidence/release/mobile-counterexample.png)
+
+Hosted CI, other browser engines, and named-host MCP interoperability remain separate verification items. The repository has no remote. The competition categories in the release review are internal, and official lifecycle labels and model settings require owner confirmation.

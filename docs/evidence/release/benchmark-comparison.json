@@ -1,0 +1,70 @@
+{
+  "baseline": "7638461",
+  "candidate": "8d5f3e5",
+  "runtime": "v24.22.0",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "inProcessMethod": "Three alternating pairs. Each run has 3 warmups and 20 measurements. Values are medians of run percentiles. Time excludes CLI startup, file reads and report serialization.",
+  "inProcess": [
+    {
+      "fixture": "contracts/voucher-repaired.json",
+      "states": 6,
+      "reportSha256": "df230aef759e90b1bb8e90c249672a209f66db5fe93b18a5b8928390e4e7fc8c",
+      "baseline": {
+        "p50Ms": 0.159,
+        "p95Ms": 0.355
+      },
+      "candidate": {
+        "p50Ms": 0.166,
+        "p95Ms": 0.344
+      }
+    },
+    {
+      "fixture": "contracts/warehouse.json",
+      "states": 15,
+      "reportSha256": "8b526685b2f05b0bcaaad85c6ff8252228fef57c4e3b3822ead4ab6af18c7dfe",
+      "baseline": {
+        "p50Ms": 0.24,
+        "p95Ms": 0.322
+      },
+      "candidate": {
+        "p50Ms": 0.234,
+        "p95Ms": 0.322
+      }
+    },
+    {
+      "fixture": "contracts/artifact-publication-repaired.json",
+      "states": 9,
+      "reportSha256": "24a6895a15c84d9a00b5a49360161253c08fa84dd0c10bf805a3b5ebe527b52c",
+      "baseline": {
+        "p50Ms": 0.128,
+        "p95Ms": 0.195
+      },
+      "candidate": {
+        "p50Ms": 0.123,
+        "p95Ms": 0.174
+      }
+    },
+    {
+      "fixture": "benchmarks/branching-1023.json",
+      "states": 1023,
+      "reportSha256": "0e31a6e87554d0e06dc0dbc41227d101e4c6c93f797977f1e71d8fff03b16780",
+      "baseline": {
+        "p50Ms": 2.896,
+        "p95Ms": 3.754
+      },
+      "candidate": {
+        "p50Ms": 2.992,
+        "p95Ms": 3.893
+      }
+    }
+  ],
+  "cli": {
+    "fixture": "benchmarks/branching-1023.json",
+    "pairs": 10,
+    "metric": "End-to-end median wall time in milliseconds, including Node process startup and canonical report output.",
+    "baselineMs": 64.997,
+    "candidateMs": 64.49
+  },
+  "dashboardAssetSha256": "43d978445ebae05309dec74c032ecbf15ba215430e982a3c8d7371f431357590"
+}
