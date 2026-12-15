@@ -2,6 +2,8 @@ import { CONTRACT_LIMITS } from "./contract-schema.ts";
 import { pointer } from "./contract-diagnostics.ts";
 import type { ContractDiagnostic } from "./contract-diagnostics.ts";
 
+export const DECLARATIVE_WITNESS_LIMIT = 1024 * 1024;
+
 class JsonError extends Error {
   readonly diagnostic: ContractDiagnostic;
 

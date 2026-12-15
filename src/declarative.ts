@@ -1,4 +1,4 @@
-import { decodeBoundedJson } from "./contract-json.ts";
+import { decodeBoundedJson, DECLARATIVE_WITNESS_LIMIT } from "./contract-json.ts";
 import type { ContractV1 } from "./contract-schema.ts";
 import { validateContract } from "./contract.ts";
 import { explore } from "./explorer.ts";
@@ -9,7 +9,7 @@ import { isRecord, matchesKeys } from "./model-input.ts";
 import { hashJson, makeCounterexample, replayCounterexample, WitnessError } from "./witness.ts";
 
 export const INTERPRETER_SEMANTICS_VERSION = "1.0.0";
-export const DECLARATIVE_WITNESS_LIMIT = 1024 * 1024;
+export { DECLARATIVE_WITNESS_LIMIT } from "./contract-json.ts";
 
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
@@ -118,7 +118,7 @@ export function analyzeContract(contract: ContractV1, limits?: SearchBounds) {
     safety: {
       status,
       findings: [...byRule].map(([rule, finding]) => ({
-        rule, classification: finding.worlds.length === machine.worlds.length ? "violation" : "conditional-risk", ...finding,
+        rule, classification: finding.worlds.length === machine.worlds.length ? "violation" as const : "conditional-risk" as const, ...finding,
       })),
       counterexample,
     },
