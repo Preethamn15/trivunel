@@ -87,7 +87,7 @@ jobs:
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=./scripts/ci-test-summary.ts \
             --test-reporter-destination="$RUNNER_TEMP/agentpreflight-browser/test-summary.json" \
-            dashboard/tests/dashboard.browser.mjs
+            dashboard/tests/*.browser.mjs
       - name: Upload browser verification summary
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

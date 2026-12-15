@@ -21,6 +21,7 @@ export default defineConfig({
       }],
     },
   }],
+  build: { rolldownOptions: { input: [local("./index.html"), local("./analysis-spike.html")] } },
   server: {
     fs: { allow: [local("."), local("../src"), local("../fixtures/contracts"), local("../docs/examples/reports")] },
   },
