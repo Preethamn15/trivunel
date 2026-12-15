@@ -1,11 +1,10 @@
+import type { Analysis } from "./analysis.ts";
 import { decodeBoundedJson, DECLARATIVE_WITNESS_LIMIT } from "./contract-json.ts";
 import { checkStructure } from "./contract-structure.ts";
-import type { analyzeContract } from "./declarative.ts";
 import { isRecord } from "./model-input.ts";
 import { REPORT_EXCLUSIONS, REPORT_LIMIT, REPORT_SCHEMA_V1, REPORT_VERSION } from "./report-schema.ts";
-import type { PortableReport } from "./report.ts";
+import type { PortableReport } from "./report-assembly.ts";
 
-type Analysis = ReturnType<typeof analyzeContract>;
 export class ReportError extends Error {}
 
 export function reviewOutcomes(completion: Analysis["completion"]) {

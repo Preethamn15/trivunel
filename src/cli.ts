@@ -10,8 +10,9 @@ import {
   analyzeContract, DECLARATIVE_WITNESS_LIMIT, INTERPRETER_SEMANTICS_VERSION, replayContract,
 } from "./declarative.ts";
 import { isRecord } from "./model-input.ts";
+import { serializeAnalysis } from "./report-assembly.ts";
 import { REPORT_LIMIT, REPORT_SCHEMA_V1, REPORT_VERSION } from "./report-schema.ts";
-import { encodeJson, makeReport, readReport, replayFromReport, ReportError } from "./report.ts";
+import { makeReport, readReport, replayFromReport, ReportError } from "./report.ts";
 import type { PortableReport } from "./report.ts";
 import { analyzeVoucher, parseVoucherModel, replayVoucher } from "./voucher.ts";
 import { analyzeWarehouse, parseWarehouseModel, replayWarehouse } from "./warehouse.ts";
@@ -107,9 +108,7 @@ function writeAnalysis(args: Arguments, report: PortableReport): number {
   let reportText: string;
   let witnessText: string | undefined;
   try {
-    reportText = encodeJson(report, REPORT_LIMIT, "Report");
-    const first = report.counterexamples[0];
-    if (first) witnessText = encodeJson(first.witness, DECLARATIVE_WITNESS_LIMIT, "Witness");
+    ({ reportText, witnessText } = serializeAnalysis(report));
   } catch (error) {
     if (error instanceof ReportError) throw new CliError(error.message, EXIT.incomplete);
     throw error;

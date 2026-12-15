@@ -3,9 +3,11 @@ import { isDeepStrictEqual } from "node:util";
 import type { SearchBounds, StateModel, Trace } from "./explorer.ts";
 import { isRecord } from "./model-input.ts";
 
-export const CHECKER_VERSION = "0.1.0";
+import { CHECKER_VERSION, sealWitness, witnessBody } from "./witness-format.ts";
+import type { Basis } from "./witness-format.ts";
+
+export { CHECKER_VERSION } from "./witness-format.ts";
 export class WitnessError extends Error {}
-type Basis = "modeled-alternative" | "declared-contract";
 
 export function hashJson(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -17,15 +19,8 @@ export function makeCounterexample<State, Invariant extends string>(
   invariant: Invariant,
   trace: Trace<State>,
 ) {
-  const body = {
-    formatVersion: 1,
-    checkerVersion: CHECKER_VERSION,
-    modelHash: hashJson(model),
-    basis,
-    invariant,
-    trace,
-  };
-  return { ...body, checksum: hashJson(body) };
+  const body = witnessBody(hashJson(model), basis, invariant, trace);
+  return sealWitness(body, hashJson(body));
 }
 
 export function replayCounterexample<State, Terminal extends string, Invariant extends string>(
