@@ -263,3 +263,33 @@ Add a browser console for inspecting the verified CLI reports. The opening vouch
 | `git archive --format=tar 3cb69ec` into a temporary directory and `npm --prefix dashboard ci --offline --ignore-scripts --no-audit --no-fund` | Reinstalled from the lockfile and cache. The clean build's asset aggregate SHA-256 matched the working build at `35313a0cb6b1ae19de159174ea8152f3227efd9ce246d47846d5dc44ecb43ea6`. All eight browser tests, 120 core tests, both strict checks, all 17 legacy/declarative fixture analyses, seven existing witness replays, nine canonical reports, and five embedded replays passed again. |
 
 [Desktop screenshot, 1440 × 1040](evidence/dashboard/desktop-overview.png) and [mobile screenshot, 390 × 1182](evidence/dashboard/mobile-counterexample.png) were captured from the production build using the real voucher witness. [Dashboard architecture](dashboard.md) documents report trust, browser scope, and setup.
+
+## Milestone 6 · CI automation and reliability gates
+
+Integrate the verified CLI with CI so a recovery policy can block a merge or release. Keep the test fixtures and their expected failures separate from the contracts required to pass the release gate. Official lifecycle mapping remains pending confirmation.
+
+| Setting or capability | Recorded use |
+| --- | --- |
+| Model and reasoning effort | Both require manual confirmation. The selected model identifier and effort were not observable. |
+| Workspace editing and shell execution | Added GitHub Actions configuration, a reusable composite action, a thin process gate, bounded fixture and gate checks, a path-free test reporter and consumer documentation. Executed the verification and release shell bodies locally. |
+| Web research and static checks | Matched official GitHub Actions release tags to commit SHAs with `git ls-remote`, checked Node 24.22.0 release availability, reviewed GitHub's security guidance, and checked both workflows and the consumer example with checksum-verified actionlint 1.7.12. Evaluated the composite shell in a scratch consumer workspace. |
+| Browser and release checks | Ran the existing Chromium suite against the production build. Repeated the workflow command bodies and release matrix from `git archive` with the locked toolchain and a cached Chromium installation. |
+| Local Git | Baseline `91f4ffc`. CI implementation and integration guide in `895a7da`. Git used the machine-derived local author address. Review metadata before publishing. |
+
+### Decisions and corrections
+
+- Ordinary pull-request and main-branch push workflows use read-only repository permissions, SHA-pinned external actions, checkout without persisted credentials, and lockfile installs without package lifecycle scripts. Jobs and the subprocess are bounded. The composite action supplies input values as quoted arguments and the wrapper launches the existing CLI without a shell.
+- The verification job asserts the exact exits for unsafe fixtures. The release matrix runs the three repaired policies with completion explicitly required. The gate depends on the process exit. A failed process can have a completed analysis report, so `exit.json` records the execution separately. Upload steps retain available diagnostics after failure and never set the gate step to continue on error.
+- The installed Node types expose the test reporter stream through the public reporter signature. An initial strict check identified that the internal event-generator type was unavailable as a named export. The reporter now uses the public signature and writes only success and totals.
+- Actionlint passed its built-in checks. The optional ShellCheck binary was unavailable, so the composite shell was also checked with `bash -n` and exercised directly with path values containing spaces. A local Actions runner was unavailable.
+
+| Command or check | Observed result |
+| --- | --- |
+| Baseline `node --test`, strict no-emit, dashboard build, Chromium suite and CLI fixture checks at `91f4ffc` | 120 core tests and eight browser tests passed. Both type checks and the production build passed. Seven legacy analyses, ten declarative analyses, nine canonical report matches, and all seven saved witnesses were verified. |
+| `node scripts/verify-ci.ts NEW_OUTPUT_DIRECTORY` | Seven legacy and ten declarative analyses verified, nine byte-matched portable reports, seven original witness replays, six generated standalone witnesses and six embedded replays. An intentionally mismatched replay exited `5`. The benchmark reached 1,023 states. |
+| Actual gate subprocess results | Unsafe `1`. Repaired voucher, warehouse and publication `0` with completion required. Conditional `3`. Incomplete `4`. Invalid contract `2`. Review-only `0` with the default safety gate and `7` with explicit completion. Existing artifact directory `2` without changing its prior evidence. A non-writable CLI stdout caused execution exit `6` and preserved the generated analysis. |
+| `actionlint -verbose`, `bash -n`, and the documented composite run outside the source repository | Zero static workflow errors. The vendored action returned `1` for unsafe and `0` for repaired, and replay reproduced the unsafe voucher violation in three transitions. |
+| `git archive --format=tar 895a7da`, workflow shell bodies and release matrix | A clean lockfile install succeeded using the offline cache. All 120 core tests and eight browser tests passed, both strict checks passed with pinned TypeScript 5.9.3, all fixture and replay checks passed, and all three release policies exited zero with completion required. The static build matched the prior verified build, aggregate SHA-256 `35313a0cb6b1ae19de159174ea8152f3227efd9ce246d47846d5dc44ecb43ea6`. |
+| `git diff 91f4ffc --exit-code -- src dashboard fixtures docs/examples/reports` | No changes to the production engine, CLI, dashboard, fixture contracts, or published reports. |
+
+The clean export generated [gate exits](evidence/ci/gate-results.json), [fixture and replay results](evidence/ci/fixture-results.json), [core totals](evidence/ci/core-test-summary.json) and [browser totals](evidence/ci/browser-test-summary.json). See the [CI integration and security guide](ci-integration.md) for the reproduced consumer example. Hosted GitHub Actions execution, artifact upload, Ubuntu browser startup and required-check behavior remain pending once an authorized remote is available.

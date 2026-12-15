@@ -1,0 +1,57 @@
+[
+  {
+    "scenario": "unsafe",
+    "exitCode": 1,
+    "reportProduced": true
+  },
+  {
+    "scenario": "voucher-repaired",
+    "exitCode": 0,
+    "reportProduced": true
+  },
+  {
+    "scenario": "warehouse-repaired",
+    "exitCode": 0,
+    "reportProduced": true
+  },
+  {
+    "scenario": "artifact-publication-repaired",
+    "exitCode": 0,
+    "reportProduced": true
+  },
+  {
+    "scenario": "conditional",
+    "exitCode": 3,
+    "reportProduced": true
+  },
+  {
+    "scenario": "incomplete",
+    "exitCode": 4,
+    "reportProduced": true
+  },
+  {
+    "scenario": "invalid-contract",
+    "exitCode": 2,
+    "reportProduced": false
+  },
+  {
+    "scenario": "review-only-default",
+    "exitCode": 0,
+    "reportProduced": true
+  },
+  {
+    "scenario": "review-only-completion-required",
+    "exitCode": 7,
+    "reportProduced": true
+  },
+  {
+    "scenario": "existing-output-directory",
+    "exitCode": 2,
+    "reportProduced": false
+  },
+  {
+    "scenario": "unexpected-stdout-failure",
+    "exitCode": 6,
+    "reportProduced": true
+  }
+]

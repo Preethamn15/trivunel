@@ -1,0 +1,9 @@
+{
+  "legacyAnalyses": 7,
+  "declarativeAnalyses": 10,
+  "matchedReports": 9,
+  "newWitnesses": 6,
+  "existingWitnessReplays": 7,
+  "mismatchedReplayExit": 5,
+  "benchmarkStates": 1023
+}
