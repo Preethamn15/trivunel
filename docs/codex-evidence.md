@@ -347,3 +347,39 @@ Independently recheck the release candidate, reproduce and correct verified defe
 [Release readiness, severity and ownership checklist](release-readiness.md) · [Benchmark evidence](evidence/release/benchmark-comparison.json) · [Desktop Chromium capture](evidence/release/desktop-overview.png) · [Mobile Chromium capture](evidence/release/mobile-counterexample.png)
 
 Hosted CI, other browser engines, and named-host MCP interoperability remain separate verification items. The repository has no remote. The competition categories in the release review are internal, and official lifecycle labels and model settings require owner confirmation.
+
+## Product enhancement phase 1 — browser engine parity
+
+The objective was to execute the verified v1 analyzer in a real browser Worker and compare its canonical output with fresh CLI processes. The selected Codex model identifier and reasoning effort require owner confirmation. Codex used workspace inspection and editing, shell and TypeScript tools, local Git, Chromium automation through the installed Playwright package, and a temporary clean archive. Web platform documentation was checked for [Web Crypto SHA-256](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest) and [Worker termination](https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate).
+
+The baseline was clean at `b090284` with 25 commits. The 128 core tests, nine Chromium tests, 12 MCP tests, all strict type checks, the canonical CLI comparisons and existing witness replays passed. Chromium could launch with authorized local shell access after macOS denied its bootstrap in the default sandbox.
+
+- `0f898ba` moved search summarization, witness layout, report assembly, and canonical output limits to shared modules. The original validator, interpreter and BFS are used by both runtimes. The synchronous CLI uses Node SHA-256 and retains Node semantic replay. The browser hashes the same ordered UTF-8 material with native Web Crypto.
+- `81ec262` added the disposable analysis Worker, revision-bound controller, standalone production harness and Chromium suite. A run snapshots the input and settings. Cancel and timeout terminate the Worker and yield operational states. Stale completions are ignored. Authored search cutoffs still yield completed reports with incomplete coverage. The eight-second watchdog covers startup through artifact delivery. The existing production content security policy also applies to the harness.
+- The harness is available at `analysis-spike.html` under the existing dashboard preview base. Run `npm --prefix dashboard run build` and `npm --prefix dashboard run preview`, then open `http://127.0.0.1:4173/analysis-spike.html`. Choose a local v1 contract file or leave the input empty for the bundled unsafe voucher. The completed report is available as a local download.
+
+| Command or verification | Observed result |
+| --- | --- |
+| `node --test` and `node --test test/differential.test.ts` | 130 core tests passed, including all 128 baseline cases and two shared output-budget tests. All nine differential tests passed. The independently paired 553 prefixes across 37 policy and horizon combinations, fixture pairings, and merge checks still agree. |
+| `npm run typecheck`, `npm --prefix dashboard run typecheck`, `npm --prefix mcp run typecheck` | All three strict checks passed. |
+| `npm --prefix dashboard run build` and `BROWSER_ANALYSIS_EVIDENCE=FILE npm --prefix dashboard run test:browser` | The production build passed. All 19 Chromium tests passed, nine existing viewer checks and ten analysis tests. All 23 cases matched fresh CLI report bytes, including trailing newline. The working build and clean archive produced the same parity matrix and SHA-256 values. All ten authored fixtures also matched fresh output and exits from the original `b090284` CLI. |
+| Browser-generated proof replay using `node src/cli.ts replay CONTRACT ARTIFACT --json` | Ten browser witnesses matched fresh CLI witness bytes. All ten replayed as standalone files and as embedded report entries, including the zero-transition initial violation. |
+| `npm --prefix mcp test` | All 12 local protocol tests passed. |
+| `node scripts/verify-ci.ts NEW_DIR` and the composite action shell with completion required | Seven legacy and ten declarative analyses, nine canonical example reports, seven original replays, six new CLI witnesses in both forms, 11 gate cases and the 1,023-state workload passed. The three repaired release gate scenarios also returned exit zero under the composite action shell. |
+| `git archive --format=tar 81ec262` and `npm --prefix dashboard ci --offline --ignore-scripts --no-audit --no-fund` and the equivalent MCP install | The isolated archive reproduced both lockfiles, all 161 tests, all three strict checks, the production build, fixtures, gate scenarios, and replay. `diff -qr` confirmed byte-identical production build trees. All 25 baseline commits are ancestors of the verified commit. |
+
+Chromium rejected malformed JSON, duplicate decoded keys, invalid UTF-8 and Unicode escapes, BOMs, oversized UTF-8 contract bytes, invalid schemas, invalid references, excessive assumption worlds and invalid effective bounds. The shared serializer tests constructed oversized artifacts at the output boundary and confirmed that even a bounded-pass verdict could not yield an oversized portable report. Browser lifecycle tests exercised constructor failure, a failing Worker script, a real insecure origin, real Worker cancellation at exploration, the eight-second watchdog, immutable submissions and late delivery after a newer run. The deadline and late-delivery tests held actual messages at the page boundary. The production harness also analyzed and downloaded offline with no HTTP requests after load. The test found empty browser storage and no cookies.
+
+The clean export used Chromium 151 on macOS arm64 on an Apple M5. After three warmups, each workload ran 20 timed trials with a new Worker per trial. Timings are absent from the canonical report.
+
+| Workload | Explored states | End-to-end p50 | End-to-end p95 |
+| --- | ---: | ---: | ---: |
+| Unsafe voucher | 7 | 3.5 ms | 4.0 ms |
+| Unsafe warehouse | 15 | 3.8 ms | 6.2 ms |
+| Repaired artifact publication | 9 | 3.3 ms | 3.6 ms |
+| Binary branching benchmark | 1,023 | 6.5 ms | 6.8 ms |
+| State ceiling workload | 10,000 | 37.6 ms | 38.6 ms |
+
+Median worker startup was 1.8–2.2 ms. Median hashing and final assembly including serialization each took 0.1–0.2 ms. All ten cancellation trials called Worker termination and resolved with no report. Elapsed time from receipt of the exploration notice to a canceled result was at most 0.1 ms at the browser timer's resolution. This samples the controller's response to cancellation. The page lacks a reliable per-Worker memory API in this environment, so peak heap and OS teardown were unmeasured. The [parity matrix and measurements](evidence/browser-analysis-parity.json) preserve the exact report hashes, effective bounds, witness presence, and phase timings.
+
+**NARROW for the next phase.** Desktop Chromium supports the current limits for the sampled contracts. Lower-memory phones, other browsers, background suspension and peak heap on wider legal searches remain unmeasured. Keep provider guarantees labeled as authored assumptions. Require mobile and cross-browser resource checks before offering broad browser support. The existing dashboard remains the portable report viewer, with the spike available as a separate route. Hosted CI remains pending. The local commits continue to use the existing machine-derived Git identity, so the publication review still applies.

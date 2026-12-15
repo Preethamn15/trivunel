@@ -1,0 +1,538 @@
+{
+  "environment": {
+    "chromium": "151.0.7922.34",
+    "platform": "Darwin arm64",
+    "cpu": "Apple M5"
+  },
+  "method": "Three warmups and twenty timed runs with a new Chromium worker per run. Startup spans worker construction, transfer, and script startup. Hashing includes Web Crypto awaits. Assembly includes canonical serialization and both artifact budgets. Timings exclude Playwright transport and are absent from reports.",
+  "measurements": [
+    {
+      "name": "voucher-unsafe",
+      "states": 7,
+      "verdict": "violation",
+      "samples": 20,
+      "milliseconds": {
+        "startupMs": {
+          "p50": 1.9,
+          "p95": 2.2,
+          "max": 2.3
+        },
+        "validationMs": {
+          "p50": 0.9,
+          "p95": 1,
+          "max": 1
+        },
+        "explorationMs": {
+          "p50": 0.4,
+          "p95": 0.5,
+          "max": 0.5
+        },
+        "hashingMs": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "assemblyMs": {
+          "p50": 0.2,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "totalMs": {
+          "p50": 3.5,
+          "p95": 4,
+          "max": 4.1
+        }
+      }
+    },
+    {
+      "name": "warehouse",
+      "states": 15,
+      "verdict": "violation",
+      "samples": 20,
+      "milliseconds": {
+        "startupMs": {
+          "p50": 1.9,
+          "p95": 3.9,
+          "max": 4.3
+        },
+        "validationMs": {
+          "p50": 1.1,
+          "p95": 1.2,
+          "max": 1.2
+        },
+        "explorationMs": {
+          "p50": 0.5,
+          "p95": 0.6,
+          "max": 0.6
+        },
+        "hashingMs": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "assemblyMs": {
+          "p50": 0.2,
+          "p95": 0.3,
+          "max": 0.3
+        },
+        "totalMs": {
+          "p50": 3.8,
+          "p95": 6.2,
+          "max": 6.3
+        }
+      }
+    },
+    {
+      "name": "artifact-publication-repaired",
+      "states": 9,
+      "verdict": "pass-within-bounds",
+      "samples": 20,
+      "milliseconds": {
+        "startupMs": {
+          "p50": 1.8,
+          "p95": 2,
+          "max": 2.1
+        },
+        "validationMs": {
+          "p50": 0.9,
+          "p95": 1,
+          "max": 1.1
+        },
+        "explorationMs": {
+          "p50": 0.4,
+          "p95": 0.5,
+          "max": 0.5
+        },
+        "hashingMs": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "assemblyMs": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "totalMs": {
+          "p50": 3.3,
+          "p95": 3.6,
+          "max": 3.6
+        }
+      }
+    },
+    {
+      "name": "branching-1023",
+      "states": 1023,
+      "verdict": "pass-within-bounds",
+      "samples": 20,
+      "milliseconds": {
+        "startupMs": {
+          "p50": 2.1,
+          "p95": 2.3,
+          "max": 2.4
+        },
+        "validationMs": {
+          "p50": 1.2,
+          "p95": 1.3,
+          "max": 1.3
+        },
+        "explorationMs": {
+          "p50": 2.9,
+          "p95": 3,
+          "max": 3.4
+        },
+        "hashingMs": {
+          "p50": 0.2,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "assemblyMs": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "totalMs": {
+          "p50": 6.5,
+          "p95": 6.8,
+          "max": 7.2
+        }
+      }
+    },
+    {
+      "name": "state-ceiling-10000",
+      "states": 10000,
+      "verdict": "incomplete",
+      "samples": 20,
+      "milliseconds": {
+        "startupMs": {
+          "p50": 2.2,
+          "p95": 2.4,
+          "max": 2.4
+        },
+        "validationMs": {
+          "p50": 1.4,
+          "p95": 1.4,
+          "max": 1.5
+        },
+        "explorationMs": {
+          "p50": 33.7,
+          "p95": 34.9,
+          "max": 35.1
+        },
+        "hashingMs": {
+          "p50": 0.2,
+          "p95": 0.3,
+          "max": 0.3
+        },
+        "assemblyMs": {
+          "p50": 0.1,
+          "p95": 0.2,
+          "max": 0.2
+        },
+        "totalMs": {
+          "p50": 37.6,
+          "p95": 38.6,
+          "max": 39.1
+        }
+      }
+    }
+  ],
+  "memory": {
+    "crossOriginIsolated": false,
+    "preciseApiAvailable": false
+  },
+  "parity": [
+    {
+      "name": "artifact-publication-repaired",
+      "verdict": "pass-within-bounds",
+      "gate": "passed",
+      "effective": {
+        "maxTransitions": 3,
+        "maxStates": 64
+      },
+      "completionRequired": true,
+      "states": 9,
+      "sha256": "ae79598f90c0fcc7d65afa6825c38a604d1096672259370521a4cf8e01537250",
+      "bytes": 1711,
+      "witness": false
+    },
+    {
+      "name": "artifact-publication-unknown",
+      "verdict": "pass-within-bounds",
+      "gate": "passed",
+      "effective": {
+        "maxTransitions": 3,
+        "maxStates": 64
+      },
+      "completionRequired": false,
+      "states": 6,
+      "sha256": "be2dd4076f5094b79f450848963d1c98bad2a2accfdac21aa8f58d8f91f37d1b",
+      "bytes": 1547,
+      "witness": false
+    },
+    {
+      "name": "artifact-publication-unsafe",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 3,
+        "maxStates": 64
+      },
+      "completionRequired": false,
+      "states": 10,
+      "sha256": "daef79643e0847d89834afc4841a3a2b453188c3d26eda1067aaf35926d50422",
+      "bytes": 4758,
+      "witness": true
+    },
+    {
+      "name": "voucher",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 7,
+      "sha256": "baa24c81fe958527c1ad7dad3fa519f3c544a6d15ef0678ab647ab49f9927a69",
+      "bytes": 4739,
+      "witness": true
+    },
+    {
+      "name": "voucher-repaired",
+      "verdict": "pass-within-bounds",
+      "gate": "passed",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": true,
+      "states": 6,
+      "sha256": "260edd5f872f14dbdb02f936436b01d76054f8fe59a3a7228dd5a11e0e52cbeb",
+      "bytes": 1583,
+      "witness": false
+    },
+    {
+      "name": "voucher-unknown",
+      "verdict": "conditional-risk",
+      "gate": "conditional-risk",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 13,
+      "sha256": "9200aea7e53223574a5db6222fc1ed319116604a59cc3af5b409220392f730b4",
+      "bytes": 5374,
+      "witness": true
+    },
+    {
+      "name": "warehouse",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 128
+      },
+      "completionRequired": false,
+      "states": 15,
+      "sha256": "c66d8f731859914523161e0d747d1f8e3d3b666a83dabe7dce6bd988562d08b5",
+      "bytes": 5838,
+      "witness": true
+    },
+    {
+      "name": "warehouse-abort",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 128
+      },
+      "completionRequired": false,
+      "states": 8,
+      "sha256": "10eb794676852cd268b9ee2187f71538902990399c397390185bd9aa7620864c",
+      "bytes": 5282,
+      "witness": true
+    },
+    {
+      "name": "warehouse-repaired",
+      "verdict": "pass-within-bounds",
+      "gate": "passed",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 128
+      },
+      "completionRequired": true,
+      "states": 13,
+      "sha256": "2a6569a7067b49789e2c58f698190dc688fe9b76635f99afdc66870035637e8d",
+      "bytes": 1762,
+      "witness": false
+    },
+    {
+      "name": "warehouse-unknown",
+      "verdict": "conditional-risk",
+      "gate": "conditional-risk",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 128
+      },
+      "completionRequired": false,
+      "states": 28,
+      "sha256": "c4c6a6e82ba753e0de9b0aa0002e365b23ba6801be7289e5534b51cab2426985",
+      "bytes": 6592,
+      "witness": true
+    },
+    {
+      "name": "state-cutoff",
+      "verdict": "incomplete",
+      "gate": "incomplete",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 2
+      },
+      "completionRequired": false,
+      "states": 2,
+      "sha256": "7914854cee949c91cd79f507869f7126b21f30460f01a573b47e4e855b647476",
+      "bytes": 1558,
+      "witness": false
+    },
+    {
+      "name": "transition-cutoff",
+      "verdict": "incomplete",
+      "gate": "incomplete",
+      "effective": {
+        "maxTransitions": 1,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 2,
+      "sha256": "3f8459395ccf19c9ebb80891ea3ea1c19a14a898e7f88f7355ad2cfe444a6a7e",
+      "bytes": 1561,
+      "witness": false
+    },
+    {
+      "name": "authored-zero-transition",
+      "verdict": "incomplete",
+      "gate": "incomplete",
+      "effective": {
+        "maxTransitions": 0,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 1,
+      "sha256": "13c0edcae916c583b778b5d0fe3e3df8d5b51341faaf4f4121100233820a37f5",
+      "bytes": 1561,
+      "witness": false
+    },
+    {
+      "name": "effective-zero-transition",
+      "verdict": "incomplete",
+      "gate": "incomplete",
+      "effective": {
+        "maxTransitions": 0,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 1,
+      "sha256": "bdf5ce0d2f9cf71ac73966c2aa6261281764d759d72eaadf05d6432d870d78cb",
+      "bytes": 1561,
+      "witness": false
+    },
+    {
+      "name": "initial-violation",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 0,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 1,
+      "sha256": "db94d41608d65c107ada85d368e5d3f46c3c72c5578ff194c54b11eacb3a7c6f",
+      "bytes": 2553,
+      "witness": true
+    },
+    {
+      "name": "review-only-default",
+      "verdict": "pass-within-bounds",
+      "gate": "passed",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 6,
+      "sha256": "2ba2466cfa459e2664f60f3892c15d06c507fdaa9a9a1026136c19f123f7362a",
+      "bytes": 1407,
+      "witness": false
+    },
+    {
+      "name": "review-only-completion-required",
+      "verdict": "pass-within-bounds",
+      "gate": "completion-required",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": true,
+      "states": 6,
+      "sha256": "6fce9733d49e18ca8f8f852becba8c6c7d329e432f103ad1c0b1b65f0445ce5a",
+      "bytes": 1420,
+      "witness": false
+    },
+    {
+      "name": "unsafe-repeat",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 7,
+      "sha256": "baa24c81fe958527c1ad7dad3fa519f3c544a6d15ef0678ab647ab49f9927a69",
+      "bytes": 4739,
+      "witness": true
+    },
+    {
+      "name": "reordered-keys",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 7,
+      "sha256": "baa24c81fe958527c1ad7dad3fa519f3c544a6d15ef0678ab647ab49f9927a69",
+      "bytes": 4739,
+      "witness": true
+    },
+    {
+      "name": "signed-zero",
+      "verdict": "violation",
+      "gate": "violation",
+      "effective": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "completionRequired": false,
+      "states": 7,
+      "sha256": "baa24c81fe958527c1ad7dad3fa519f3c544a6d15ef0678ab647ab49f9927a69",
+      "bytes": 4739,
+      "witness": true
+    },
+    {
+      "name": "branching-1023",
+      "verdict": "pass-within-bounds",
+      "gate": "passed",
+      "effective": {
+        "maxTransitions": 9,
+        "maxStates": 1023
+      },
+      "completionRequired": false,
+      "states": 1023,
+      "sha256": "1db8592dca2dd3c09ca2af7292d62a7b1bc658fe8db95b116f99b05efb77c81b",
+      "bytes": 1616,
+      "witness": false
+    },
+    {
+      "name": "state-ceiling-10000",
+      "verdict": "incomplete",
+      "gate": "incomplete",
+      "effective": {
+        "maxTransitions": 13,
+        "maxStates": 10000
+      },
+      "completionRequired": false,
+      "states": 10000,
+      "sha256": "ca18bdf1284c9c49f0120c27cb185bba00e1886bcd379d9776c74ebcd29e6054",
+      "bytes": 1825,
+      "witness": false
+    },
+    {
+      "name": "sixteen-assumption-worlds",
+      "verdict": "incomplete",
+      "gate": "incomplete",
+      "effective": {
+        "maxTransitions": 0,
+        "maxStates": 1023
+      },
+      "completionRequired": false,
+      "states": 16,
+      "sha256": "c5dbdadced53fb0edd29c76cf0151cb0ee0309057811a44942079e2c137c93e7",
+      "bytes": 6243,
+      "witness": false
+    }
+  ],
+  "cancellation": {
+    "trials": 10,
+    "workersTerminated": 10,
+    "method": "Elapsed from the worker exploration notice to resolution of cancel on the page.",
+    "milliseconds": {
+      "p50": 0,
+      "p95": 0.1,
+      "max": 0.1
+    }
+  }
+}
