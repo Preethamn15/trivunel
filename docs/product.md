@@ -9,7 +9,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | ID | Requirement and acceptance gate | Status |
 | --- | --- | --- |
 | AP-F01 | Validate versioned contracts and report useful JSON Pointer diagnostics for malformed, ambiguous, ill-typed, or unsupported input. All checked-in declarative fixtures validate. | Implemented in milestone 1 |
-| AP-F02 | Analyze both prototypes and a third workflow specified against a precommitted oracle through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Bounded differential suite and artifact publication proved against their documented oracle cases. |
+| AP-F02 | Analyze both prototypes and a third workflow specified against a precommitted oracle through the same finite interpreter. Require differential verification and preserve the legacy artifacts. | Bounded differential suite and artifact publication verified against their documented oracle cases. |
 | AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Implemented in milestone 2 |
 | AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Implemented in milestone 2 |
 | AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Production CLI replays standalone and embedded witnesses in milestone 4. |
@@ -17,7 +17,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | Reusable CI gate and workflows implemented in milestone 6. Hosted execution pending an authorized remote. |
 | AP-F08 | Expose inline contract validation and bounded analysis to a local MCP client through the same CLI. Verify result parity and subprocess cleanup. | Implemented in milestone 7 with the official SDK client. |
 | AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Verified for the benchmark and reordered representative contracts. |
-| AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Measured with 1,023 states. Scope and samples in the evidence record. |
+| AP-N02 | Enforce input and assumption limits before exploration. Measure performance on the 1,023-state benchmark and report the timed scope. | In-process and end-to-end timings are recorded separately for the release baseline. |
 | AP-N03 | Keep core execution offline and dependency-light. Reject untrusted structural inputs, interpret data only, and use synthetic public examples. | Milestone 1 and ongoing |
 | AP-N04 | Ask an eligible independent author to model a third workflow after the contract is frozen. Target 30 minutes to a meaningful analysis and record where they needed help. Confirm competition rules before external feedback. | Planned |
 
@@ -26,7 +26,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 - **CLI-first and local-first.** Node 24 and TypeScript suit the existing checker. The static React dashboard shares the report reader and renders the committed analysis artifacts. Analysis and replay run in the CLI.
 - **Data contract before interpretation.** Keep one authored structural schema. Derive TypeScript types from it and expose a machine-readable JSON Schema. Semantic checks handle facts, graph routing, and operation ownership before interpretation.
 - **Preserve the explorer and evidence.** Compile valid contracts to `StateModel` for the existing breadth-first search. Legacy prototype replay remains available. Declarative witnesses bind versioned semantics and validated contract content.
-- **MVP.** Closed JSON vocabulary, sequential workflows with bounded retries, explicit effect and observation modeling, key assumptions, compensation, read-only reconciliation, invariants, portable reports, offline reviewer dashboard, and a CI example. Defer MCP, visual authoring, diff views, arbitrary contracts over code, and workflow generation.
+- **MVP.** Closed JSON vocabulary, sequential workflows with bounded retries, explicit effect and observation modeling, key assumptions, compensation, read-only reconciliation, invariants, portable reports, an offline reviewer dashboard, and a CI example. Local MCP is an optional adapter for validation and analysis. Visual authoring, diff views, arbitrary contracts over code, and workflow generation are out of scope.
 - **Unsupported.** No live action execution, unbounded or parallel workflows, late commits, crash recovery, expiry of deduplication keys, partial application within one outcome, dynamic payloads, or inference of real provider conformance. See [Contract v1](contract-v1.md) for what the model can express.
 
 ## Module responsibilities and milestones

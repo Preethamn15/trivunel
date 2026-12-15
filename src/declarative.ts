@@ -43,10 +43,10 @@ export function analyzeDeclarative(contractBytes: Uint8Array) {
 /** Analyze a validated contract. CLI limits may narrow the search without changing its identity. */
 export function analyzeContract(contract: ContractV1, limits?: SearchBounds) {
   const identity = binding(contract);
-  if (limits && (!Number.isSafeInteger(limits.maxTransitions) || limits.maxTransitions < 1 ||
+  if (limits && (!Number.isSafeInteger(limits.maxTransitions) || limits.maxTransitions < 0 ||
       limits.maxTransitions > identity.bounds.maxTransitions || !Number.isSafeInteger(limits.maxStates) ||
       limits.maxStates < 1 || limits.maxStates > identity.bounds.maxStates)) {
-    throw new RangeError("Analysis limits must be positive integers within the declared bounds");
+    throw new RangeError("Analysis limits must be within the declared bounds, with at least one state and zero or more transitions");
   }
   const bounds = limits ?? identity.bounds;
   const machine = compileContract(contract);

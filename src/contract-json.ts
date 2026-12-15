@@ -35,7 +35,9 @@ function scanJson(text: string): void {
       if (character === "\\") index++;
       else if (character === '"') {
         try {
-          return JSON.parse(text.slice(start, index));
+          const value: string = JSON.parse(text.slice(start, index));
+          if (!value.isWellFormed()) fail(path, "JSON strings must contain valid Unicode", "invalid-unicode", start);
+          return value;
         } catch (error) {
           if (!(error instanceof SyntaxError)) throw error;
           fail(path, "Invalid JSON string", "malformed-json", start);

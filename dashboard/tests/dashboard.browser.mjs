@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import axe from "axe-core";
 import { chromium } from "playwright";
@@ -9,7 +10,8 @@ import { preview } from "vite";
 
 const dashboard = fileURLToPath(new URL("../", import.meta.url));
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-const screenshotDir = fileURLToPath(new URL("../../docs/evidence/dashboard/", import.meta.url));
+const screenshotDir = process.env.DASHBOARD_SCREENSHOT_DIR ??
+  fileURLToPath(new URL("../../docs/evidence/dashboard/", import.meta.url));
 const importLimit = 4 * 1024 * 1024;
 let browser, server, url;
 
@@ -80,6 +82,11 @@ async function closeDialog(page) {
 
 test("production starts with the unsafe voucher and verifies all nine CLI report variants", async (t) => {
   const { page } = await open(t);
+  const notices = await page.request.get(new URL("THIRD-PARTY-NOTICES.txt", url).href);
+  assert.equal(notices.status(), 200);
+  const noticesText = await notices.text();
+  assert.ok(noticesText.includes(readFileSync(join(dashboard, "node_modules/react/LICENSE"), "utf8").trim()));
+  assert.match(noticesText, /Vite module preload helper/);
   const known = [
     ["Voucher issuance", ["voucher", "voucher-repaired", "voucher-unknown"]],
     ["Warehouse compensation", ["warehouse", "warehouse-repaired", "warehouse-unknown"]],
@@ -160,11 +167,14 @@ test("comparisons show three analyzed variants and distinguish review from compl
 
 test("import handles malformed, unsupported, oversized and internally inconsistent reports", async (t) => {
   const { page } = await open(t);
+  const contradictoryPass = JSON.parse(file("voucher-repaired"));
+  contradictoryPass.declaredGuarantees.issueVoucher.deduplication = "unknown";
   const cases = [
     ["broken.json", Buffer.from('{"reportVersion":'), /Invalid report JSON/],
     ["future.json", Buffer.from('{"reportVersion":99}'), /Unsupported report version/],
     ["oversized.json", Buffer.alloc(importLimit + 1, 32), /exceeds the 4 MiB/],
     ["inconsistent.json", Buffer.from(file("voucher").toString().replace('"verdict":"violation"', '"verdict":"pass-within-bounds"')), /summary disagrees/],
+    ["missing-world.json", Buffer.from(JSON.stringify(contradictoryPass)), /assumption worlds disagree/],
   ];
   for (const [name, data, expected] of cases) {
     await importFile(page, name, data);
@@ -208,6 +218,33 @@ test("incomplete CLI output imports with a live frontier and no passing verdict"
   assert.equal(await metrics(page).getByText("Bounded pass", { exact: true }).count(), 0);
 });
 
+test("closing an import discards a completed worker result waiting for delivery", async (t) => {
+  const { page } = await open(t);
+  await page.evaluate(() => {
+    const NativeWorker = window.Worker;
+    window.pendingReport = { release: null, terminated: false };
+    window.Worker = class extends NativeWorker {
+      set onmessage(handler) {
+        super.onmessage = (event) => { window.pendingReport.release = () => handler.call(this, event); };
+      }
+      terminate() {
+        window.pendingReport.terminated = true;
+        super.terminate();
+      }
+    };
+  });
+  await importFile(page, "repaired.json", file("voucher-repaired"));
+  await page.waitForFunction(() => window.pendingReport.release);
+  await page.evaluate(() => {
+    document.querySelector('[aria-label="Close import dialog"]').click();
+    window.pendingReport.release();
+  });
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  assert.equal(await metrics(page).getByText("Bounded pass", { exact: true }).count(), 0);
+  assert.equal(await metrics(page).getByText("Violation", { exact: true }).count(), 1);
+  assert.equal(await page.evaluate(() => window.pendingReport.terminated), true);
+});
+
 test("desktop and mobile layouts, keyboard navigation and accessibility audit", async (t) => {
   const { page } = await open(t);
   await visible(page.getByRole("heading", { name: "Voucher issuance", exact: true }));
@@ -223,7 +260,7 @@ test("desktop and mobile layouts, keyboard navigation and accessibility audit", 
   if (process.env.DASHBOARD_SCREENSHOTS === "1") {
     mkdirSync(screenshotDir, { recursive: true });
     await page.evaluate(() => document.activeElement?.blur());
-    await page.screenshot({ path: screenshotDir + "desktop-overview.png", animations: "disabled" });
+    await page.screenshot({ path: join(screenshotDir, "desktop-overview.png"), animations: "disabled" });
   }
 
   const { page: mobile } = await open(t, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
@@ -234,7 +271,7 @@ test("desktop and mobile layouts, keyboard navigation and accessibility audit", 
   await visible(trace(mobile).getByText("Step 2 of 3", { exact: true }));
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   if (process.env.DASHBOARD_SCREENSHOTS === "1") {
-    await mobile.screenshot({ path: screenshotDir + "mobile-counterexample.png", fullPage: true, animations: "disabled" });
+    await mobile.screenshot({ path: join(screenshotDir, "mobile-counterexample.png"), fullPage: true, animations: "disabled" });
   }
   await view(mobile, "Workflow").click();
   await visible(mobile.getByRole("region", { name: "Contract graph" }));

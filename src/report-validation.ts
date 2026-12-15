@@ -2,7 +2,7 @@ import { decodeBoundedJson, DECLARATIVE_WITNESS_LIMIT } from "./contract-json.ts
 import { checkStructure } from "./contract-structure.ts";
 import type { analyzeContract } from "./declarative.ts";
 import { isRecord } from "./model-input.ts";
-import { REPORT_LIMIT, REPORT_SCHEMA_V1, REPORT_VERSION } from "./report-schema.ts";
+import { REPORT_EXCLUSIONS, REPORT_LIMIT, REPORT_SCHEMA_V1, REPORT_VERSION } from "./report-schema.ts";
 import type { PortableReport } from "./report.ts";
 
 type Analysis = ReturnType<typeof analyzeContract>;
@@ -28,13 +28,33 @@ export function encodeJson(value: unknown, limit: number, label: string): string
   return json;
 }
 
-function checkReportConsistency(report: PortableReport): void {
+function checkAssumptionWorlds(report: PortableReport): boolean {
+  const unknownWrites = Object.entries(report.declaredGuarantees)
+    .filter(([, guarantee]) => guarantee.kind === "write" && guarantee.deduplication === "unknown")
+    .map(([tool]) => tool);
+  const alternatives = new Set<string>();
+  for (const { guarantees } of report.assumptionWorlds) {
+    if (Object.keys(guarantees).length !== unknownWrites.length ||
+        unknownWrites.some((tool) => !Object.hasOwn(guarantees, tool))) {
+      throw new ReportError("Report assumption worlds disagree with declared guarantees");
+    }
+    alternatives.add(JSON.stringify(unknownWrites.map((tool) => guarantees[tool])));
+  }
+  if (alternatives.size !== 2 ** unknownWrites.length || alternatives.size !== report.assumptionWorlds.length) {
+    throw new ReportError("Report omits or repeats a declared assumption alternative");
+  }
+  return unknownWrites.length > 0;
+}
+
+function checkReportConsistency(report: PortableReport): boolean {
+  const modeledAlternative = checkAssumptionWorlds(report);
   const worldIds = new Set(report.assumptionWorlds.map(({ id }) => id));
   const { coverage, runtimeDiagnostics, bounds: { effective, declared } } = report;
   const complete = !coverage.stateLimitReached && coverage.horizonFrontier === 0 && runtimeDiagnostics.length === 0;
   if (worldIds.size !== report.assumptionWorlds.length || coverage.complete !== complete ||
       effective.maxStates > declared.maxStates || effective.maxTransitions > declared.maxTransitions ||
       coverage.statesExplored > effective.maxStates || coverage.horizonFrontier > coverage.statesExplored ||
+      (!coverage.stateLimitReached && coverage.statesExplored < worldIds.size) ||
       (coverage.stateLimitReached && coverage.statesExplored !== effective.maxStates)) {
     throw new ReportError("Report coverage, assumption worlds or bounds disagree");
   }
@@ -61,15 +81,20 @@ function checkReportConsistency(report: PortableReport): void {
       runtimeDiagnostics.some(({ affectedWorlds }) => affectedWorlds.some((id) => !worldIds.has(id)))) {
     throw new ReportError("Report finding, verdict or diagnostic summary disagrees with coverage");
   }
-  checkCompletion(report, worldIds);
+  if (new Set(report.excludedBehaviors).size !== REPORT_EXCLUSIONS.length) {
+    throw new ReportError("Report coverage exclusions must name each v1 exclusion exactly once");
+  }
+  checkCompletion(report, worldIds, violatingWorlds);
+  return modeledAlternative;
 }
 
-function checkCompletion(report: PortableReport, worldIds: ReadonlySet<string>): void {
+function checkCompletion(report: PortableReport, worldIds: ReadonlySet<string>, violatingWorlds: ReadonlySet<string>): void {
   const { completion, coverage, gate } = report;
   const byWorld = new Set<string>();
+  const classifications = new Map(completion.byWorld[0].terminals.map(({ terminal, classification }) => [terminal, classification]));
   let terminalStates = 0;
   for (const { assumptionWorld, terminals } of completion.byWorld) {
-    if (!worldIds.has(assumptionWorld) || byWorld.has(assumptionWorld)) {
+    if (!worldIds.has(assumptionWorld) || byWorld.has(assumptionWorld) || terminals.length !== classifications.size) {
       throw new ReportError("Report completion does not match assumption worlds");
     }
     byWorld.add(assumptionWorld);
@@ -77,7 +102,9 @@ function checkCompletion(report: PortableReport, worldIds: ReadonlySet<string>):
     for (const row of terminals) {
       const expected = row.safeStates ? "reachable" : coverage.complete ? "not-reached-within-bounds" : "undetermined";
       const valid = row.safeStates > 0 && (row.classification === "success" || row.classification === "compensated");
-      if (terminalIds.has(row.terminal) || row.reachableWithoutViolation !== expected || row.validCompletion !== valid) {
+      if (terminalIds.has(row.terminal) || classifications.get(row.terminal) !== row.classification ||
+          (row.unsafeStates > 0 && !violatingWorlds.has(assumptionWorld)) ||
+          row.reachableWithoutViolation !== expected || row.validCompletion !== valid) {
         throw new ReportError("Report terminal states disagree with completion reachability");
       }
       terminalIds.add(row.terminal);
@@ -110,11 +137,12 @@ export function readReport(bytes: Uint8Array): PortableReport {
   if (error) throw new ReportError(`Invalid report at ${error.path || "/"}: ${error.message}`);
   // The closed schema above checks every field before consumers can use it.
   const report = value as PortableReport;
-  checkReportConsistency(report);
+  const modeledAlternative = checkReportConsistency(report);
   for (const counterexample of report.counterexamples) {
     const { witness, assumptionWorld, calls } = counterexample;
     if (witness.contractHash !== report.contract.canonicalHash || witness.semanticsVersion !== report.versions.interpreter ||
         witness.proof.checkerVersion !== report.versions.analyzer || assumptionWorld !== witness.proof.trace.initial.assumptionWorld ||
+        witness.proof.basis !== (modeledAlternative ? "modeled-alternative" : "declared-contract") ||
         !report.assumptionWorlds.some(({ id }) => id === assumptionWorld) ||
         calls.length !== witness.proof.trace.steps.length ||
         calls.some(({ transition }, index) => transition !== witness.proof.trace.steps[index].transition) ||
@@ -123,6 +151,20 @@ export function readReport(bytes: Uint8Array): PortableReport {
           rule === witness.proof.invariant && worlds.includes(assumptionWorld) && calls.length === shortestTransitions)) {
       throw new ReportError("Report and counterexample disagree");
     }
+    const { initial, steps } = witness.proof.trace;
+    let previous = initial;
+    for (const [index, { state, transition }] of steps.entries()) {
+      const call = calls[index];
+      const position = previous.controller.position;
+      const tool = Object.hasOwn(report.declaredGuarantees, call.tool) ? report.declaredGuarantees[call.tool] : undefined;
+      if (state.assumptionWorld !== assumptionWorld || (previous.hasViolation && !state.hasViolation) ||
+          position.kind !== "step" || position.id !== call.step || !transition.startsWith(`${call.step}/`) ||
+          !tool || (call.dispatch !== "unavailable" && tool.kind !== (call.dispatch === "probe" ? "probe" : "write"))) {
+        throw new ReportError("Report counterexample snapshots or call annotations disagree");
+      }
+      previous = state;
+    }
+    if (!previous.hasViolation) throw new ReportError("Report counterexample must end in a violated state");
     encodeJson(witness, DECLARATIVE_WITNESS_LIMIT, "Witness");
   }
   return report;

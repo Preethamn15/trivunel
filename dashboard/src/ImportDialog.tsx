@@ -34,7 +34,7 @@ export function ImportDialog({ onClose, onImport }: {
     setError("");
     try {
       const report = await importReport(file, controller.signal);
-      if (!controller.signal.aborted) onImport(report, file.name);
+      if (!controller.signal.aborted && dialog.current?.open) onImport(report, file.name);
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Could not read this report.");
     } finally {
@@ -54,10 +54,20 @@ export function ImportDialog({ onClose, onImport }: {
     }
   }
 
-  return <dialog className="import-dialog" ref={dialog} onClose={onClose} aria-labelledby="import-heading">
+  function cancelImport() {
+    request.current?.abort();
+  }
+
+  return <dialog className="import-dialog" ref={dialog} onCancel={cancelImport} onClose={() => {
+    cancelImport();
+    onClose();
+  }} aria-labelledby="import-heading">
     <div className="dialog-head">
       <div><h2 id="import-heading">Import a portable report</h2><p>Inspect a CLI-generated report using a local file.</p></div>
-      <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close import dialog"><Icon name="close" /></button>
+      <button type="button" className="icon-button" onClick={() => {
+        cancelImport();
+        dialog.current?.close();
+      }} aria-label="Close import dialog"><Icon name="close" /></button>
     </div>
     <label className={`drop-zone ${over ? "dragging" : ""}`}
       onDragOver={(event) => { event.preventDefault(); setOver(true); }}

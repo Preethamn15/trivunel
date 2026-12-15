@@ -37,6 +37,16 @@ jobs:
             --test-reporter-destination="$RUNNER_TEMP/agentpreflight-core/test-summary.json"
       - name: Check core types
         run: npm run typecheck
+      - name: Install locked MCP dependencies
+        run: npm --prefix mcp ci --ignore-scripts --no-audit --no-fund
+      - name: Verify MCP types and protocol
+        run: |
+          npm --prefix mcp run typecheck
+          node --test --test-timeout=20000 \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=./scripts/ci-test-summary.ts \
+            --test-reporter-destination="$RUNNER_TEMP/agentpreflight-core/mcp-test-summary.json" \
+            mcp/tests/protocol.mjs
       - name: Verify fixture analysis, reports, replays and gate exits
         run: node scripts/verify-ci.ts "$RUNNER_TEMP/agentpreflight-fixtures"
       - name: Upload core verification evidence
@@ -46,6 +56,7 @@ jobs:
           name: core-verification
           path: |
             ${{ runner.temp }}/agentpreflight-core/test-summary.json
+            ${{ runner.temp }}/agentpreflight-core/mcp-test-summary.json
             ${{ runner.temp }}/agentpreflight-fixtures/
           if-no-files-found: ignore
           retention-days: 7

@@ -75,7 +75,7 @@ const witness = object({
   }),
 });
 const search = {
-  maxTransitions: int(limits.transitions, 1), maxStates: int(limits.states, 1),
+  maxTransitions: int(limits.transitions), maxStates: int(limits.states, 1),
 };
 const classifiedFinding = pick("violation", "conditional-risk");
 const verdict = pick("pass-within-bounds", "violation", "conditional-risk", "incomplete");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
@@ -92,13 +92,15 @@ async function until(check, message) {
   assert.fail(message);
 }
 
-function childPid(record) {
-  try { return Number(readFileSync(record, "utf8").trim().split("\n").at(-1)) || undefined; }
+function invocation(record) {
+  try { return JSON.parse(readFileSync(record, "utf8").trim().split("\n").at(-1)); }
   catch (error) {
     if (error.code === "ENOENT") return undefined;
     throw error;
   }
 }
+
+const childPid = (record) => invocation(record)?.pid;
 
 function running(pid) {
   try { process.kill(pid, 0); return true; }
@@ -194,18 +196,20 @@ test("validation returns actual CLI identity, limits, and original diagnostics",
 test("an authored cutoff reports incomplete coverage and the identical CLI report", async (t) => {
   const { client, directory } = await connect(t);
   const contract = JSON.parse(fixture("warehouse-repaired"));
-  contract.bounds.maxTransitions = 2;
-  const text = JSON.stringify(contract);
   const path = join(directory, "cutoff.json");
-  writeFileSync(path, text);
-  const expected = cli("analyze", path, "--gate", "--json");
-  const result = data(await call(client, "analyze_contract", text));
-  assert.equal(expected.status, 4);
-  assert.equal(result.cliExitCode, 4);
-  assert.equal(result.report.verdict, "incomplete");
-  assert.equal(result.report.coverage.complete, false);
-  assert.equal(result.report.coverage.horizonFrontier, 1);
-  assert.equal(JSON.stringify(result.report) + "\n", expected.stdout);
+  for (const horizon of [0, 2]) {
+    contract.bounds.maxTransitions = horizon;
+    const text = JSON.stringify(contract);
+    writeFileSync(path, text);
+    const expected = cli("analyze", path, "--gate", "--json");
+    const result = data(await call(client, "analyze_contract", text));
+    assert.equal(expected.status, 4);
+    assert.equal(result.cliExitCode, 4);
+    assert.equal(result.report.verdict, "incomplete");
+    assert.equal(result.report.coverage.complete, false);
+    assert.equal(result.report.coverage.horizonFrontier, 1);
+    assert.equal(JSON.stringify(result.report) + "\n", expected.stdout);
+  }
 });
 
 test("malformed tool inputs and unknown tools cannot supply paths or arguments", async (t) => {
@@ -247,6 +251,13 @@ test("a modern cancellation reaps the active child and frees the only execution 
   void canceled.catch(() => {});
   const pid = await until(() => childPid(pids), "CLI child did not start");
   t.after(() => { if (running(pid)) process.kill(pid, "SIGKILL"); });
+  const observed = invocation(pids);
+  assert.equal(observed.executable, process.execPath);
+  assert.deepEqual(observed.argv, [join(root, "src/cli.ts"), "analyze", join(observed.cwd, "contract.json"), "--json", "--gate"]);
+  assert.equal(observed.shell, false);
+  assert.deepEqual(observed.environmentKeys, []);
+  assert.equal(statSync(observed.cwd).mode & 0o777, 0o700);
+  assert.equal(statSync(join(observed.cwd, "contract.json")).mode & 0o777, 0o600);
   toolError(await call(client, "validate_contract", fixture("voucher")), /already running/);
   cancellation.abort(new Error("Intentional client cancellation"));
   await canceled;

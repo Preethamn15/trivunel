@@ -11,7 +11,10 @@ export async function importReport(file: File, signal: AbortSignal): Promise<Por
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
     const worker = new ReportWorker();
+    let finished = false;
     function finish(result: Validation) {
+      if (finished) return;
+      finished = true;
       window.clearTimeout(timer);
       signal.removeEventListener("abort", abort);
       worker.terminate();

@@ -110,7 +110,7 @@ function App() {
           </div>
         </details>
         {selection.source === "import" && <p className="import-notice" role="status">
-          Format and consistency checked locally. Use CLI replay to reproduce a witness against its contract.</p>}
+          This verdict comes from the imported report. The viewer checked format and consistency. Use the CLI to reproduce the analysis.</p>}
         <nav className="page-tabs" aria-label="Analysis views">
           {pages.filter((tab) => tab !== "Compare" || run).map((tab) => <button key={tab} type="button"
             aria-current={page === tab ? "page" : undefined} onClick={() => setPage(tab)}>

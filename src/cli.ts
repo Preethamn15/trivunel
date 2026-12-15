@@ -22,7 +22,7 @@ const LEGACY_LIMIT = 1024 * 1024;
 
 function diagnose(message: string): void {
   // Imported keys and paths can contain terminal controls, including ANSI escapes.
-  process.stderr.write(`${message.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, (character) =>
+  process.stderr.write(`${message.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, (character) =>
     `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`)}\n`);
 }
 
@@ -91,12 +91,12 @@ function formatReport(report: PortableReport): string {
   return lines.join("\n");
 }
 
-function bound(args: Arguments, name: string, declared: number): number {
+function bound(args: Arguments, name: string, declared: number, minimum = 1): number {
   const value = args.values.get(name);
   if (value === undefined) return declared;
   const parsed = Number(value);
-  if (!/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(parsed) || parsed > declared) {
-    throw new CliError(`${name} must be a positive integer up to the contract's declared limit (${declared})`);
+  if (!/^(0|[1-9][0-9]*)$/.test(value) || !Number.isSafeInteger(parsed) || parsed < minimum || parsed > declared) {
+    throw new CliError(`${name} must be an integer from ${minimum} to the contract's declared limit (${declared})`);
   }
   return parsed;
 }
@@ -179,7 +179,7 @@ function analyze(args: Arguments): number {
   }
   const contract = contractFrom(bytes);
   const limits = {
-    maxTransitions: bound(args, "--max-transitions", contract.bounds.maxTransitions),
+    maxTransitions: bound(args, "--max-transitions", contract.bounds.maxTransitions, 0),
     maxStates: bound(args, "--max-states", contract.bounds.maxStates),
   };
   return writeAnalysis(args, makeReport(contract, limits, args.flags.has("--require-completion")));

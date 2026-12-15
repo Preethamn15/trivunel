@@ -100,7 +100,7 @@ With the unsafe contract, the gate step returns exit `1` and the later artifact 
 
 | Workflow | Purpose |
 | --- | --- |
-| [Verification](../.github/workflows/verification.yml) | Core tests, strict type checking, contract validation, reference and declarative fixture analyses, canonical report comparison, witness replay, and gate process assertions. A separate job builds the locked dashboard and runs its Chromium suite. |
+| [Verification](../.github/workflows/verification.yml) | Core tests, strict type checking, MCP protocol checks, contract validation, reference and declarative fixture analyses, canonical report comparison, witness replay, and gate process assertions. A separate job builds the locked dashboard and runs its Chromium suite. |
 | [Workflow reliability gate](../.github/workflows/reliability-gate.yml) | Runs the [composite action](../.github/actions/contract-gate/action.yml) with completion required against an explicit allowlist of the three repaired policies. Every matrix job decides its own gate outcome. |
 
 The verification script expects the deliberately unsafe and conditional fixtures to return specific nonzero exits. Their results do not stand in for release contracts. The release jobs use the actual gate exit as their step result and publish available diagnostics independently.

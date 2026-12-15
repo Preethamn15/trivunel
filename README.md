@@ -36,7 +36,7 @@ The unsafe analysis exits `1` and saves a three-transition counterexample. Its f
 | `analyze CONTRACT [--json\|--human]` | Explore the contract and print a human summary by default. `--json` prints canonical report bytes. |
 | `replay CONTRACT WITNESS_OR_REPORT [--json\|--human]` | Replay a standalone witness or the witness embedded in a report. Defaults to a human summary. |
 
-Analysis options are `--export-report PATH`, `--export-witness PATH`, `--gate`, `--require-completion`, `--max-states N`, and `--max-transitions N`. The latter two can only lower the search ceiling set in the contract. Fault limits stay in the contract. Use `--` before positional paths that start with a hyphen. An option value with a leading hyphen can use a relative path such as `./-report.json`.
+Analysis options are `--export-report PATH`, `--export-witness PATH`, `--gate`, `--require-completion`, `--max-states N`, and `--max-transitions N`. State and transition ceilings can only be narrowed from their declared values. The minimum is one state and zero transitions. A zero-transition run checks initial states and reports any live frontier. Fault limits stay in the contract. Use `--` before positional paths that start with a hyphen. An option value with a leading hyphen can use a relative path such as `./-report.json`.
 
 ### Exit codes and CI
 
@@ -117,6 +117,10 @@ node mcp/demo.ts
 ```
 
 The demo uses the official MCP client to analyze the unsafe and repaired voucher contracts. Configure a local stdio host to launch `node mcp/src/server.ts`. The adapter exposes inline validation and analysis through the production CLI. Read the returned `report.verdict` to decide whether a successfully completed tool call found a violation. [MCP setup, examples, and limits](docs/mcp.md)
+
+## Release verification
+
+The [release review](docs/release-readiness.md) records the checks, fixes, publication prerequisites, and competition evidence. Each verdict applies to the declared model, provider assumptions and explored bounds.
 
 ### Prototype compatibility
 

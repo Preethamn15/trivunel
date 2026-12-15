@@ -1,6 +1,6 @@
 # Portable analysis report v1
 
-The canonical representation is a UTF-8 JSON object followed by a newline. The CLI emits the report schema using `schema --report` and checks report input using `validate --report FILE`. Validation checks format, bounds, and consistency of stated coverage, findings, completion and gate. It does not repeat the analysis or authenticate the report's origin.
+The canonical representation is a UTF-8 JSON object followed by a newline. The CLI emits the report schema using `schema --report` and checks report input using `validate --report FILE`. Validation checks format, bounds, the declared assumption alternatives, and agreement among coverage, findings, completion, the gate and embedded witness snapshots. Reproduce the analysis with the original contract before relying on an imported verdict.
 
 | Field | Meaning |
 | --- | --- |
