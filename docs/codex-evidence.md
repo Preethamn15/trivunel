@@ -233,3 +233,33 @@ The primary `analyze` and `replay` commands now accept declarative contracts. Th
 | Artifact publication | Violation, 10 states, exit 1 | Pass, 9 states, exit 0 | Bounded pass with reachable review and success, 6 states, exit 0 |
 
 [Portable report v1](portable-report-v1.md) defines report fields and limits. [Example reports](examples/reports) contain synthetic data only. The report carries one replayable witness and summarizes additional findings. Report validation checks structure and internal consistency. Replay checks the stored counterexample against the contract. Neither operation certifies all analysis claims in an externally supplied report. The completion gate is explicitly opt-in and existential per assumption world. File exports require a filesystem that supports hard links, and exports to two destinations are separate operations.
+
+## Milestone 5 · Offline interactive dashboard
+
+Add a browser console for inspecting the verified CLI reports. The opening voucher example makes the modeled effect visible beside the controller timeout. The timeline then leads to the violation, and comparison shows the analyzed repaired and unknown policies. Official lifecycle mapping remains pending confirmation.
+
+| Setting or capability | Recorded use |
+| --- | --- |
+| Model and reasoning effort | Both require manual confirmation. The selected identifier and effort were not observable. |
+| Codex workspace editing and shell execution | Extracted browser-compatible report validation, built the React dashboard, authored browser checks, and ran the CLI regressions, builds and replay checks. |
+| Browser verification and image inspection | Ran Playwright with Chromium 151.0.7922.34 against the production preview and the loopback development URL. Captured and visually inspected real application screenshots. |
+| Local Git | Baseline `64cd8c2`. Shared report validation in `bd53041`. Dashboard, lockfile, browser tests, screenshots and documentation in `3cb69ec`. Git used a machine-derived local author address. Review metadata before publishing. |
+
+### Engineering decisions
+
+- The dashboard shares the CLI's closed report schema, v1 validation and type. React and React DOM are the runtime dependencies. Vite serves and builds the static frontend. TypeScript, Playwright and axe-core are development dependencies. The package manifest pins direct dependencies and the lockfile pins the transitive dependency graph.
+- Bundled views use the checked-in reports and their matching contracts. Imported reports expose the recorded path when a witness exists. The production import worker runs bundled code with a 4 MiB input ceiling, an eight-second validation budget, cancel-on-close, and no requests to an external service.
+- The browser validates and displays report data. The CLI performs bounded analysis and semantic replay. A browser analysis port would need portable hashing and replay integration, isolated time and memory handling, and parity tests for canonical output and interruption. No explorer or interpreter logic changed.
+- Vite registry lookup and localhost socket binding were blocked in the default sandbox. The authorized package installation and loopback checks ran with escalated permissions. The first dashboard type check identified a widened finding-classification type and the type was narrowed without changing emitted data. The browser runner initially found only an older cached Chromium revision. Installing the pinned runner's matching headless shell resolved startup.
+
+| Command or check | Observed result |
+| --- | --- |
+| Baseline `node --test`, strict no-emit, CLI fixture analysis and replay at `64cd8c2` | 120 tests passed. TypeScript 6.0.3 passed on 27 files. All nine portable reports matched fresh CLI output, and all seven prior witnesses replayed. |
+| `node --test --test-reporter=tap` and strict no-emit on `src/*.ts test/*.ts scripts/*.ts` after extraction | 120 passed, zero failed or skipped. TypeScript 6.0.3 passed on 28 files. |
+| `npm --prefix dashboard run build` | Dashboard strict checking passed with locked TypeScript 5.9.3. Vite 8.4.3 generated the static HTML, CSS and JavaScript, including the inline import worker. |
+| `npm --prefix dashboard run dev` and Chromium smoke check | `http://127.0.0.1:5173/` returned HTTP 200. The voucher graph displayed four declared nodes with no console or page errors. |
+| `DASHBOARD_SCREENSHOTS=1 npm --prefix dashboard run test:browser` | Eight Playwright tests passed on the production build mounted under `/review/`. They checked all nine example results, timeline and graph navigation, comparisons, offline report import, incomplete results, invalid input rejection, safe markup rendering, desktop/mobile layout, and keyboard controls. Sampled axe WCAG 2/2.1 A and AA scans returned zero violations. No console errors or outbound requests were observed. |
+| `git diff 64cd8c2 --exit-code -- src/explorer.ts src/interpreter.ts src/cli.ts src/voucher.ts src/warehouse.ts src/witness.ts fixtures docs/examples/reports` | No changes in the checked paths. |
+| `git archive --format=tar 3cb69ec` into a temporary directory and `npm --prefix dashboard ci --offline --ignore-scripts --no-audit --no-fund` | Reinstalled from the lockfile and cache. The clean build's asset aggregate SHA-256 matched the working build at `35313a0cb6b1ae19de159174ea8152f3227efd9ce246d47846d5dc44ecb43ea6`. All eight browser tests, 120 core tests, both strict checks, all 17 legacy/declarative fixture analyses, seven existing witness replays, nine canonical reports, and five embedded replays passed again. |
+
+[Desktop screenshot, 1440 × 1040](evidence/dashboard/desktop-overview.png) and [mobile screenshot, 390 × 1182](evidence/dashboard/mobile-counterexample.png) were captured from the production build using the real voucher witness. [Dashboard architecture](dashboard.md) documents report trust, browser scope, and setup.
