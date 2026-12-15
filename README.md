@@ -67,6 +67,36 @@ By default, completion is informational. `--require-completion` requires at leas
 
 The unknown publication lookup routes ambiguous paths to review and still has a reachable successful path. Unknown deduplication can instead lead to conditional risk when an explored alternative violates an invariant.
 
+## Interactive dashboard
+
+Install the pinned frontend dependencies and start the loopback-only development server.
+
+```sh
+npm --prefix dashboard ci
+npm --prefix dashboard run dev
+```
+
+Open [the local dashboard](http://127.0.0.1:5173/). Start with **Voucher issuance → Unsafe**. Step 2 shows the controller receiving a timeout while the issuance count rises. Advance once to see the duplicate. Use **Workflow** to inspect declared routes, **Counterexample** to expand the two state views, and **Compare** to examine all three analyzed policy variants.
+
+To inspect your own contract, generate a report with the CLI, then choose **Import report**. Use a new output path for each export.
+
+```sh
+node src/cli.ts analyze fixtures/contracts/voucher.json --export-report voucher.report.json
+node src/cli.ts validate --report voucher.report.json
+```
+
+The first command exits `1` and still writes the report. Import checks local JSON files up to 4 MiB. The dashboard uses the report's witness and terminal summaries. Full workflow topology is available for the bundled example contracts. Run `replay CONTRACT REPORT` in the CLI to verify an imported counterexample against its contract.
+
+```sh
+npm --prefix dashboard run build
+npm --prefix dashboard run preview
+# Optional browser verification
+node dashboard/node_modules/playwright/cli.js install chromium --only-shell
+npm --prefix dashboard run test:browser
+```
+
+The production build writes static files to `dashboard/dist/`. Preview listens on [loopback port 4173](http://127.0.0.1:4173/). A local HTTP server can serve the files while offline. After startup, browsing examples and importing reports work without network requests. See the [dashboard architecture and verification guide](docs/dashboard.md).
+
 ### Prototype compatibility
 
 Existing handwritten voucher and warehouse models still run through `analyze MODEL [--export WITNESS]` and `replay MODEL WITNESS`. The `analyze-contract` and `replay-contract` aliases keep their original JSON and exit codes. Prototype analysis uses `2` for conditional risk or incomplete exploration, and prototype replay uses `2` for a failure. Use a declarative contract with the production commands for the portable report and distinct gate exits. The [differential verification method](docs/differential-method.md) documents the reference artifacts.

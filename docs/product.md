@@ -13,7 +13,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | AP-F03 | Expose observations, effects, and uncertain guarantees. A duplicate possible only under an unknown guarantee is reported as conditional. | Implemented in milestone 2 |
 | AP-F04 | Distinguish fulfilled, compensated, and review outcomes. Show whether a path ever violated an invariant. | Implemented in milestone 2 |
 | AP-F05 | Export and replay reproducible witnesses. Reject changed models and altered or nonviolating paths. | Production CLI replays standalone and embedded witnesses in milestone 4. |
-| AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Portable CLI report implemented in milestone 4. Viewer planned. |
+| AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Portable CLI report implemented in milestone 4. Offline report dashboard implemented in milestone 5. |
 | AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | CLI gate implemented in milestone 4. CI integration planned. |
 | AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Verified for the benchmark and reordered representative contracts. |
 | AP-N02 | Enforce input and assumption limits before exploration. Target a sub-two-second CLI analysis of 1,000 reached states on the development machine and measure it before claiming it. | Measured with 1,023 states. Scope and samples in the evidence record. |
@@ -22,7 +22,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 
 ## Boundaries and decisions
 
-- **CLI-first and local-first.** Node 24 and TypeScript suit the existing prototypes. Reuse the Node test runner. Use a local static report viewer built with React and TypeScript subject to later review. A service, database, and paid inference are unnecessary for this scope.
+- **CLI-first and local-first.** Node 24 and TypeScript suit the existing checker. The static React dashboard shares the report reader and renders the committed analysis artifacts. Analysis and replay run in the CLI.
 - **Data contract before interpretation.** Keep one authored structural schema. Derive TypeScript types from it and expose a machine-readable JSON Schema. Semantic checks handle facts, graph routing, and operation ownership before interpretation.
 - **Preserve the explorer and evidence.** Compile valid contracts to `StateModel` for the existing breadth-first search. Legacy prototype replay remains available. Declarative witnesses bind versioned semantics and validated contract content.
 - **MVP.** Closed JSON vocabulary, sequential workflows with bounded retries, explicit effect and observation modeling, key assumptions, compensation, read-only reconciliation, invariants, portable reports, offline reviewer dashboard, and a CI example. Defer MCP, visual authoring, diff views, arbitrary contracts over code, and workflow generation.
@@ -41,4 +41,4 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | 7 | Optional read-only MCP | Start only with schedule room after the gate. It runs analysis, never modeled tools. |
 | 8 | Release and evidence | Clean-export tests, replay, packaging, reviewer instructions, and evidence index. Target verification by January 9, 2027 and internal submission on January 10. Drop MCP and trim the dashboard before cutting verification. |
 
-The contract layer is independent of the explorer, the CLI is the process boundary, and the planned browser viewer consumes portable reports rather than reading provider state. Public naming, repository creation, and deployment remain separately approved decisions. Use the supplied rubric and wait for official lifecycle labels before tagging the evidence.
+The contract layer is independent of the explorer. The CLI is the analysis process boundary. The browser uses portable reports and the bundled example contracts for display. See the [dashboard architecture](dashboard.md). Public naming, repository creation, and deployment remain separately approved decisions. Use the supplied rubric and wait for official lifecycle labels before tagging the evidence.
