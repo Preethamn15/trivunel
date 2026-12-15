@@ -293,3 +293,32 @@ Integrate the verified CLI with CI so a recovery policy can block a merge or rel
 | `git diff 91f4ffc --exit-code -- src dashboard fixtures docs/examples/reports` | No changes to the production engine, CLI, dashboard, fixture contracts, or published reports. |
 
 The clean export generated [gate exits](evidence/ci/gate-results.json), [fixture and replay results](evidence/ci/fixture-results.json), [core totals](evidence/ci/core-test-summary.json) and [browser totals](evidence/ci/browser-test-summary.json). See the [CI integration and security guide](ci-integration.md) for the reproduced consumer example. Hosted GitHub Actions execution, artifact upload, Ubuntu browser startup and required-check behavior remain pending once an authorized remote is available.
+
+## Milestone 7 · Read-only local MCP integration
+
+Expose existing contract validation and bounded analysis through local stdio. The MCP tool status distinguishes a completed request from the analyzer's safety verdict. Official lifecycle mapping remains pending confirmation.
+
+| Setting or capability | Recorded use |
+| --- | --- |
+| Model and reasoning effort | Both require manual confirmation. The selected identifier and reasoning effort were not observable. |
+| Web research and package inspection | Reviewed the official MCP 2026-07-28 release and TypeScript SDK stdio and protocol-version guidance. Checked public npm metadata and pinned `@modelcontextprotocol/server@2.5.0` and development-only `@modelcontextprotocol/client@2.5.0` in a separate lockfile. |
+| Workspace editing and shell execution | Built the local adapter around the production CLI. Reused the report reader and moved the existing gate-exit table to a shared export. Executed protocol, core, browser, fixture and replay checks. |
+| Official SDK client and raw stdio checks | Verified modern discovery, legacy initialization, tool listing and calls, cancellation, disconnect, malformed requests and frame limits. Captured the actual SDK voucher results. Verification used the official SDK and a raw protocol test peer. |
+| Local Git | Baseline `a8a32a9`. Adapter, tests, lockfile, documentation and recorded responses in `a270f41`. Git used a machine-derived local author address. Review metadata before publication. |
+
+### Architecture and boundaries
+
+The adapter exposes `validate_contract` and `analyze_contract`. Each tool takes one inline JSON string. It launches the fixed Node executable and existing CLI with an argument array and an empty environment, writes one owner-only file in a private scratch directory, and admits one CLI subprocess at a time. The CLI owns deserialization, contract rules, exploration, verdicts, and canonical report generation. The adapter checks the result shape and CLI exit agreement, caps payload sizes, and waits for child close before removing scratch data. The production CLI deadline is 10 seconds.
+
+The transport reserves stdout for protocol messages. The official SDK dropped syntactically invalid frames and rejected a malformed tool request with `-32602`. Its oversized-frame handling paused stdin but could leave the process waiting on an open peer pipe. The local wrapper destroys that pipe on close. The oversized regression now confirms clean exit without an analysis response. The initial PID check used `ps`, which was blocked by the sandbox. The final suite records real child PIDs in a test-only preload. It pauses real children for deterministic cancellation and disconnect checks. The timeout test starts the real CLI with a shortened test deadline.
+
+| Command or check | Observed result |
+| --- | --- |
+| Baseline `node --test`, `npm run typecheck`, dashboard build and browser suite, and `node scripts/verify-ci.ts` at `a8a32a9` | 120 core and eight browser tests passed. Both strict checks, the production build, 17 fixture analyses, nine canonical reports and seven original witness replays passed. |
+| `npm --prefix mcp run typecheck` and `npm --prefix mcp test` | Strict TypeScript 5.9.3 check passed. Twelve protocol and boundary tests passed. The official SDK negotiated `2026-07-28` and `2025-11-25`. Both paths discovered exactly two read-only tools. |
+| Official client analysis and direct CLI comparison | Nine example results and a modified incomplete warehouse contract matched the CLI byte for byte. The embedded voucher witness replayed through the CLI. Conditional warehouse risk, repaired completion and artifact-publication reconciliation were checked. |
+| Failure and cleanup tests | Oversized UTF-8 and disallowed arguments were rejected. A real child timed out without a report. Cancellation and disconnect reaped the observed child and removed scratch files. Malformed JSON and contradictory CLI results could not become passes. |
+| `node mcp/demo.ts` | The captured modern-protocol response shows the unsafe voucher at exit `1`, seven states and a three-transition witness. The repaired one returned exit `0`, six states and violation-free completion within bounds. The reproducible response is in [voucher-demo.json](evidence/mcp/voucher-demo.json). |
+| `git archive --format=tar a270f41` with clean offline installs from both lockfiles | All 120 core, eight browser and twelve MCP tests passed. All three strict TypeScript checks and the production build passed. The 17 fixture analyses, CI gate cases, seven original witness replays, six newly generated witness replays in each representation, and nine canonical report comparisons passed again. The MCP demo and dashboard build assets matched byte for byte. |
+
+See [local MCP setup and security limits](mcp.md). AI host compatibility beyond the official SDK, non-macOS process behavior, abrupt parent termination cleanup, and hosted CI remain separate verification boundaries.
