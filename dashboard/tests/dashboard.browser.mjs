@@ -26,9 +26,10 @@ after(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close((error) => error ? reject(error) : resolve()));
 });
 
-async function open(t, options = {}) {
+async function open(t, options = {}, startWithExample = true) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1040 }, ...options });
   const page = await context.newPage();
+  page.setDefaultTimeout(6_000);
   const errors = [];
   const external = [];
   const origin = new URL(url).origin;
@@ -45,6 +46,7 @@ async function open(t, options = {}) {
   });
   const response = await page.goto(url);
   assert.equal(response.status(), 200);
+  if (startWithExample) await workflow(page, "Voucher issuance").click();
   return { context, page };
 }
 
@@ -80,7 +82,7 @@ async function closeDialog(page) {
   await page.getByRole("dialog").waitFor({ state: "hidden" });
 }
 
-test("production starts with the unsafe voucher and verifies all nine CLI report variants", async (t) => {
+test("production opens the unsafe voucher example and verifies all nine CLI report variants", async (t) => {
   const { page } = await open(t);
   const notices = await page.request.get(new URL("THIRD-PARTY-NOTICES.txt", url).href);
   assert.equal(notices.status(), 200);
@@ -144,7 +146,7 @@ test("warehouse conditional risk and artifact reconciliation link topology to th
   await node.click();
   assert.equal(await node.getAttribute("aria-pressed"), "true");
   await visible(page.getByRole("heading", { name: "Observation routes" }));
-  await visible(page.getByText("APPLIED", { exact: true }));
+  await visible(page.locator(".graph-detail").getByText("APPLIED", { exact: true }).first());
   await page.getByRole("button", { name: "Inspect recorded transition" }).click();
   await visible(trace(page).getByText("This transition is a read-only probe.", { exact: true }));
   await visible(trace(page).getByText("APPLIED", { exact: true }).first());
@@ -246,12 +248,13 @@ test("closing an import discards a completed worker result waiting for delivery"
 });
 
 test("desktop and mobile layouts, keyboard navigation and accessibility audit", async (t) => {
-  const { page } = await open(t);
-  await visible(page.getByRole("heading", { name: "Voucher issuance", exact: true }));
+  const { page } = await open(t, {}, false);
+  await visible(page.getByRole("heading", { name: "Know what can go wrong before your AI agent acts.", exact: true }));
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to analysis");
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.id), "analysis");
+  await workflow(page, "Voucher issuance").click();
   await audit(page);
   await page.getByRole("button", { name: "Import report", exact: true }).click();
   await visible(page.getByRole("dialog", { name: "Import a portable report" }));

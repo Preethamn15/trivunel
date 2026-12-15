@@ -16,6 +16,7 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | AP-F06 | Produce a portable JSON report and an offline browser viewer for assumptions, bounds, findings, and transition snapshots. | Portable CLI report implemented in milestone 4. Offline report dashboard implemented in milestone 5. |
 | AP-F07 | Gate CI using the same local CLI. A violation, conditional risk, incomplete analysis, or unexplored frontier blocks the default gate. | Reusable CI gate and workflows implemented in milestone 6. Hosted execution pending an authorized remote. |
 | AP-F08 | Expose inline contract validation and bounded analysis to a local MCP client through the same CLI. Verify result parity and subprocess cleanup. | Implemented in milestone 7 with the official SDK client. |
+| AP-F09 | Run bounded analysis from the browser, export canonical artifacts and compare the exact submitted contracts and effective settings. | Implemented in product enhancement phases 1 and 2. |
 | AP-N01 | Produce byte-identical canonical results over ten identical declarative runs. Leave timings and machine paths outside canonical output. | Verified for the benchmark and reordered representative contracts. |
 | AP-N02 | Enforce input and assumption limits before exploration. Measure performance on the 1,023-state benchmark and report the timed scope. | In-process and end-to-end timings are recorded separately for the release baseline. |
 | AP-N03 | Keep core execution offline and dependency-light. Reject untrusted structural inputs, interpret data only, and use synthetic public examples. | Milestone 1 and ongoing |
@@ -23,10 +24,10 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 
 ## Boundaries and decisions
 
-- **CLI-first and local-first.** Node 24 and TypeScript suit the existing checker. The static React dashboard shares the report reader and renders the committed analysis artifacts. Analysis and replay run in the CLI.
+- **Local analysis.** The static React dashboard runs the verified shared analyzer in a browser Worker and retains the portable report viewer. The Node 24 CLI remains synchronous and supports semantic replay.
 - **Data contract before interpretation.** Keep one authored structural schema. Derive TypeScript types from it and expose a machine-readable JSON Schema. Semantic checks handle facts, graph routing, and operation ownership before interpretation.
 - **Preserve the explorer and evidence.** Compile valid contracts to `StateModel` for the existing breadth-first search. Legacy prototype replay remains available. Declarative witnesses bind versioned semantics and validated contract content.
-- **MVP.** Closed JSON vocabulary, sequential workflows with bounded retries, explicit effect and observation modeling, key assumptions, compensation, read-only reconciliation, invariants, portable reports, an offline reviewer dashboard, and a CI example. Local MCP is an optional adapter for validation and analysis. Visual authoring, diff views, arbitrary contracts over code, and workflow generation are out of scope.
+- **MVP.** Closed JSON vocabulary, sequential workflows with bounded retries, explicit effect and observation modeling, key assumptions, compensation, read-only reconciliation, invariants, portable reports, an offline reviewer dashboard, and a CI example. Local MCP is an optional adapter for validation and analysis. Drag-and-drop authoring, translating arbitrary code into contracts, and workflow generation are out of scope.
 - **Unsupported.** No live action execution, unbounded or parallel workflows, late commits, crash recovery, expiry of deduplication keys, partial application within one outcome, dynamic payloads, or inference of real provider conformance. See [Contract v1](contract-v1.md) for what the model can express.
 
 ## Module responsibilities and milestones
@@ -42,4 +43,4 @@ AgentPreflight helps maintainers review a workflow that changes external state t
 | 7 | Optional read-only MCP | Start only with schedule room after the gate. It runs analysis, never modeled tools. |
 | 8 | Release and evidence | Clean-export tests, replay, packaging, reviewer instructions, and evidence index. Target verification by January 9, 2027 and internal submission on January 10. Drop MCP and trim the dashboard before cutting verification. |
 
-The contract layer is independent of the explorer. The CLI is the analysis process boundary. The browser uses portable reports and the bundled example contracts for display. See the [dashboard architecture](dashboard.md). Public naming, repository creation, and deployment remain separately approved decisions. Use the supplied rubric and wait for official lifecycle labels before tagging the evidence.
+The contract layer is independent of the explorer. The CLI remains the analysis boundary for CI and local MCP. The browser uses a dedicated Worker to run the shared analyzer and renders the resulting portable reports alongside the validated contracts. See the [dashboard architecture](dashboard.md). Public naming, repository creation, and deployment remain separately approved decisions. Use the supplied rubric and wait for official lifecycle labels before tagging the evidence.

@@ -3,18 +3,57 @@ import type { ContractV1 } from "../../src/contract-schema.ts";
 import type { PortableReport } from "../../src/report.ts";
 import { DataRows, EmptyState, Icon, SectionTitle, humanize } from "./ui.tsx";
 
-type Route = { source: string; target: string; label: string };
+type Route = { source: string; target: string; observation: string; kind: "forward" | "retry" | "exhausted" };
+type Counterexample = PortableReport["counterexamples"][number];
+type Point = { x: number; y: number };
+const routeKey = ({ source, target, observation, kind }: Route) => `${source}/${target}/${observation}/${kind}`;
+
 const nodeWidth = 168;
 const nodeHeight = 88;
-const columnWidth = 219;
-const rowHeight = 110;
+const columnWidth = 302;
+const rowHeight = 124;
 const inset = 20;
+const graphTop = 60;
 
 function routes(contract: ContractV1): Route[] {
-  return Object.entries(contract.steps).flatMap(([source, step]) => [
-    ...Object.entries(step.on).map(([observe, target]) => ({ source, target, label: observe })),
-    ...(step.retry ? [{ source, target: step.retry.exhausted, label: "Retries exhausted" }] : []),
+  return Object.entries(contract.steps).flatMap(([source, step]): Route[] => [
+    ...Object.entries(step.on).map(([observation, target]): Route => ({ source, target, observation, kind: "forward" })),
+    ...(step.retry?.on.flatMap((observation): Route[] => [
+      ...(step.retry!.maxAttempts > 1 ? [{ source, target: source, observation, kind: "retry" as const }] : []),
+      { source, target: step.retry!.exhausted, observation, kind: "exhausted" },
+    ]) ?? []),
   ]);
+}
+
+function recordedRoutes(contract: ContractV1, proof: Counterexample | undefined) {
+  return proof?.calls.map((call, index) => {
+    const state = proof.witness.proof.trace.steps[index].state;
+    const target = state.controller.position;
+    const observation = state.controller.observation;
+    const source = call.step;
+    const retry = contract.steps[source]?.retry;
+    const kind = target.kind === "step" && source === target.id ? "retry"
+      : retry?.on.includes(observation) ? "exhausted" : "forward";
+    return { ...call, index: index + 1, observation,
+      to: target.kind === "step" || target.kind === "terminal" ? target.id : target.kind,
+      edge: target.kind === "step" || target.kind === "terminal"
+        ? routeKey({ source, target: target.id, observation, kind }) : undefined,
+    };
+  }) ?? [];
+}
+
+function drawRoute(start: Point, end: Point, route: Route, offset: number) {
+  const center = start.y + nodeHeight / 2;
+  if (route.kind === "retry") {
+    const x = start.x + nodeWidth / 2;
+    return { path: `M ${x + 40} ${start.y} C ${x + 60} ${start.y - 42 + offset}, ${x - 60} ${start.y - 42 + offset}, ${x - 40} ${start.y - 1}`,
+      x, y: start.y - 33 + offset };
+  }
+  const x = start.x + nodeWidth;
+  const y = center + offset;
+  const ey = end.y + nodeHeight / 2 + offset;
+  const mid = (x + end.x) / 2;
+  return { path: `M ${x} ${y} C ${mid} ${y}, ${mid} ${ey}, ${end.x - 2} ${ey}`, x: mid, y: (y + ey) / 2 - 6 };
 }
 
 function placeNodes(contract: ContractV1, graphRoutes: Route[]) {
@@ -33,20 +72,20 @@ function placeNodes(contract: ContractV1, graphRoutes: Route[]) {
   return new Map([...depth].map(([id, column]) => {
     const row = rows.get(column) ?? 0;
     rows.set(column, row + 1);
-    return [id, { x: inset + column * columnWidth, y: inset + row * rowHeight }];
+    return [id, { x: inset + column * columnWidth, y: graphTop + row * rowHeight }];
   }));
 }
 
 export function Workflow({ contract, report, frame, openTrace }: {
   contract?: ContractV1; report: PortableReport; frame: number; openTrace: (index: number) => void;
 }) {
-  const [selection, select] = useState(contract?.start);
+  const [selection, select] = useState<string>();
   const graphRoutes = useMemo(() => contract ? routes(contract) : [], [contract]);
-  const positions = useMemo(() => contract ? placeNodes(contract, graphRoutes) : new Map<string, { x: number; y: number }>(), [contract, graphRoutes]);
+  const positions = useMemo(() => contract ? placeNodes(contract, graphRoutes.filter(({ kind }) => kind !== "retry")) : new Map<string, { x: number; y: number }>(), [contract, graphRoutes]);
   const proof = report.counterexamples[0];
 
   if (!contract) return <section className="panel" aria-labelledby="workflow-title">
-    <SectionTitle id="workflow-title" title="Workflow" description="Portable reports can include an execution path. Full contract topology is available for the bundled examples." />
+    <SectionTitle id="workflow-title" title="Workflow" description="Portable reports can include an execution path. Full topology requires the original contract." />
     {proof ? <div className="panel-body">
       <h3>Recorded execution path</h3>
       <div className="recorded-path">
@@ -67,23 +106,15 @@ export function Workflow({ contract, report, frame, openTrace }: {
     </div>
   </section>;
 
-  const links = graphRoutes.filter((edge, index) =>
-    graphRoutes.findIndex(({ source, target }) => source === edge.source && target === edge.target) === index);
-  const used = new Set(proof?.calls.map(({ step }) => step));
-  used.add(contract.start);
-  for (const { state } of proof?.witness.proof.trace.steps ?? []) {
-    const pos = state.controller.position;
-    if (pos.kind === "step" || pos.kind === "terminal") used.add(pos.id);
-  }
-  const pathEdges = new Set(proof?.calls.flatMap(({ step }, index) => {
-    const pos = proof.witness.proof.trace.steps[index].state.controller.position;
-    return pos.kind === "step" || pos.kind === "terminal" ? [`${step}/${pos.id}`] : [];
-  }));
+  const recorded = recordedRoutes(contract, proof);
+  const used = new Set(proof ? [contract.start, ...recorded.flatMap(({ step, to }) => [step, to])] : []);
+  const pathEdges = new Set(recorded.map(({ edge }) => edge));
   const width = Math.max(...[...positions.values()].map(({ x }) => x)) + nodeWidth + inset;
   const height = Math.max(...[...positions.values()].map(({ y }) => y)) + nodeHeight + inset;
-  const id = selection ?? contract.start;
+  const id = selection ?? recorded[frame - 1]?.step ?? contract.start;
   const step = Object.hasOwn(contract.steps, id) ? contract.steps[id] : undefined;
-  const selectedCall = proof?.calls[frame - 1]?.step;
+  const selectedCall = recorded[frame - 1];
+  const callsAtNode = recorded.filter(({ step: called }) => called === id);
 
   return <section className="panel workflow-panel" aria-labelledby="workflow-title">
     <SectionTitle id="workflow-title" title="Workflow graph"
@@ -100,16 +131,23 @@ export function Workflow({ contract, report, frame, openTrace }: {
               <polygon points="0 0, 7 3.5, 0 7" fill="#b2a0ff" />
             </marker>
           </defs>
-          {links.map(({ source, target }) => {
-            const start = positions.get(source)!;
-            const end = positions.get(target)!;
-            const x = start.x + nodeWidth;
-            const y = start.y + nodeHeight / 2;
-            const ey = end.y + nodeHeight / 2;
-            const drawn = pathEdges.has(`${source}/${target}`);
-            return <path key={`${source}/${target}`} d={`M ${x} ${y} C ${x + 20} ${y}, ${end.x - 22} ${ey}, ${end.x - 2} ${ey}`}
-              stroke={drawn ? "#b2a0ff" : "#73758e"} strokeWidth={drawn ? 2 : 1.4} fill="none"
-              markerEnd={drawn ? "url(#trace-arrow)" : "url(#graph-arrow)"} />;
+          {graphRoutes.map((route) => {
+            const { source, target, kind, observation } = route;
+            const siblings = graphRoutes.filter((other) => other.source === source && other.target === target);
+            const offset = (siblings.indexOf(route) - (siblings.length - 1) / 2) * Math.min(16, 58 / siblings.length);
+            const { path, x, y } = drawRoute(positions.get(source)!, positions.get(target)!, route, offset);
+            const key = routeKey(route);
+            const drawn = pathEdges.has(key);
+            const selected = selectedCall?.edge === key;
+            const text = observation.length > 13 ? `${observation.slice(0, 12)}…` : observation;
+            const label = kind === "forward" ? text : `${text} · ${kind === "retry" ? "retry" : "exhausted"}`;
+            return <g key={key} className={selected ? "edge-selected" : drawn ? "edge-recorded" : undefined}>
+              <title>{source} to {target} · {observation} ({kind})</title>
+              <path d={path} stroke={drawn ? "#b2a0ff" : "#73758e"} strokeWidth={selected ? 3 : drawn ? 2 : 1.4}
+                strokeDasharray={kind === "exhausted" ? "5 4" : undefined} fill="none"
+                markerEnd={drawn ? "url(#trace-arrow)" : "url(#graph-arrow)"} />
+              <text x={x} y={y} className="graph-edge-label" textAnchor="middle">{label}</text>
+            </g>;
           })}
         </svg>
         {[...positions].map(([name, { x, y }]) => {
@@ -121,7 +159,7 @@ export function Workflow({ contract, report, frame, openTrace }: {
             style={{ left: x, top: y, width: nodeWidth, height: nodeHeight }}>
             <span>{name === contract.start ? "Start · " : ""}{kind}</span>
             <strong>{humanize(name)}</strong>
-            <small>{selectedCall === name ? "Selected transition" : node ? node.tool : "Terminal"}</small>
+            <small>{selectedCall?.step === name ? "Selected transition" : node ? node.tool : "Terminal"}</small>
           </button>;
         })}
       </div>
@@ -138,17 +176,23 @@ export function Workflow({ contract, report, frame, openTrace }: {
       </div>
       {step && <div><h3>Observation routes</h3>
         <DataRows empty="No outgoing routes." rows={[
-          ...Object.entries(step.on).map(([observe, target]) =>
-            [observe, <button type="button" className="text-button" onClick={() => select(target)}>{humanize(target)} <Icon name="arrow" size={13} /></button>] as const),
-          ...(step.retry ? [
-            ...step.retry.on.map((observe) => [observe, "Retry this step until attempts are exhausted"] as const),
-            ["Retries exhausted", <button type="button" className="text-button" onClick={() => select(step.retry!.exhausted)}>{humanize(step.retry.exhausted)} <Icon name="arrow" size={13} /></button>] as const,
-          ] : []),
+          ...graphRoutes.filter(({ source }) => source === id).map(({ observation, target, kind }) =>
+            [kind === "forward" ? observation : `${observation} · ${kind === "retry" ? "Retry" : "Retries exhausted"}`,
+              kind === "retry" ? `Repeat this step (maximum ${step.retry!.maxAttempts} attempts)` :
+                <button type="button" className="text-button" onClick={() => select(target)}>{humanize(target)} <Icon name="arrow" size={13} /></button>] as const),
         ]} />
       </div>}
-      {proof?.calls.some(({ step: called }) => called === id) && <button type="button" className="button"
-        onClick={() => openTrace(proof.calls.findIndex(({ step: called }) => called === id) + 1)}>
-        Inspect recorded transition <Icon name="arrow" size={14} /></button>}
+      {!!callsAtNode.length && <section className="graph-recorded" aria-labelledby="recorded-title">
+        <h3 id="recorded-title">Recorded counterexample transitions</h3>
+        <ul className="plain-list">{callsAtNode.map((call, index) => <li key={call.index}>
+          <button type="button" className="text-button" onClick={() => openTrace(call.index)}
+            aria-current={call.index === frame ? "step" : undefined}
+           >
+            {index === 0 ? "Inspect recorded transition" : `Inspect recorded transition ${call.index}`} <Icon name="arrow" size={13} />
+          </button><p><code>Step {call.index} · </code><code>{call.transition}</code></p><p>{call.edge ? <><code>{call.observation}</code> → <code>{call.to}</code></>
+            : <>No outgoing contract edge · <code>{call.to}</code></>}</p>
+        </li>)}</ul>
+      </section>}
     </div>
   </section>;
 }

@@ -1,39 +1,36 @@
-# Offline report dashboard
+# Local analysis workspace
 
-The dashboard opens on the unsafe voucher report. At the lost acknowledgment, the controller sees `TIMEOUT` while the historical issuance count changes from zero to one. Advancing the same witness shows the second issuance. The repaired same-key variant has a bounded pass under its declared deduplication guarantee. The unknown variant makes the alternative provider worlds explicit.
+The home screen introduces ambiguous external effects and opens the playground, example reports, report import, integrations, and documentation. To reproduce the voucher demonstration, open the playground, load the example and analyze it. The controller sees `TIMEOUT` on the lost-acknowledgment transition while issuance changes from zero to one. The next recorded transition issues a second voucher. Pin the result, return to the editor, declare provider deduplication and analyze again. Compare the reports to see what changed. The same-key retry requires a provider guarantee covering the operation, payload, key, and retry window.
 
-## Screens and data
+## Screens and artifacts
 
-| View | What it reads and displays |
+| View | Behavior |
 | --- | --- |
-| Overview | The portable report's verdict, gate, explored states, frontier, findings, recommendations, completion, review counts, assumptions and exclusions. |
-| Workflow | The bundled contract's step and terminal graph, observation branches, retries and exhaustion, compensation links and reconciliation probes. A separate overlay marks the recorded witness path. Imported reports show their recorded path and reported terminal outcomes when available. |
-| Counterexample | One embedded witness with transition controls, calls, observations, outcome labels, current and historical facts, attempts, remaining faults, applied requests and violated rule. Additional findings without a witness have summaries. |
-| Compare | The three CLI reports per workflow family. The view displays actual coverage and reachability, declared recovery routes and guarantees, and modeled effects where a witness supplies snapshots. Completion and review stay separate. |
-| Import report | A local JSON file read into a worker for format, size and consistency checks. The import dialog also provides copyable CLI commands. |
+| Playground | Loads the three example workflows or accepts raw JSON edits. Provides structured validation, explicit bounds, cancellation, and guided voucher controls. Guided editing updates the actual contract and formats the JSON, retaining unrelated values. |
+| Overview | Shows safety, coverage, findings, completion, review, assumptions, and exclusions from the report. Generated results can export the exact submitted contract, canonical report, and any witness. |
+| Workflow | Draws the declared contract graph when a validated contract is present. Retry loops are separate from DAG layout. The selected node lists its routes and exact recorded transitions. Imported reports show their recorded path and reported terminal outcomes when available. |
+| Counterexample | Shows path-level findings separately from the selected snapshot, including the first violating step and sticky path status. Controller observations, modeled world changes and full-state details are separate. |
+| Compare | Shows the checked-in example variants or compares one pinned browser analysis with the latest completed submission. The browser comparison uses exact contract snapshots, effective settings, and reached results. |
+| Import | Accepts a local portable JSON report with size, format, and consistency checking in its own worker. |
 
-The example manifests pair the checked-in [contract fixtures](../fixtures/contracts) with the [CLI reports](examples/reports). The suite regenerates the reports from their original contracts to check the pairings. The dashboard preserves report values and calculates display-only differences between successive witness snapshots. Recommendation text and its required assumptions come from the report.
+## Execution and privacy
 
-## Architecture
+The playground passes raw UTF-8 bytes, a draft revision and settings to the same disposable Worker used by the Phase 1 harness. Browser and CLI reuse contract validation, the interpreter, bounded exploration and report assembly. Web Crypto produces the same canonical hashes in a secure context. Replay remains a CLI operation.
 
-`dashboard/src/main.tsx` owns the selected workflow, variant, view, and witness index. The overview, graph, inspector and comparison render those inputs. The graph uses a small DAG layout and native buttons. React and React DOM are the runtime dependencies. Vite builds and serves the static assets. TypeScript checks both the UI and shared type imports. Playwright and axe-core are development-only verification tools. Exact versions and transitive integrity entries are in `dashboard/package-lock.json`.
+The editor cancels an active run when its inputs change or when the user leaves. Timed-out, invalid, canceled, and late operations cannot publish a completed report. A previous valid report remains available as a snapshot and receives an explicit stale notice if the draft or settings change. The production content security policy blocks connections. Assets and examples are bundled. The app stores drafts, generated results, pins, and imports in page memory. Explicit downloads create local artifacts.
 
-The CLI and import worker share `src/report-validation.ts`, the bounded JSON decoder, the v1 report schema and the `PortableReport` type. Node-specific report construction, SHA-256 witness binding and semantic replay stay in the CLI. Browser analysis is feasible in principle because the contract interpreter and explorer operate on plain data. Running the full production entry point in a worker would also require portable digest and replay boundaries, cancellation with no partial pass, and parity verification for incomplete and unknown-guarantee cases. This milestone keeps that execution path in the CLI.
+Report-only inspection checks format and consistency and treats the verdict as an imported claim. Use the CLI to rerun the original contract or replay the witness. The analyzer models declared guarantees and cannot establish provider conformance. For the wire format and assumptions see [Contract v1](contract-v1.md) and [Portable analysis report](portable-report-v1.md).
 
-All examples, assets and the validation worker are bundled. The worker uses a blob containing build-time code and reads the local file only. Imports check the 4 MiB cap before reading, reuse strict UTF-8 and JSON validation, and terminate on close or after an eight-second validation budget. The UI treats labels and witness content as text. The production CSP blocks outbound connections and restricts scripts, workers and other resources. Scoped loopback development uses Vite's HMR connection. Imported reports are held in memory until reload.
-
-Format and consistency validation cannot authenticate an imported report, rerun its analysis, or establish the provider's actual behavior. Use the CLI to replay a witness against the original contract or regenerate a report. Reports alone lack the full workflow topology and only contain the one materialized counterexample.
-
-## Verification
+## Run and verify
 
 ```sh
-npm --prefix dashboard ci
+npm --prefix dashboard ci --ignore-scripts --no-audit --no-fund
 npm --prefix dashboard run build
+npm --prefix dashboard run preview
 node dashboard/node_modules/playwright/cli.js install chromium --only-shell
 npm --prefix dashboard run test:browser
-DASHBOARD_SCREENSHOTS=1 npm --prefix dashboard run test:browser
 ```
 
-The browser suite serves the production assets on loopback and checks report variants, workflow navigation, state inspection, comparison, CLI-generated incomplete results, malformed and oversized imports, Chromium offline mode, text rendering, console errors, keyboard controls and desktop/mobile layouts. Axe scans test WCAG 2/2.1 A and AA checks on the sampled desktop, mobile and import views.
+The browser suite serves the production assets on loopback. It verifies actual playground artifacts against fresh CLI bytes, replays witnesses, exercises the existing examples and viewer, and checks offline and fail-closed behavior. It also exercises keyboard use and scans sampled desktop and emulated mobile views with axe. Use `PLAYGROUND_SCREENSHOTS=OUTPUT_DIR` and `PLAYGROUND_EVIDENCE=OUTPUT_JSON` with the browser test command to capture product evidence.
 
-[Desktop overview](evidence/dashboard/desktop-overview.png) and [mobile counterexample](evidence/dashboard/mobile-counterexample.png) show the actual CLI-generated voucher witness in Chromium.
+[Release readiness](release-readiness.md) · [Phase 1 measurements and parity](evidence/browser-analysis-parity.json) · [Codex evidence](codex-evidence.md)

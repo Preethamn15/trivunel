@@ -69,6 +69,11 @@ export function Comparison({ example, open }: { example: ExampleId; open: (varia
   return <section className="panel comparison" aria-labelledby="comparison-title">
     <SectionTitle id="comparison-title" title="Compare recovery policies"
       description="Compare the checked-in CLI results for the unsafe, repaired, and unknown-guarantee contracts." />
+    {example === "voucher" && <p className="comparison-note comparison-insight">
+      All three voucher variants use the same request key on retries. Their declared provider deduplication changes.
+      A same-key retry prevents duplicate effects only when the provider guarantee covers the operation, payload, key, and retry window.
+      Verify that guarantee with the actual provider.
+    </p>}
     <div className="comparison-grid">
       {runs.map((run) => <article className="comparison-column" key={run.variant}>
         <header><h3>{run.variant === "unknown" ? "Unknown guarantee" : humanize(run.variant)}</h3>

@@ -1,0 +1,87 @@
+import type { LocalRun } from "./playground.ts";
+import { DataRows, SectionTitle, Verdict, humanize } from "./ui.tsx";
+
+type Entries = Record<string, string>;
+const valueAt = (entries: Entries, key: string) => Object.hasOwn(entries, key) ? entries[key] : undefined;
+
+function rows(run: LocalRun): Record<string, Entries> {
+  const { contract, report } = run;
+  const steps = Object.entries(contract.steps);
+  const writes = steps.filter(([, step]) => step.operation !== undefined);
+  return {
+    "Maximum attempts": Object.fromEntries(writes.map(([id, step]) => [id, String(step.retry?.maxAttempts ?? 1)])),
+    "Request keys": Object.fromEntries(writes.map(([id, step]) => [id, humanize(step.retry?.key ?? "same")])),
+    "Declared provider guarantees": Object.fromEntries(Object.entries(report.declaredGuarantees).map(([id, tool]) =>
+      [id, humanize(tool.kind === "write" ? tool.deduplication : tool.certainty)])),
+    "Recovery routing": Object.fromEntries(steps.flatMap(([id, step]) => [
+      ...Object.entries(step.on).map(([observation, target]) => [`${id} · ${observation}`, target]),
+      ...(step.retry ? [
+        [`${id} · Retry`, step.retry.on.slice().sort().join(", ")],
+        [`${id} · Exhausted`, step.retry.exhausted],
+      ] : []),
+      ...(step.compensates ? [[`${id} · Compensates`, step.compensates]] : []),
+      ...(step.reconciles ? [[`${id} · Reconciles`, step.reconciles]] : []),
+    ])),
+    "Analysis settings": {
+      "State limit": String(report.bounds.effective.maxStates),
+      "Transition limit": String(report.bounds.effective.maxTransitions),
+      "Completion required": report.gate.requireCompletion ? "Yes" : "No",
+      ...Object.fromEntries(Object.entries(report.bounds.faults).map(([id, value]) => [`Fault budget · ${id}`, String(value)])),
+    },
+    "Analysis results": {
+      "Safety verdict": humanize(report.verdict), "Gate": humanize(report.gate.reason),
+      "Coverage": report.coverage.complete ? "Complete" : "Incomplete",
+      "States explored": String(report.coverage.statesExplored),
+    },
+    Findings: Object.fromEntries(report.findings.map(({ rule, classification, shortestTransitions, worlds }) =>
+      [rule, `${humanize(classification)} · ${shortestTransitions} transitions · ${worlds.slice().sort().join(", ")}`])),
+    "Completion reachability": {
+      Summary: report.completion.reachableInEveryWorld ? "Reached in every world" : "Not established in every world",
+      ...Object.fromEntries(report.completion.byWorld.flatMap(({ assumptionWorld, terminals }) => terminals
+        .filter(({ classification }) => classification === "success" || classification === "compensated")
+        .map(({ terminal, validCompletion, reachableWithoutViolation }) => [
+          `${assumptionWorld} · ${terminal}`, validCompletion ? "Valid completion reached" : humanize(reachableWithoutViolation),
+        ]))),
+    },
+  };
+}
+
+export function RunComparison({ baseline, latest }: { baseline?: LocalRun; latest: LocalRun }) {
+  if (!baseline || baseline === latest) return <section className="panel" aria-labelledby="run-diff">
+    <SectionTitle id="run-diff" title="Compare analyses" />
+    <p className="panel-text">{baseline ? "Baseline pinned. Return to the editor, change the contract, and analyze it again."
+      : "Pin this analysis as a baseline, then run another contract or policy to see what changed."}</p>
+  </section>;
+  const before = rows(baseline);
+  const after = rows(latest);
+  const voucherDedupChanged = [baseline, latest].every(({ contract }) =>
+    contract.steps.issue?.tool === "issueVoucher" && contract.steps.issue.retry?.key === "same") &&
+    before["Declared provider guarantees"].issueVoucher !== after["Declared provider guarantees"].issueVoucher;
+  return <section className="panel comparison" aria-labelledby="run-diff">
+    <SectionTitle id="run-diff" title="Before and after"
+      description="Differences are based on the two analyzed contracts and effective settings. Provider guarantees are declarations." />
+    {voucherDedupChanged && <p className="comparison-note comparison-insight">
+      Both contracts declare same-key retries. The declared provider deduplication changed.
+      Preventing a duplicate requires that guarantee to hold for the actual request.
+    </p>}
+    <div className="run-diff-summary">
+      {([["Pinned baseline", baseline], ["Latest analysis", latest]] as const).map(([label, run]) =>
+        <div key={label}><h3>{label}</h3><p><code>{run.report.contract.id}</code> · Revision {run.revision + 1}</p>
+          <Verdict value={run.report.verdict} /></div>)}
+    </div>
+    <div className="run-diff-list">
+      {Object.entries(before).map(([group, previous]) => {
+        const current = after[group];
+        const keys = [...new Set([...Object.keys(previous), ...Object.keys(current)])].sort();
+        const changed = keys.filter((key) => valueAt(previous, key) !== valueAt(current, key));
+        return <section key={group} className={changed.length > 0 ? "diff-changed" : ""}>
+          <h3>{group} <small>{changed.length ? `${changed.length} changed` : "Unchanged"}</small></h3>
+          {changed.length > 0 && <div className="run-diff-cells">
+            <div><h4>Baseline</h4><DataRows rows={changed.map((key) => [key, valueAt(previous, key) ?? "—"])} empty="No entries." /></div>
+            <div><h4>Latest</h4><DataRows rows={changed.map((key) => [key, valueAt(current, key) ?? "—"])} empty="No entries." /></div>
+          </div>}
+        </section>;
+      })}
+    </div>
+  </section>;
+}
