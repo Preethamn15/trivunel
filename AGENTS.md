@@ -1,6 +1,6 @@
 # AgentPreflight feasibility prototype
 
-AgentPreflight is the internal working title for a local tool that explores how a modeled workflow handles ambiguous external effects. The current milestone adds an offline report dashboard for the verified CLI. Hosted CI and live MCP work require later milestones.
+AgentPreflight is the internal working title for a local tool that explores how a modeled workflow handles ambiguous external effects. The current milestone adds reproducible CI configuration and a reusable gate for the verified CLI. Hosted execution requires an authorized remote.
 
 - Keep the checker small and dependency-free. Use plain, finite state, explicit tool guarantees, immutable transitions, and stable outcome ordering. Separate external effects from the workflow's observations. Evaluate invariants on every reached state, and report completion reachability separately.
 - Check results against the independent oracles in `docs/feasibility-experiment.md` and `docs/warehouse-experiment.md`. Exercise both timeout variants, resource cutoffs, and export/replay rejection paths. Run `node --test`, strict TypeScript checking, and the documented CLI demos before recording a verified milestone. Describe results in terms of the exact model and bounds.
@@ -8,5 +8,6 @@ AgentPreflight is the internal working title for a local tool that explores how 
 - Use `docs/contract-v1.md` for contract semantics. Keep one authored structural schema, reject ambiguous inputs before semantic validation, and verify published examples. A valid contract establishes well-formed input only. Semantic equivalence requires the interpreter and differential verification.
 - Treat missing guarantees as unknown. Validate input before exploration or replay, and keep traces free of secrets and personal information. The prototype uses synthetic, in-memory effects. Keep it offline and avoid paid APIs, live MCP, real transactions, infrastructure, and public repository operations.
 - Keep the dashboard local with pinned frontend dependencies. Use the shared report validator and real CLI reports. Treat imported text as data. Verify production builds in Chromium, including offline import and keyboard use.
+- Keep the release gate separate from fixture assertions. Use the CLI process exit as the gate decision, keep failure diagnostics, and record local, static, and hosted verification separately.
 - Keep scope to the local checker, CLI, dashboard, reports, fixtures, tests, and evidence. Ask before expanding product scope or making major architectural or deployment decisions. Use meaningful local Git milestones.
 - Record actual objectives, observable model and effort, capabilities, decisions, commands, results, artifacts, and limitations in `docs/codex-evidence.md`. Mark unobservable settings for manual confirmation. Record only real outcomes and commit references.

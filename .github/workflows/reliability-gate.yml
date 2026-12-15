@@ -1,0 +1,47 @@
+name: Workflow reliability gate
+
+'on':
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-contracts:
+    name: Gate ${{ matrix.policy }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - policy: voucher
+            contract: fixtures/contracts/voucher-repaired.json
+          - policy: warehouse
+            contract: fixtures/contracts/warehouse-repaired.json
+          - policy: artifact-publication
+            contract: fixtures/contracts/artifact-publication-repaired.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: ./.github/actions/contract-gate
+        with:
+          contract: ${{ matrix.contract }}
+          require-completion: 'true'
+          output-directory: ${{ runner.temp }}/agentpreflight-gate
+      - name: Upload the gate report or diagnostics
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-${{ matrix.policy }}
+          path: ${{ runner.temp }}/agentpreflight-gate/
+          if-no-files-found: ignore
+          retention-days: 7

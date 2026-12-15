@@ -1,0 +1,31 @@
+name: AgentPreflight contract gate
+description: Run the production reliability gate for one declarative contract and export its portable report.
+inputs:
+  contract:
+    description: Contract path relative to the checked-out repository, or an absolute path.
+    required: true
+  output-directory:
+    description: New output directory under an existing parent.
+    required: true
+  require-completion:
+    description: Require a violation-free completion in every assumption world.
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Run the contract gate
+      shell: bash
+      env:
+        PREFLIGHT_CONTRACT: ${{ inputs.contract }}
+        PREFLIGHT_OUTPUT: ${{ inputs.output-directory }}
+        PREFLIGHT_COMPLETION: ${{ inputs.require-completion }}
+      run: |
+        completion=()
+        case "$PREFLIGHT_COMPLETION" in
+          true) completion+=(--require-completion) ;;
+          false) ;;
+          *) echo 'require-completion must be true or false.' >&2; exit 2 ;;
+        esac
+        node "$GITHUB_ACTION_PATH/../../../scripts/ci-gate.ts" \
+          --contract="$PREFLIGHT_CONTRACT" --output="$PREFLIGHT_OUTPUT" "${completion[@]}"

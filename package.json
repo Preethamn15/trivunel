@@ -4,5 +4,8 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "node dashboard/node_modules/typescript/bin/tsc -p tsconfig.core.json"
+  }
 }

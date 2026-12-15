@@ -97,6 +97,18 @@ npm --prefix dashboard run test:browser
 
 The production build writes static files to `dashboard/dist/`. Preview listens on [loopback port 4173](http://127.0.0.1:4173/). A local HTTP server can serve the files while offline. After startup, browsing examples and importing reports work without network requests. See the [dashboard architecture and verification guide](docs/dashboard.md).
 
+## CI reliability gate
+
+Use the Node.js version in [`.node-version`](.node-version) for the same runtime as CI. Run the reusable gate against one contract and give it a fresh artifact directory.
+
+```sh
+ap_runs=$(mktemp -d)
+node scripts/ci-gate.ts --contract fixtures/contracts/voucher-repaired.json \
+  --output "$ap_runs/voucher" --require-completion
+```
+
+The command returns the gate's exit and records `analysis.json`, `exit.json`, and `diagnostics.txt` when available. A reported counterexample is replayable from `analysis.json`. The project verifies deliberately unsafe fixtures in a separate job from the release gate. See the [CI integration guide](docs/ci-integration.md) for the unsafe-to-repaired demo, a consumer workflow, artifact handling, and verification status.
+
 ### Prototype compatibility
 
 Existing handwritten voucher and warehouse models still run through `analyze MODEL [--export WITNESS]` and `replay MODEL WITNESS`. The `analyze-contract` and `replay-contract` aliases keep their original JSON and exit codes. Prototype analysis uses `2` for conditional risk or incomplete exploration, and prototype replay uses `2` for a failure. Use a declarative contract with the production commands for the portable report and distinct gate exits. The [differential verification method](docs/differential-method.md) documents the reference artifacts.
