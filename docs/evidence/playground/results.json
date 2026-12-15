@@ -1,0 +1,140 @@
+{
+  "environment": {
+    "chromium": "151.0.7922.34",
+    "platform": "Darwin arm64",
+    "cpu": "Apple M5"
+  },
+  "method": "Elapsed time from the actual Analyze button click through commit of the Browser analysis result in the DOM. Three warmups and ten measurements per case.",
+  "measurements": [
+    {
+      "name": "voucher-unsafe",
+      "trials": 10,
+      "p50Ms": 20.2,
+      "p95Ms": 21.1
+    },
+    {
+      "name": "warehouse-unsafe",
+      "trials": 10,
+      "p50Ms": 19.9,
+      "p95Ms": 22.4
+    },
+    {
+      "name": "artifact-publication-repaired",
+      "trials": 10,
+      "p50Ms": 19.2,
+      "p95Ms": 19.6
+    },
+    {
+      "name": "branching-1023",
+      "trials": 10,
+      "p50Ms": 22.8,
+      "p95Ms": 23.7
+    }
+  ],
+  "parity": [
+    {
+      "name": "same-key-absent",
+      "exit": 1,
+      "verdict": "violation",
+      "states": 7,
+      "bounds": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "sha256": "baa24c81fe958527c1ad7dad3fa519f3c544a6d15ef0678ab647ab49f9927a69",
+      "witnessed": true,
+      "requireCompletion": false
+    },
+    {
+      "name": "same-key-guaranteed",
+      "exit": 0,
+      "verdict": "pass-within-bounds",
+      "states": 6,
+      "bounds": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "sha256": "d2d81d5f75c97a98f0dd46162ada43faab4d22019bb68fa9ed3d40bacfbcbb72",
+      "witnessed": false,
+      "requireCompletion": false
+    },
+    {
+      "name": "same-key-unknown",
+      "exit": 3,
+      "verdict": "conditional-risk",
+      "states": 13,
+      "bounds": {
+        "maxTransitions": 4,
+        "maxStates": 100
+      },
+      "sha256": "adc45544dc07ca16f602321d895d78c6f06f8797d0a4f6a97c1e76d0363637af",
+      "witnessed": true,
+      "requireCompletion": false
+    },
+    {
+      "name": "fresh-key-guaranteed",
+      "exit": 1,
+      "verdict": "violation",
+      "states": 7,
+      "bounds": {
+        "maxTransitions": 4,
+        "maxStates": 77
+      },
+      "sha256": "57d797922592aecfb1b43a1722704fb6f609bc9455c06edb908561a6b8bd58fe",
+      "witnessed": true,
+      "requireCompletion": false
+    },
+    {
+      "name": "warehouse",
+      "exit": 1,
+      "verdict": "violation",
+      "states": 15,
+      "bounds": {
+        "maxTransitions": 4,
+        "maxStates": 128
+      },
+      "sha256": "c66d8f731859914523161e0d747d1f8e3d3b666a83dabe7dce6bd988562d08b5",
+      "witnessed": true,
+      "requireCompletion": false
+    },
+    {
+      "name": "artifact-publication-unsafe",
+      "exit": 1,
+      "verdict": "violation",
+      "states": 10,
+      "bounds": {
+        "maxTransitions": 3,
+        "maxStates": 64
+      },
+      "sha256": "daef79643e0847d89834afc4841a3a2b453188c3d26eda1067aaf35926d50422",
+      "witnessed": true,
+      "requireCompletion": false
+    },
+    {
+      "name": "zero-horizon",
+      "exit": 4,
+      "verdict": "incomplete",
+      "states": 1,
+      "bounds": {
+        "maxTransitions": 0,
+        "maxStates": 100
+      },
+      "sha256": "13c0edcae916c583b778b5d0fe3e3df8d5b51341faaf4f4121100233820a37f5",
+      "witnessed": false,
+      "requireCompletion": false
+    },
+    {
+      "name": "initial-violation",
+      "exit": 1,
+      "verdict": "violation",
+      "states": 1,
+      "bounds": {
+        "maxTransitions": 0,
+        "maxStates": 100
+      },
+      "sha256": "93f236335acef1f2620debc203e940ee8610b290c282d999ea2e005ec862d0dc",
+      "witnessed": true,
+      "requireCompletion": true
+    }
+  ]
+}

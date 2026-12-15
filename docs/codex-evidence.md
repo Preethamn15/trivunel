@@ -383,3 +383,53 @@ The clean export used Chromium 151 on macOS arm64 on an Apple M5. After three wa
 Median worker startup was 1.8–2.2 ms. Median hashing and final assembly including serialization each took 0.1–0.2 ms. All ten cancellation trials called Worker termination and resolved with no report. Elapsed time from receipt of the exploration notice to a canceled result was at most 0.1 ms at the browser timer's resolution. This samples the controller's response to cancellation. The page lacks a reliable per-Worker memory API in this environment, so peak heap and OS teardown were unmeasured. The [parity matrix and measurements](evidence/browser-analysis-parity.json) preserve the exact report hashes, effective bounds, witness presence, and phase timings.
 
 **NARROW for the next phase.** Desktop Chromium supports the current limits for the sampled contracts. Lower-memory phones, other browsers, background suspension and peak heap on wider legal searches remain unmeasured. Keep provider guarantees labeled as authored assumptions. Require mobile and cross-browser resource checks before offering broad browser support. The existing dashboard remains the portable report viewer, with the spike available as a separate route. Hosted CI remains pending. The local commits continue to use the existing machine-derived Git identity, so the publication review still applies.
+
+## Product enhancement phase 2 — interactive playground
+
+The objective was to deliver the desktop-first local product and verify its complete workflow from home through analysis, comparison, export, and CLI replay. The selected model identifier and reasoning effort require owner confirmation. Codex used workspace inspection and editing, shell commands, TypeScript checking, local Git, Playwright Chromium automation, axe-core, and visual review of actual browser screenshots.
+
+The baseline at `471e90a` was clean with 28 commits. It passed 130 core, 19 Chromium and 12 MCP tests and the strict checks before edits. Product commit `8ea1594` adds the home and workspace navigation, raw editor, scoped voucher controls, report provenance, exact artifact export, pinned comparison, route graph updates, and step-specific counterexample status. The shared Worker, validator, interpreter, explorer, report and witness code, production content security policy, and dependency lockfiles are unchanged.
+
+The draft keeps its original input text. The analyzed contract and canonical report and witness are snapshotted when a run completes. A revision and pending-run guard reject stale delivery after editing, cancellation or navigation. A saved result receives a stale notice when its analyzed text or settings differ from the current editor. Guided voucher changes format the JSON and preserve other contract values. The controls disable when the voucher retry target is inapplicable. Imported reports maintain separate provenance.
+
+The graph keeps bounded retry loops outside the DAG layout and colors recorded edges by observation and destination. Exact witness transitions remain available through keyboard-accessible controls. The timeline distinguishes a path finding from the selected prefix and uses the witness's recorded violation history, including step zero. The browser comparison shows changed fields from the two analyzed submissions, including the declared provider assumption that determines whether a same-key retry can prevent duplicates.
+
+Initial Chromium checks found implicit control labels that made the guidance selects hard to target precisely. The controls now use explicit label associations. Axe flagged example action names that omitted their visible wording. The accessible names now include that wording. The timeline status exposes an independently addressable value within the selected-step band. The corresponding tests passed after correction.
+
+| Command or verification | Observed result |
+| --- | --- |
+| `node --test` and `node --test test/differential.test.ts` | All 130 core tests passed. The nine differential tests still passed, including 553 paired prefixes across 37 policy and horizon combinations. |
+| `npm run typecheck`, `npm --prefix dashboard run typecheck`, and `npm --prefix mcp run typecheck` | All three strict checks passed. |
+| `npm --prefix dashboard run build` and `npm --prefix dashboard run test:browser` | The production build passed. All 27 Chromium tests passed, covering the previous 19 viewer and Worker cases and eight product cases. The suite exercised the real journey through each example workflow and the actual browser watchdog. |
+| `PLAYGROUND_SCREENSHOTS=DIR PLAYGROUND_EVIDENCE=FILE BROWSER_ANALYSIS_EVIDENCE=FILE2 npm --prefix dashboard run test:browser` | Captured ten screenshots and the measured product output. The 23 original Worker cases repeated their Phase 1 canonical report hashes and ten witness replays. Eight actual playground exports matched fresh CLI report bytes. Six witnesses matched standalone CLI bytes and replayed both standalone and within their reports. |
+| `npm --prefix mcp test` | All 12 stdio protocol tests passed. |
+| `node scripts/verify-ci.ts NEW_DIR` and the local composite action shell with completion required | Seven legacy and ten declarative fixture analyses, nine canonical examples, seven existing witness replays, six newly generated witnesses in both formats, and 11 CI gate cases passed. The three repaired release gate scenarios returned exit zero. |
+| `git archive --format=tar 8ea1594`, offline `npm ci` for both lockfiles with scripts disabled, and `diff -qr` on the build trees | The isolated export reproduced the production build byte for byte. All 169 tests, three strict checks, fixtures, gate scenarios, and replay checks passed. All 28 baseline commits remain ancestors. |
+
+The product suite exercised invalid JSON, duplicate decoded keys, oversized UTF-8 input, insecure HTTP, untrusted labels, cancellation on navigation, revision changes, and the eight-second watchdog. The cancellation tests held actual Worker replies at the page boundary to verify late delivery. Offline analysis made zero HTTP requests after application load. The test found empty local storage, session storage, IndexedDB and cookies. The Worker simulates declared outcomes and dispatches no modeled tools.
+
+Keyboard checks covered entry into content and the editor, plus the existing report navigation and dialog flow. Sampled axe WCAG 2/2.1 A and AA scans reported zero violations. The test viewport at 390 × 844 contained page width and kept the graph scroll inside its panel. These are Chromium viewport checks.
+
+The clean export used Chromium 151 on macOS arm64 on an Apple M5. The product measurement spans the actual Analyze click to the browser result appearing in the DOM. It uses three warmups and ten timed submissions per workload.
+
+| Workload | Median | p95 |
+| --- | ---: | ---: |
+| Unsafe voucher | 20.2 ms | 21.1 ms |
+| Unsafe warehouse | 19.9 ms | 22.4 ms |
+| Repaired artifact publication | 19.2 ms | 19.6 ms |
+| 1,023-state branching benchmark | 22.8 ms | 23.7 ms |
+
+The [parity matrix and measurements](evidence/playground/results.json) record observed verdicts, effective bounds, artifact SHA-256 values, replay availability, and timing samples summarized by percentile. Browser responsiveness and memory behavior on physical phones, Safari and Firefox remain unverified.
+
+### Product screenshots
+
+| View | Capture |
+| --- | --- |
+| Home and editor | [Home](evidence/playground/home.png) · [Playground](evidence/playground/playground.png) |
+| Actual browser analysis | [Unsafe](evidence/playground/result-unsafe.png) · [Repaired](evidence/playground/result-repaired.png) · [Conditional risk](evidence/playground/result-conditional.png) |
+| Inspection and comparison | [Final violation](evidence/playground/counterexample.png) · [Workflow graph](evidence/playground/workflow.png) · [Before and after](evidence/playground/comparison.png) |
+| Reference and responsiveness | [Integrations](evidence/playground/integrations.png) · [Emulated mobile editor](evidence/playground/mobile.png) |
+
+The screenshots contain only the synthetic project UI. PNG inspection found no text or EXIF metadata chunks.
+
+**NARROW for release preparation.** Prepare the desktop-first local package and demonstration. Broad browser support still needs physical-device, Safari, Firefox and resource-pressure verification. Public naming, licensing, identity handling, hosted CI, and publication approval remain covered by the [release checklist](release-readiness.md). The product commit uses the existing local Git identity.
