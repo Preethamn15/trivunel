@@ -109,6 +109,15 @@ node scripts/ci-gate.ts --contract fixtures/contracts/voucher-repaired.json \
 
 The command returns the gate's exit and records `analysis.json`, `exit.json`, and `diagnostics.txt` when available. A reported counterexample is replayable from `analysis.json`. The project verifies deliberately unsafe fixtures in a separate job from the release gate. See the [CI integration guide](docs/ci-integration.md) for the unsafe-to-repaired demo, a consumer workflow, artifact handling, and verification status.
 
+## Local MCP adapter
+
+```sh
+npm --prefix mcp ci --ignore-scripts
+node mcp/demo.ts
+```
+
+The demo uses the official MCP client to analyze the unsafe and repaired voucher contracts. Configure a local stdio host to launch `node mcp/src/server.ts`. The adapter exposes inline validation and analysis through the production CLI. Read the returned `report.verdict` to decide whether a successfully completed tool call found a violation. [MCP setup, examples, and limits](docs/mcp.md)
+
 ### Prototype compatibility
 
 Existing handwritten voucher and warehouse models still run through `analyze MODEL [--export WITNESS]` and `replay MODEL WITNESS`. The `analyze-contract` and `replay-contract` aliases keep their original JSON and exit codes. Prototype analysis uses `2` for conditional risk or incomplete exploration, and prototype replay uses `2` for a failure. Use a declarative contract with the production commands for the portable report and distinct gate exits. The [differential verification method](docs/differential-method.md) documents the reference artifacts.

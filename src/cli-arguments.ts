@@ -3,6 +3,11 @@ export const EXIT = {
   replay: 5, internal: 6, completion: 7,
 } as const;
 
+export const GATE_EXIT = {
+  passed: EXIT.success, violation: EXIT.violation, "conditional-risk": EXIT.conditional,
+  incomplete: EXIT.incomplete, "completion-required": EXIT.completion,
+} as const;
+
 export class CliError extends Error {
   readonly exitCode: number;
 

@@ -1,4 +1,4 @@
-import { EXIT, CliError, parseArguments, usage } from "./cli-arguments.ts";
+import { EXIT, GATE_EXIT, CliError, parseArguments, usage } from "./cli-arguments.ts";
 import type { Arguments } from "./cli-arguments.ts";
 import { readInput, writeOutputs } from "./cli-files.ts";
 import { decodeBoundedJson } from "./contract-json.ts";
@@ -19,10 +19,6 @@ import { CHECKER_VERSION, WitnessError } from "./witness.ts";
 import pkg from "../package.json" with { type: "json" };
 
 const LEGACY_LIMIT = 1024 * 1024;
-const gateExit = {
-  passed: EXIT.success, violation: EXIT.violation, "conditional-risk": EXIT.conditional,
-  incomplete: EXIT.incomplete, "completion-required": EXIT.completion,
-} as const;
 
 function diagnose(message: string): void {
   // Imported keys and paths can contain terminal controls, including ANSI escapes.
@@ -130,7 +126,7 @@ function writeAnalysis(args: Arguments, report: PortableReport): number {
   ]);
   if (args.flags.has("--json")) process.stdout.write(reportText);
   else print(formatReport(report));
-  return gateExit[report.gate.reason];
+  return GATE_EXIT[report.gate.reason];
 }
 
 function parseInput<T>(parse: () => T, exitCode: number = EXIT.invalid): T {
