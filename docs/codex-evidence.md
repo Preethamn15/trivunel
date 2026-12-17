@@ -500,3 +500,35 @@ Counts sum files in the Vite output. Gzip sizes use Node's gzip on each file ind
 The main payload change is the two local WOFF2 fonts. They can add roughly 138 KiB to a cold visit when both are requested. JavaScript and CSS together grew by 2,460 gzip bytes. The Worker build artifact stayed byte-identical. No npm dependency or lockfile changed. The font files are unmodified from Geist 1.10.0, with the full SIL Open Font License 1.1 and attribution included in the static build. The project license proposal remains pending owner approval. [Geist font source](https://github.com/vercel/geist-font) · [Geist 1.10.0 release artifact](https://registry.npmjs.org/geist/-/geist-1.10.0.tgz)
 
 Chromium used emulated viewport widths. Safari, Firefox, physical devices, assistive-technology use and hosted verification remain outside this pass. The working-tree design and before-and-after evidence are ready for owner review under the existing publication checklist.
+
+## Final charcoal visual direction
+
+The owner found the first design pass too close to a generic purple dashboard. The new objective was to give each screen a layout suited to its job and use violet only where it has a functional role. Codex used public-source design research, workspace editing, local Git and shell tools, and Playwright-driven Chromium walkthroughs, computed-style assertions, accessibility audits, and screenshot capture. Model and reasoning effort require owner confirmation.
+
+Before edits, a production server ran a build exported from clean commit `e475643`. The browser walkthrough confirmed that the HTML, JavaScript and CSS responses matched the exported build on disk. The screenshots showed a boxed home hero, promotional text before the example, repeated grid cards for unrelated content, and tinted states competing with the graph and verdicts. Linear's recent interface refresh informed the lower emphasis on navigation. Vercel's typography guidance informed compact headings, secondary labels and tabular values. Raycast's contextual action panel informed action placement, and Stripe's API reference informed the separation between explanation, copyable examples and deeper reference. [Linear design refresh](https://linear.app/now/behind-the-latest-design-refresh) · [Vercel Geist typography](https://vercel.com/geist/typography) · [Raycast action panel](https://manual.raycast.com/action-panel) · [Stripe API reference](https://docs.stripe.com/api)
+
+Design commit `7975205` removes the frame around the home introduction and leaves one framed area for the actual voucher trace. Example workflows use rows. Primary actions use high-contrast text and fill. The report overview has a ruled summary strip and flatter technical sections. Trace panes share neutral surfaces, with selection, verdict and evidence changes retaining explicit labels. The graph reserves violet for recorded routes and selected nodes. Documentation and Integrations use a reading column, compact section index and copyable code blocks.
+
+A second critique used desktop and mobile screenshots of the first revision. The editor still showed two borders around the working area, the settings competed as stacked cards, and the example navigation used scarce width for fixture icons. The final pass uses an edge-to-edge editor, a ruled settings rail and text-only fixture entries. Shortening the secondary home action kept the example button prominent on small screens. Final screenshots were reviewed in Chromium. The [before-and-after gallery](evidence/visual-direction/README.md) contains 44 images from 11 views at 1,440 and 390 px.
+
+| Token | Baseline computed token | Final rendered value |
+| --- | --- | --- |
+| Canvas | `#0b0c10` | `rgb(11, 12, 16)` |
+| Surface | `#15161d` | `rgb(21, 22, 29)` |
+| Accent | `#b6a0fa` | `rgb(167, 139, 250)` on the focus outline |
+| Primary text | `#f4f4f5` | `rgb(244, 244, 245)` |
+| Muted text | `#a0a6b5` | `rgb(156, 163, 175)` |
+| Border | `#30323d` | `rgb(41, 42, 50)` on the top bar |
+
+The [browser observations](evidence/visual-direction/browser-observations.json) record both builds' asset names, computed property values and layout results. Each build was checked across 66 views at 1,440, 1,280, 1,024, 768, 390 and 360 CSS pixels with zero measured page-level overflows or clipped controls. The JSON editor and graph retain contained scrolling.
+
+| Command or check | Observed result |
+| --- | --- |
+| `node --test`, `npm --prefix dashboard run test:browser`, and `npm --prefix mcp test` | 130 core, 28 Chromium and 12 MCP tests passed with zero failures or skips. The browser tests assert the visible palette and focus color, existing clipboard interaction, keyboard navigation, reduced motion, CSP and offline behavior. The covered desktop and mobile axe scans passed. |
+| `npm run typecheck`, `npm --prefix mcp run typecheck`, and dashboard `npm run build` | All three strict TypeScript checks and the production build passed. |
+| `git archive 7975205`, then dashboard `npm ci --offline --ignore-scripts --no-audit --no-fund` and `npm run build` | The clean export's production assets matched the rendered build byte for byte. An initial install invoked from the original checkout with `--prefix` used the wrong workspace context. Running from the archive's dashboard directory passed. |
+| `node --test test/differential.test.ts` and `node scripts/verify-ci.ts NEW_DIRECTORY` | Nine differential tests passed. The CI verification passed its 17 workflow analyses, nine checked-in reports, seven original replays, six fresh witnesses, 11 gate cases and the 1,023-state benchmark. |
+| `BROWSER_ANALYSIS_EVIDENCE=FILE PLAYGROUND_EVIDENCE=FILE2 npm --prefix dashboard run test:browser` | Fresh CLI/browser parity passed for 23 Worker and eight playground report cases. Both matrices matched the previously recorded entries. Ten Worker and six playground witnesses replayed standalone and embedded. |
+| Baseline artifact and scope comparison | The analyzer build artifact is byte-identical. Core, MCP, fixture, canonical example, CSP configuration, font and lockfile sources match the baseline. JavaScript and CSS together decreased from 115,682 to 115,267 gzip bytes when compressed per file. |
+
+The visual review ran in Chromium at emulated viewport sizes. It leaves Safari, Firefox, physical-device, assistive-technology and hosted verification open. The PNGs depict synthetic product data and have no text or EXIF chunks. The changes are local pending owner visual approval.
