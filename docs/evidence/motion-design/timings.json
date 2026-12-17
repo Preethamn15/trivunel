@@ -1,0 +1,33 @@
+{
+  "engine": "Chromium",
+  "version": "151.0.7922.34",
+  "viewport": [
+    1440,
+    900
+  ],
+  "recording": [
+    1280,
+    800
+  ],
+  "note": "requestAnimationFrame intervals in headless Chromium during video capture. One sample per interaction.",
+  "home": {
+    "frames": 47,
+    "sampledMs": 783.5,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "maxMs": 16.9,
+    "over25Ms": 0,
+    "longTasks": [],
+    "animation": "route-signal"
+  },
+  "workflow": {
+    "frames": 163,
+    "sampledMs": 2716.6,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "maxMs": 17.5,
+    "over25Ms": 0,
+    "longTasks": [],
+    "animation": "route-signal"
+  }
+}

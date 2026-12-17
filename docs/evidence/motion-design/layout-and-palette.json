@@ -1,0 +1,62 @@
+{
+  "before": {
+    "assets": [
+      "index-Bb9ilvu8.js",
+      "index-DfH17FFz.css"
+    ],
+    "tokens": {
+      "base": "#0b0c10",
+      "panel": "#15161d",
+      "accent": "#a78bfa",
+      "text": "#f4f4f5",
+      "muted": "#9ca3af",
+      "border": "#292a32"
+    },
+    "canvas": "rgb(11, 12, 16)",
+    "primaryText": "rgb(244, 244, 245)",
+    "border": "rgb(41, 42, 50)",
+    "surface": "rgb(21, 22, 29)",
+    "muted": "rgb(156, 163, 175)",
+    "widthChecks": 66,
+    "widths": [
+      1440,
+      1280,
+      1024,
+      768,
+      390,
+      360
+    ],
+    "overflow": 0,
+    "clippedControls": 0
+  },
+  "after": {
+    "assets": [
+      "index-CZeu09_v.js",
+      "index-CVNbRrEG.css"
+    ],
+    "tokens": {
+      "base": "#0b0c10",
+      "panel": "#15161d",
+      "accent": "#a78bfa",
+      "text": "#f4f4f5",
+      "muted": "#9ca3af",
+      "border": "#292a32"
+    },
+    "canvas": "rgb(11, 12, 16)",
+    "primaryText": "rgb(244, 244, 245)",
+    "border": "rgb(41, 42, 50)",
+    "surface": "rgb(21, 22, 29)",
+    "muted": "rgb(156, 163, 175)",
+    "widthChecks": 66,
+    "widths": [
+      1440,
+      1280,
+      1024,
+      768,
+      390,
+      360
+    ],
+    "overflow": 0,
+    "clippedControls": 0
+  }
+}
