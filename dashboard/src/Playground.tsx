@@ -90,7 +90,7 @@ export function Playground({ model, onComplete, openLatest }: {
     </div>
     <div className="play-layout">
       <section className="panel editor-panel" aria-labelledby="draft-title">
-        <SectionTitle id="draft-title" title="Contract editor" description="The draft stays in memory. Export the analyzed contract to keep an exact copy." />
+        <SectionTitle id="draft-title" title="Contract editor" description="Export the analyzed contract to keep an exact copy." />
         <div className="editor-toolbar">
           <label htmlFor="example-contract">Example contract</label>
           <select id="example-contract" value={selected} onChange={(event) => setSelected(event.target.value as ExampleId)}>
@@ -99,7 +99,10 @@ export function Playground({ model, onComplete, openLatest }: {
           <button type="button" className="button" onClick={() => model.load(selected)}>Load example</button>
           <button type="button" className="text-button" onClick={() => { if (model.reset()) setSelected(model.example); }}>Reset to example</button>
         </div>
-        <label className="editor-label" htmlFor="contract-json">Contract JSON</label>
+        <div className="editor-heading">
+          <label className="editor-label" htmlFor="contract-json">Contract JSON</label>
+          <span>Draft in memory</span>
+        </div>
         <textarea id="contract-json" className="json-editor" value={model.draft} onChange={(event) => model.edit(event.target.value)}
           aria-invalid={model.diagnostics.length > 0 || undefined}
           aria-describedby={model.diagnostics.length > 0 ? "draft-diagnostics" : undefined}
@@ -111,7 +114,7 @@ export function Playground({ model, onComplete, openLatest }: {
               <Icon name="activity" size={16} />Analyze</button>
             {model.busy && <button type="button" className="button" onClick={() => model.cancel()}>Cancel analysis</button>}
           </div>
-          <p className="subtle" role="status">{model.message}</p>
+          <p className={`editor-status${model.diagnostics.length ? " has-errors" : ""}`} role="status">{model.message}</p>
           {model.diagnostics.length > 0 && <ul className="diagnostic-list" id="draft-diagnostics" aria-label="Contract diagnostics">
             {model.diagnostics.slice(0, 20).map(({ path, message, code, offset }, index) =>
               <li key={index}><code>{path || "/"}</code><span> {message} </span><small>{code}{offset !== undefined && ` · offset ${offset}`}</small></li>)}

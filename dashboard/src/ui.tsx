@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import type { PortableReport } from "../../src/report.ts";
 
 type IconName = "activity" | "grid" | "graph" | "terminal" | "compare" | "upload" | "check" | "alert" |
-  "question" | "cutoff" | "arrow" | "left" | "right" | "voucher" | "warehouse" | "publication" | "close" | "file" | "world";
+  "question" | "cutoff" | "arrow" | "left" | "right" | "voucher" | "warehouse" | "publication" | "close" | "file" | "world" | "copy";
 
 const paths: Record<IconName, string> = {
+  copy: "M8 8h12v12H8z M4 16V4h12",
   activity: "M2 13h5l3-7 4 12 3-5h5",
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   graph: "M8 4h8v5H8z M3 15h7v5H3z M14 15h7v5h-7z M12 9v3M6.5 15v-3h11v3",

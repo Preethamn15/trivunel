@@ -119,16 +119,21 @@ export function Workflow({ contract, report, frame, openTrace }: {
   return <section className="panel workflow-panel" aria-labelledby="workflow-title">
     <SectionTitle id="workflow-title" title="Workflow graph"
       description="The declared contract structure. Select a node to inspect its observation routes."
-      action={proof && <span className="quiet-badge"><i className="legend-line" />Counterexample path</span>} />
+    />
+    <ul className="graph-legend" aria-label="Route legend">
+      <li><i className="legend-line route-declared" />Declared route</li>
+      <li><i className="legend-line route-exhausted" />Retry exhausted</li>
+      {proof && <li><i className="legend-line" />Counterexample path</li>}
+    </ul>
     <div className="graph-scroll" role="region" aria-label="Contract graph" tabIndex={0}>
       <div className="graph-canvas" style={{ width, height }}>
         <svg className="graph-edges" width={width} height={height} aria-hidden="true">
           <defs>
             <marker id="graph-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#73758e" />
+              <polygon points="0 0, 7 3.5, 0 7" fill="var(--graph-route)" />
             </marker>
             <marker id="trace-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-              <polygon points="0 0, 7 3.5, 0 7" fill="#b2a0ff" />
+              <polygon points="0 0, 7 3.5, 0 7" fill="var(--graph-witness)" />
             </marker>
           </defs>
           {graphRoutes.map((route) => {
@@ -143,7 +148,7 @@ export function Workflow({ contract, report, frame, openTrace }: {
             const label = kind === "forward" ? text : `${text} · ${kind === "retry" ? "retry" : "exhausted"}`;
             return <g key={key} className={selected ? "edge-selected" : drawn ? "edge-recorded" : undefined}>
               <title>{source} to {target} · {observation} ({kind})</title>
-              <path d={path} stroke={drawn ? "#b2a0ff" : "#73758e"} strokeWidth={selected ? 3 : drawn ? 2 : 1.4}
+              <path d={path} stroke={drawn ? "var(--graph-witness)" : "var(--graph-route)"} strokeWidth={selected ? 3 : drawn ? 2 : 1.4}
                 strokeDasharray={kind === "exhausted" ? "5 4" : undefined} fill="none"
                 markerEnd={drawn ? "url(#trace-arrow)" : "url(#graph-arrow)"} />
               <text x={x} y={y} className="graph-edge-label" textAnchor="middle">{label}</text>

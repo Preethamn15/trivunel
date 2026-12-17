@@ -4,7 +4,8 @@ Draft for owner review. This notice accompanies a proposed license.
 
 The static dashboard includes MIT-licensed React, React DOM, Scheduler, and a
 Vite module preload helper. Their notices accompany the dashboard in
-THIRD-PARTY-NOTICES.txt.
+THIRD-PARTY-NOTICES.txt. The locally bundled Geist Sans and Geist Mono fonts
+include their upstream SIL Open Font License in fonts/GEIST-OFL.txt.
 
 The local MCP adapter installs its dependencies through mcp/package-lock.json.
 Retain the upstream license and notice files if distributing the installed

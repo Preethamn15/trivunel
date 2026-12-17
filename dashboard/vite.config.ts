@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const contentSecurityPolicy = [
   "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
-  "worker-src 'self' blob:", "img-src 'self' data:", "connect-src 'none'", "base-uri 'none'", "form-action 'none'",
+  "worker-src 'self' blob:", "img-src 'self' data:", "font-src 'self'", "connect-src 'none'", "base-uri 'none'", "form-action 'none'",
 ].join("; ");
 
 export default defineConfig({

@@ -1,7 +1,7 @@
 import type { PortableReport } from "../../src/report.ts";
 import { EXAMPLES, VARIANTS } from "./examples.ts";
 import type { ExampleRun, Variant } from "./examples.ts";
-import { AnalysisContext, Findings, Metrics, Reachability } from "./Overview.tsx";
+import { AnalysisContext, FindingLead, Findings, Metrics, Reachability } from "./Overview.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Workflow } from "./Workflow.tsx";
 import { Comparison } from "./Comparison.tsx";
@@ -62,7 +62,7 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
         <button type="button" className="button" onClick={returnToEditor}><Icon name="left" size={14} />Return to editor</button>
         <button type="button" className="button" onClick={pin} disabled={baseline === local}>
           {baseline === local ? "Baseline pinned" : baseline ? "Replace baseline" : "Pin as baseline"}</button>
-        <button type="button" className="button" onClick={() => downloadJson("analysis.json", local.reportText)}>Export report</button>
+        <button type="button" className="button export-primary" onClick={() => downloadJson("analysis.json", local.reportText)}>Export report</button>
         <button type="button" className="button" onClick={() => downloadJson("contract.json", local.contractText)}>Export analyzed contract</button>
         {local.witnessText && <button type="button" className="button"
           onClick={() => downloadJson("counterexample.json", local.witnessText!)}>Export counterexample</button>}
@@ -77,6 +77,7 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
     <div className="page-panels">
       {page === "Overview" && <>
         <Metrics report={report} />
+        <FindingLead report={report} openTrace={() => openTrace(report.counterexamples[0].calls.length)} />
         <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} />
         <div className="overview-grid"><Findings report={report} /><Reachability report={report} /></div>
         <AnalysisContext report={report} />

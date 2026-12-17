@@ -1,5 +1,6 @@
+import { canonicalJson } from "../../src/analysis.ts";
 import type { LocalRun } from "./playground.ts";
-import { DataRows, SectionTitle, Verdict, humanize } from "./ui.tsx";
+import { SectionTitle, Verdict, humanize } from "./ui.tsx";
 
 type Entries = Record<string, string>;
 const valueAt = (entries: Entries, key: string) => Object.hasOwn(entries, key) ? entries[key] : undefined;
@@ -8,7 +9,17 @@ function rows(run: LocalRun): Record<string, Entries> {
   const { contract, report } = run;
   const steps = Object.entries(contract.steps);
   const writes = steps.filter(([, step]) => step.operation !== undefined);
+  const displayJson = (value: unknown) => JSON.stringify(canonicalJson(value));
   return {
+    "Model declarations": Object.fromEntries([
+      ["Entry step", contract.start],
+      ...Object.entries(contract.facts).map(([id, fact]) => [`Fact · ${id}`, displayJson(fact)]),
+      ...Object.entries(contract.terminals).map(([id, terminal]) => [`Terminal · ${id}`, terminal]),
+      ...contract.invariants.map(({ id, ...rule }) => [`Invariant · ${id}`, displayJson(rule)]),
+      ...Object.entries(contract.tools).map(([id, tool]) => [`Tool behavior · ${id}`, displayJson(tool.kind === "write"
+        ? { requires: tool.requires, effects: tool.effects, outcomes: tool.outcomes } : { kind: tool.kind, fault: tool.fault })]),
+      ...steps.map(([id, step]) => [`Step · ${id}`, displayJson({ tool: step.tool, operation: step.operation })]),
+    ]),
     "Maximum attempts": Object.fromEntries(writes.map(([id, step]) => [id, String(step.retry?.maxAttempts ?? 1)])),
     "Request keys": Object.fromEntries(writes.map(([id, step]) => [id, humanize(step.retry?.key ?? "same")])),
     "Declared provider guarantees": Object.fromEntries(Object.entries(report.declaredGuarantees).map(([id, tool]) =>
@@ -76,9 +87,20 @@ export function RunComparison({ baseline, latest }: { baseline?: LocalRun; lates
         const changed = keys.filter((key) => valueAt(previous, key) !== valueAt(current, key));
         return <section key={group} className={changed.length > 0 ? "diff-changed" : ""}>
           <h3>{group} <small>{changed.length ? `${changed.length} changed` : "Unchanged"}</small></h3>
-          {changed.length > 0 && <div className="run-diff-cells">
-            <div><h4>Baseline</h4><DataRows rows={changed.map((key) => [key, valueAt(previous, key) ?? "—"])} empty="No entries." /></div>
-            <div><h4>Latest</h4><DataRows rows={changed.map((key) => [key, valueAt(current, key) ?? "—"])} empty="No entries." /></div>
+          {changed.length > 0 && <div className="table-wrap">
+            <table className="diff-table">
+              <thead><tr><th scope="col">Field</th><th scope="col">Baseline</th><th scope="col">Latest</th></tr></thead>
+              <tbody>{changed.map((key) => {
+                const from = valueAt(previous, key);
+                const to = valueAt(current, key);
+                return <tr key={key}><th scope="row"><code>{key}</code></th>
+                  <td>{from ?? (group === "Findings" ? "No finding" : "—")}</td>
+                  <td>{to ?? (group === "Findings" ? "No finding" : "—")}
+                    {group === "Findings" && from === undefined && <span className="diff-marker">Added</span>}
+                    {group === "Findings" && to === undefined && <span className="diff-marker">Removed</span>}
+                  </td></tr>;
+              })}</tbody>
+            </table>
           </div>}
         </section>;
       })}

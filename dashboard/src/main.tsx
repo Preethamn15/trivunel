@@ -106,7 +106,7 @@ function App() {
       <span className="topbar-divider" aria-hidden="true" /><span className="topbar-caption">Reliability console</span>
       <div className="topbar-actions">
         <span className="local-pill"><i />Local workspace</span>
-        <button type="button" className="button primary-button" onClick={openImport}><Icon name="upload" size={16} />Import report</button>
+        <button type="button" className="button" onClick={openImport}><Icon name="upload" size={16} />Import report</button>
       </div>
     </header>
     <div className="workspace">
@@ -139,7 +139,7 @@ function App() {
       </aside>
       <main id="analysis" className="main-content" tabIndex={-1} ref={main}>
         {screen === "home" && <Home openPlayground={() => navigate("playground")} openExample={chooseExample}
-          openImport={openImport} openIntegrations={() => navigate("integrations")} />}
+          openWitness={() => chooseExample("voucher", "unsafe", "Counterexample")} openImport={openImport} openIntegrations={() => navigate("integrations")} />}
         {screen === "playground" && <Playground model={model} onComplete={chooseLocal}
           openLatest={() => { if (model.latest) chooseLocal(model.latest); }} />}
         {screen === "report" && report && <ReportExplorer report={report} example={example} local={local} baseline={model.baseline}

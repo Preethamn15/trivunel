@@ -1,19 +1,27 @@
-import { EXAMPLES, cliExample } from "./examples.ts";
+import { useRef, useState } from "react";
+import { EXAMPLES, cliExample, exampleRun } from "./examples.ts";
 import type { ExampleId } from "./examples.ts";
-import { Icon, SectionTitle } from "./ui.tsx";
+import { Icon, SectionTitle, Verdict, humanize } from "./ui.tsx";
 
 const exampleIds = Object.keys(EXAMPLES) as ExampleId[];
 
-export function Home({ openPlayground, openExample, openImport, openIntegrations }: {
-  openPlayground: () => void; openExample: (id: ExampleId) => void; openImport: () => void; openIntegrations: () => void;
+export function Home({ openPlayground, openExample, openWitness, openImport, openIntegrations }: {
+  openPlayground: () => void; openExample: (id: ExampleId) => void; openWitness: () => void; openImport: () => void; openIntegrations: () => void;
 }) {
+  const { report } = exampleRun("voucher", "unsafe");
+  const witness = report.counterexamples[0].witness.proof.trace;
+  const effect = witness.steps.find((step, index) => step.state.controller.observation === "TIMEOUT" &&
+    Object.keys(step.state.world.history).some((fact) => step.state.world.history[fact] !==
+      (witness.steps[index - 1]?.state ?? witness.initial).world.history[fact]));
+  const final = witness.steps.at(-1)?.state;
+  const issuance = effect && Object.entries(effect.state.world.history).find(([fact, value]) => value !== witness.initial.world.history[fact]);
   return <div className="product-stack home">
     <section className="panel home-hero" aria-labelledby="home-title">
       <div>
         <p className="hero-description">Bounded reliability analysis for AI agent workflows.</p>
         <h1 id="home-title">Know what can go wrong before your AI agent acts.</h1>
-        <p>A timeout can hide a committed effect. Retrying a write after a lost acknowledgment can issue a second voucher,
-          restock twice, or publish a duplicate artifact.</p>
+        <p>For engineers building AI agents that call external tools. A timeout can hide a committed write.
+          Explore declared outcomes within explicit bounds and see whether a retry repeats the effect.</p>
         <div className="action-row">
           <button className="button primary-button" type="button" onClick={openPlayground}>Open playground <Icon name="arrow" size={16} /></button>
           <button className="button" type="button" onClick={() => openExample("voucher")}>Explore example workflows</button>
@@ -23,15 +31,29 @@ export function Home({ openPlayground, openExample, openImport, openIntegrations
           <button className="text-button" type="button" onClick={openIntegrations}>View integration guidance</button>
         </div>
       </div>
-      <div className="home-method">
-        <h2>Follow the failure path</h2>
-        <dl>
-          <div><dt>Declare</dt><dd>Describe tool outcomes, what the controller observes, and what must always hold.</dd></div>
-          <div><dt>Explore</dt><dd>Run deterministic search over the declared outcomes within explicit state and transition limits.</dd></div>
-          <div><dt>Inspect</dt><dd>Trace a counterexample, edit the recovery policy, and compare the next analysis.</dd></div>
-        </dl>
-        <p>Results depend on the contract and its declared provider guarantees. Verify those guarantees separately.</p>
-      </div>
+      <section className="home-preview" aria-labelledby="preview-title">
+        <header><span><Icon name="voucher" size={16} /> Example analysis</span><Verdict value={report.verdict} /></header>
+        <div className="home-preview-body">
+          <h2 id="preview-title">One timeout. Two issuances.</h2>
+          {effect && issuance && final && <dl className="preview-trace">
+            <div><dt>Controller observes</dt><dd><code>{effect.state.controller.observation}</code></dd></div>
+            <div><dt>External world after timeout</dt><dd><span>{humanize(issuance[0])}</span> <code>{witness.initial.world.history[issuance[0]]} → {issuance[1]}</code></dd></div>
+            <div className="preview-violation"><dt>External world after retry</dt><dd><span>{humanize(issuance[0])}</span> <code>{issuance[1]} → {final.world.history[issuance[0]]}</code></dd></div>
+          </dl>}
+          <button className="text-button" type="button" onClick={openWitness}>
+            Inspect voucher counterexample <Icon name="arrow" size={15} />
+          </button>
+        </div>
+      </section>
+    </section>
+    <section className="home-process" aria-labelledby="method-title">
+      <div><h2 id="method-title">How bounded analysis works</h2>
+        <p>Results apply to the contract and its declared provider guarantees.</p></div>
+      <ol>
+        <li><strong>Declare outcomes</strong><span>Model the effects, observations and invariants.</span></li>
+        <li><strong>Explore within bounds</strong><span>Check reachable states under each modeled assumption.</span></li>
+        <li><strong>Inspect the witness</strong><span>Follow the recorded transitions and compare recovery policies.</span></li>
+      </ol>
     </section>
     <section className="home-section" aria-labelledby="home-examples">
       <h2 id="home-examples">Example workflows</h2>
@@ -49,13 +71,45 @@ export function Home({ openPlayground, openExample, openImport, openIntegrations
   </div>;
 }
 
-function Commands({ children }: { children: string }) {
-  return <pre className="command-block"><code>{children}</code></pre>;
+function Commands({ children, language = "Shell" }: { children: string; language?: string }) {
+  const code = useRef<HTMLElement>(null);
+  const [message, setMessage] = useState("");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(children);
+      setMessage("Copied.");
+    } catch {
+      if (!code.current) return;
+      const range = document.createRange();
+      range.selectNodeContents(code.current);
+      const selection = window.getSelection();
+      code.current.focus();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      setMessage("Selected for copying.");
+    }
+  }
+
+  return <div className="command-surface">
+    <div className="command-toolbar">
+      <span>{language}</span><span role="status">{message}</span>
+      <button type="button" className="text-button" aria-label={`Copy ${language}`} onClick={() => void copy()}><Icon name="copy" size={14} />Copy</button>
+    </div>
+    <pre className="command-block" tabIndex={0} aria-label={language}><code tabIndex={-1} ref={code}>{children}</code></pre>
+  </div>;
+}
+
+function SectionNav({ links }: { links: readonly (readonly [string, string])[] }) {
+  return <nav className="section-nav" aria-label="On this page">
+    {links.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+  </nav>;
 }
 
 export function Integrations() {
   return <div className="product-stack wide-copy">
     <div className="page-title"><h1>Integrations</h1><p>Use the local analyzer from a terminal, a GitHub Actions gate, or a local MCP client.</p></div>
+    <SectionNav links={[["cli-title", "CLI"], ["ci-title", "GitHub Actions"], ["mcp-title", "Local MCP"]]} />
     <section className="panel" aria-labelledby="cli-title">
       <SectionTitle id="cli-title" title="CLI" description="Use Node.js 24 or newer. From an authorized checkout or extracted source archive, run the CLI directly." />
       <div className="panel-body guide-copy">
@@ -70,7 +124,14 @@ export function Integrations() {
         <Commands>{`node scripts/ci-gate.ts --contract=fixtures/contracts/voucher-repaired.json \\\n  --output=ap-gate --require-completion`}</Commands>
         <p>Use a new output directory for each run. The gate blocks violations, conditional risk, and incomplete exploration.
           Require completion if a violation-free success or compensated outcome must also be reachable in every assumption world.</p>
-        <p>The checked-in release workflow uses <code>./.github/actions/contract-gate</code>. The source guide is <code>docs/ci-integration.md</code>.</p>
+        <p>Use this step after checkout and Node setup in the Trivunel repository. The source guide is <code>docs/ci-integration.md</code>.</p>
+        <Commands language="GitHub Actions · YAML">{[
+          "- uses: ./.github/actions/contract-gate",
+          "  with:",
+          "    contract: fixtures/contracts/voucher-repaired.json",
+          "    output-directory: ${{ runner.temp }}/trivunel-gate",
+          "    require-completion: 'true'",
+        ].join("\n")}</Commands>
       </div>
     </section>
     <section className="panel" aria-labelledby="mcp-title">
@@ -79,6 +140,9 @@ export function Integrations() {
         <Commands>{`npm --prefix mcp ci --ignore-scripts --no-audit --no-fund\nnode mcp/src/server.ts`}</Commands>
         <p>Configure your local client to launch the command from the checkout, or provide the absolute path to <code>mcp/src/server.ts</code>.
           The adapter exposes <code>validate_contract</code> and <code>analyze_contract</code>. Setup details are in <code>docs/mcp.md</code>.</p>
+        <Commands language="MCP client configuration · JSON">{JSON.stringify({ mcpServers: { "trivunel-mcp": {
+          command: "node", args: ["/absolute/path/to/trivunel/mcp/src/server.ts"],
+        } } }, null, 2)}</Commands>
       </div>
     </section>
   </div>;
@@ -87,6 +151,7 @@ export function Integrations() {
 export function Documentation() {
   return <div className="product-stack wide-copy">
     <div className="page-title"><h1>Documentation</h1><p>Author a contract, interpret a result, and carry the evidence between the browser and CLI.</p></div>
+    <SectionNav links={[["author-title", "Authoring"], ["artifacts-title", "Artifacts and replay"], ["limits-guide-title", "Assumptions and privacy"]]} />
     <section className="panel" aria-labelledby="author-title">
       <SectionTitle id="author-title" title="Author a v1 contract" />
       <div className="panel-body guide-copy">

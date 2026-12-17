@@ -1,5 +1,5 @@
 import type { PortableReport } from "../../src/report.ts";
-import { DataRows, SectionTitle, Verdict, humanize, ruleName, verdictInfo } from "./ui.tsx";
+import { DataRows, Icon, SectionTitle, Verdict, humanize, ruleName, verdictInfo } from "./ui.tsx";
 
 export function Metrics({ report }: { report: PortableReport }) {
   const { verdict, gate, coverage, bounds, assumptionWorlds } = report;
@@ -19,15 +19,35 @@ export function Metrics({ report }: { report: PortableReport }) {
     </article>
     <article className="metric">
       <span>Assumption worlds</span><strong>{assumptionWorlds.length}</strong>
-      <small>Gate {gate.status}{gate.requireCompletion ? " · completion required" : ""}</small>
+      <small className="gate-status"><Icon name={gate.status === "passed" ? "check" : "alert"} size={13} />
+        Gate {gate.status}{gate.requireCompletion ? " · completion required" : ""}</small>
     </article>
+  </section>;
+}
+
+export function FindingLead({ report, openTrace }: { report: PortableReport; openTrace: () => void }) {
+  const witness = report.counterexamples[0]?.witness;
+  const finding = report.findings.find(({ rule }) => rule === witness?.proof.invariant) ?? report.findings[0];
+  const meta = verdictInfo(report.verdict);
+  const title = finding ? ruleName(finding.rule) : report.coverage.complete
+    ? "No modeled failure reached" : "Exploration ended with open paths";
+  return <section className={`finding-lead ${meta.tone}`} aria-labelledby="finding-lead-title">
+    <div className="lead-icon"><Icon name={meta.icon} size={20} /></div>
+    <div><p className="lead-label">{finding ? "Primary finding" : "Result summary"}</p>
+      <h2 id="finding-lead-title">{title}</h2>
+      <p>{finding ? `Reached in ${finding.worlds.length} of ${report.assumptionWorlds.length} assumption worlds. Shortest reported path takes ${finding.shortestTransitions} ${finding.shortestTransitions === 1 ? "transition" : "transitions"}.` : meta.detail}
+        {report.gate.reason === "completion-required" &&
+        " The gate requires a violation-free completion that the analysis did not establish."}</p>
+    </div>
+    {witness && <button className="button" type="button" onClick={openTrace}>
+      Open counterexample <Icon name="arrow" size={14} /></button>}
   </section>;
 }
 
 export function Findings({ report }: { report: PortableReport }) {
   return <section className="panel" aria-labelledby="findings-title">
     <SectionTitle id="findings-title" title="Findings" description="Rules violated by admitted execution paths."
-      action={<span className="quiet-badge">{report.conditionalFindings.length} conditional</span>} />
+      action={report.conditionalFindings.length > 0 && <span className="quiet-badge">{report.conditionalFindings.length} conditional</span>} />
     {!report.findings.length ? <p className="panel-text">{report.coverage.complete
       ? "No invariant or precondition failure was found within the reported bounds."
       : "No failure was found in the admitted search. Coverage remains incomplete."}</p>
@@ -66,7 +86,7 @@ export function Reachability({ report }: { report: PortableReport }) {
         open={report.completion.byWorld.length <= 2}>
         <summary><code>{assumptionWorld}</code><span>{terminals.length} {terminals.length === 1 ? "terminal" : "terminals"}</span></summary>
         {!terminals.length && <p className="subtle">No terminal outcomes were declared.</p>}
-        {terminals.length > 0 && <div className="table-wrap"><table>
+        {terminals.length > 0 && <div className="table-wrap" tabIndex={0} role="region" aria-label={`Completion for ${assumptionWorld}`}><table>
           <thead><tr><th scope="col">Terminal</th><th scope="col">Class</th><th scope="col">Violation-free</th><th scope="col">With violation</th><th scope="col">Reachability</th></tr></thead>
           <tbody>{terminals.map((row) => <tr key={row.terminal}>
             <th scope="row"><code>{row.terminal}</code></th>

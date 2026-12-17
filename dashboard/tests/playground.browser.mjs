@@ -215,6 +215,7 @@ test("guided and manual edits preserve unrelated values and expose fresh-key dup
   await button(page, "Pin as baseline").click();
 
   await button(page, "Return to editor").click();
+  model.facts.issued.max = 3;
   model.steps.issue.retry.maxAttempts = 3;
   model.steps.issue.retry.exhausted = "complete";
   model.steps.issue.on.ACK = "review";
@@ -223,6 +224,7 @@ test("guided and manual edits preserve unrelated values and expose fresh-key dup
   await analyze(page, "Violation");
   await view(page, "Compare").click();
   await ready(heading(page, "Before and after"));
+  assert.match(await page.getByRole("heading", { name: /Model declarations/ }).textContent(), /1 changed/);
   assert.match(await page.getByRole("heading", { name: /Recovery routing/ }).textContent(), /2 changed/);
   assert.match(await page.getByRole("heading", { name: /Maximum attempts/ }).textContent(), /1 changed/);
   assert.match(await page.getByRole("heading", { name: /Analysis settings/ }).textContent(), /1 changed/);
@@ -307,7 +309,7 @@ test("the production playground refuses to analyze a valid contract on an insecu
   // Serve the built assets from a virtual HTTP origin without network access.
   await page.route("http://insecure.test/**", async (route) => {
     const relative = new URL(route.request().url()).pathname.slice(1) || "index.html";
-    const contentType = relative.endsWith(".js") ? "text/javascript" : relative.endsWith(".css") ? "text/css" : "text/html";
+    const contentType = relative.endsWith(".js") ? "text/javascript" : relative.endsWith(".css") ? "text/css" : relative.endsWith(".woff2") ? "font/woff2" : "text/html";
     await route.fulfill({ path: join(dashboard, "dist", relative), contentType });
   });
   await page.goto("http://insecure.test/");
@@ -427,6 +429,34 @@ test("keyboard navigation, desktop and mobile axe scans, graph containment and o
   await fit();
   await audit(mobile, "mobile workflow");
   assert.equal(await mobile.getByRole("region", { name: "Contract graph" }).evaluate((el) => el.scrollWidth > el.clientWidth), true);
+});
+
+test("the local visual system loads both fonts, links the real witness, and copies integration commands", async (t) => {
+  const { page, context } = await open(t, { viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const localFonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family);
+  });
+  assert.deepEqual(localFonts.sort(), ["Geist", "Geist Mono"]);
+  const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+  assert.match(csp, /font-src 'self'/);
+  assert.match(csp, /connect-src 'none'/);
+  assert.equal(await button(page, "Open playground").evaluate((item) => getComputedStyle(item).transitionProperty), "none");
+
+  await button(page, "Inspect voucher counterexample").click();
+  await ready(witness(page).getByText("TIMEOUT", { exact: true }).first());
+  await nav(page, "Integrations").click();
+  await page.getByRole("link", { name: "Local MCP", exact: true }).click();
+  const mcp = page.getByRole("region", { name: "Local MCP" });
+  const config = mcp.getByLabel("MCP client configuration · JSON", { exact: true });
+  await button(mcp, "Copy MCP client configuration · JSON").click();
+  await ready(mcp.getByText("Copied.", { exact: true }));
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  assert.equal(text, await config.textContent());
+  assert.equal(JSON.parse(text).mcpServers["trivunel-mcp"].command, "node");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await audit(page, "mobile integrations");
 });
 
 function percentile(values, fraction) {
