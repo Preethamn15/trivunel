@@ -76,13 +76,13 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
     </nav>
     <div className={`page-panels${page === "Overview" ? " overview" : ""}`}>
       {page === "Overview" && <>
-        <Metrics report={report} />
+        <Metrics key={`metrics-${hash}`} report={report} />
         <FindingLead report={report} openTrace={() => openTrace(report.counterexamples[0].calls.length)} />
         <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} />
         <div className="overview-grid"><Findings report={report} /><Reachability report={report} /></div>
         <AnalysisContext report={report} />
       </>}
-      {page === "Workflow" && <Workflow key={hash} contract={contract} report={report} frame={frame} openTrace={openTrace} />}
+      {page === "Workflow" && <Workflow key={hash} contract={contract} report={report} frame={frame} setFrame={setFrame} openTrace={openTrace} />}
       {page === "Counterexample" && <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} expanded />}
       {page === "Compare" && (example ? <Comparison example={example.id} open={(variant) => chooseVariant(variant, "Overview")} />
         : local && <RunComparison baseline={baseline} latest={local} />)}

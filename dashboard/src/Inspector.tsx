@@ -2,6 +2,8 @@ import type { ContractV1 } from "../../src/contract-schema.ts";
 import type { PortableReport } from "../../src/report.ts";
 import { DataRows, EmptyState, Icon, SectionTitle, humanize, ruleName } from "./ui.tsx";
 
+import { useTracePlayback } from "./TracePlayback.tsx";
+
 type Counterexample = PortableReport["counterexamples"][number];
 type Trace = Counterexample["witness"]["proof"]["trace"];
 type Snapshot = Trace["initial"];
@@ -93,6 +95,11 @@ export function Inspector({ report, frame, setFrame, expanded = false }: {
   report: PortableReport; frame: number; setFrame: (frame: number) => void; expanded?: boolean;
 }) {
   const proof = report.counterexamples[0];
+  const playback = useTracePlayback(frame, proof?.calls.length ?? 0, setFrame);
+  function selectFrame(index: number) {
+    playback.stop();
+    setFrame(index);
+  }
   if (!proof) return <section className="panel" aria-labelledby="trace-title">
     <SectionTitle id="trace-title" title="Counterexample" />
     <EmptyState title="No counterexample in this report" detail={report.coverage.complete
@@ -118,7 +125,7 @@ export function Inspector({ report, frame, setFrame, expanded = false }: {
     <div className="trace-layout">
       <ol className="trace-steps" aria-label="Execution timeline">
         {[null, ...calls].map((step, index) => <li key={index}>
-          <button type="button" onClick={() => setFrame(index)} aria-current={frame === index ? "step" : undefined}
+          <button type="button" onClick={() => selectFrame(index)} aria-current={frame === index ? "step" : undefined}
             className={frame === index ? "selected" : ""}>
             <span className="step-index">{String(index).padStart(2, "0")}</span>
             <span className="step-text"><strong>{step ? humanize(step.tool) : "Initial state"}</strong>
@@ -133,8 +140,11 @@ export function Inspector({ report, frame, setFrame, expanded = false }: {
           <div><span className="mono muted" aria-live="polite">Step {frame} of {count}</span>
             <h3>{call ? humanize(call.tool) : "Initial state"}</h3></div>
           <div className="step-actions">
-            <button type="button" className="icon-button" aria-label="Previous transition" disabled={frame === 0} onClick={() => setFrame(frame - 1)}><Icon name="left" size={16} /></button>
-            <button type="button" className="icon-button" aria-label="Next transition" disabled={frame === count} onClick={() => setFrame(frame + 1)}><Icon name="right" size={16} /></button>
+            {expanded && count > 0 && <button type="button" className="button playback-button" onClick={playback.toggle}>
+              {playback.playing ? "Pause trace" : "Play trace"}
+            </button>}
+            <button type="button" className="icon-button" aria-label="Previous transition" disabled={frame === 0} onClick={() => selectFrame(frame - 1)}><Icon name="left" size={16} /></button>
+            <button type="button" className="icon-button" aria-label="Next transition" disabled={frame === count} onClick={() => selectFrame(frame + 1)}><Icon name="right" size={16} /></button>
           </div>
         </div>
         <p className={selected.hasViolation ? "frame-status frame-violation" : "frame-status"} aria-live="polite">

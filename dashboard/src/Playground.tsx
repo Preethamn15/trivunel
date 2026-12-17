@@ -110,7 +110,7 @@ export function Playground({ model, onComplete, openLatest }: {
         <div className="editor-footer">
           <div className="action-row">
             <button type="button" className="button" disabled={model.busy} onClick={model.validate}>Validate</button>
-            <button type="button" className="button primary-button" disabled={model.busy} onClick={() => void model.run(onComplete)}>
+            <button type="button" className="button primary-button analyze-button" aria-busy={model.busy} disabled={model.busy} onClick={() => void model.run(onComplete)}>
               Analyze</button>
             {model.busy && <button type="button" className="button" onClick={() => model.cancel()}>Cancel analysis</button>}
           </div>

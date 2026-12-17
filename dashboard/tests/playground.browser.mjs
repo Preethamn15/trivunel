@@ -57,7 +57,7 @@ async function open(t, { setup, ...options } = {}) {
   t.after(() => { assert.deepEqual(errors, []); assert.deepEqual(external, []); });
   if (setup) await setup(page);
   assert.equal((await page.goto(base)).status(), 200);
-  await ready(heading(page, "Test how AI agents recover from tool failures"));
+  await ready(heading(page, "Find failures before agents act"));
   return { page, context };
 }
 
@@ -478,6 +478,50 @@ test("the local visual system loads both fonts, links the real witness, and copi
   assert.equal(JSON.parse(text).mcpServers["trivunel-mcp"].command, "node");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await audit(page, "mobile integrations");
+});
+
+test("voucher preview switches branches and trace playback follows the recorded steps under reduced motion", async (t) => {
+  const { page } = await open(t, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const preview = page.getByRole("region", { name: "Voucher issuance" });
+  const ack = button(preview, "Acknowledged write");
+  const timeout = button(preview, "Lost acknowledgment");
+  assert.equal(await timeout.getAttribute("aria-pressed"), "true");
+  await ack.click();
+  assert.equal(await ack.getAttribute("aria-pressed"), "true");
+  await ready(preview.getByText("The example report records violation-free completion as reachable.", { exact: false }));
+  assert.equal(await preview.locator(".branch-signal").evaluate((edge) => getComputedStyle(edge).animationName), "none");
+  await timeout.click();
+  await button(preview, "Inspect voucher counterexample").click();
+
+  await page.clock.install();
+  const execution = witness(page).getByRole("list", { name: "Execution timeline" });
+  const selected = () => execution.locator('[aria-current="step"] strong').textContent();
+  await button(witness(page), "Play trace").click();
+  for (const [index, expected] of ["Initial state", "Prepare order", "Issue voucher", "Issue voucher"].entries()) {
+    if (index > 0) await page.clock.runFor(850);
+    await ready(witness(page).getByText(`Step ${index} of 3`, { exact: true }));
+    assert.equal(await selected(), expected);
+  }
+  await ready(witness(page).getByText("Violation reached", { exact: true }));
+  await ready(button(witness(page), "Play trace"));
+
+  await view(page, "Workflow").click();
+  await button(page, "Play trace").click();
+  for (const step of [1, 2]) {
+    await page.clock.runFor(850);
+    await ready(page.getByText(`Step ${step} of 3`, { exact: true }));
+  }
+  const retryEdge = page.locator(".edge-selected");
+  assert.match(await retryEdge.locator("title").textContent(), /TIMEOUT \(retry\)/);
+  assert.equal(await retryEdge.locator(".edge-signal").evaluate((edge) => getComputedStyle(edge).animationName), "none");
+  assert.ok(await page.getByRole("region", { name: "Contract graph" }).evaluate((graph) => graph.scrollLeft > 0));
+  await button(page, "Pause trace").click();
+  await page.clock.runFor(1_700);
+  await ready(page.getByText("Step 2 of 3", { exact: true }));
+  await button(page, "Play trace").click();
+  await view(page, "Counterexample").click();
+  await page.clock.runFor(1_700);
+  await ready(witness(page).getByText("Step 0 of 3", { exact: true }));
 });
 
 function percentile(values, fraction) {

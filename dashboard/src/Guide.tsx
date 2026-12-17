@@ -1,25 +1,21 @@
 import { useRef, useState } from "react";
 import { EXAMPLES, cliExample, exampleRun } from "./examples.ts";
 import type { ExampleId } from "./examples.ts";
-import { Icon, SectionTitle, Verdict, humanize } from "./ui.tsx";
+import { Icon, SectionTitle, Verdict } from "./ui.tsx";
+import { VoucherPreview } from "./VoucherPreview.tsx";
 
 const exampleIds = Object.keys(EXAMPLES) as ExampleId[];
 
 export function Home({ openPlayground, openExample, openWitness, openImport, openIntegrations }: {
   openPlayground: () => void; openExample: (id: ExampleId) => void; openWitness: () => void; openImport: () => void; openIntegrations: () => void;
 }) {
-  const { report } = exampleRun("voucher", "unsafe");
-  const witness = report.counterexamples[0].witness.proof.trace;
-  const effect = witness.steps.find((step, index) => step.state.controller.observation === "TIMEOUT" &&
-    Object.keys(step.state.world.history).some((fact) => step.state.world.history[fact] !==
-      (witness.steps[index - 1]?.state ?? witness.initial).world.history[fact]));
-  const final = witness.steps.at(-1)?.state;
-  const issuance = effect && Object.entries(effect.state.world.history).find(([fact, value]) => value !== witness.initial.world.history[fact]);
+  const examples = (["unsafe", "repaired", "unknown"] as const).map((variant) => exampleRun("voucher", variant).report);
+  const recorded = examples[0].counterexamples[0].witness.proof.trace;
   return <div className="product-stack home">
     <section className="home-hero" aria-labelledby="home-title">
       <div>
-        <h1 id="home-title">Test how AI agents recover from tool failures</h1>
-        <p>A timeout can hide a completed write. Model tool outcomes and explore them within explicit bounds to see whether a retry repeats the effect.</p>
+        <h1 id="home-title">Find failures <em>before agents act</em></h1>
+        <p>A tool can time out after committing a write. Explore retries and recovery within explicit bounds before they reach real systems.</p>
         <div className="action-row">
           <button className="button primary-button" type="button" onClick={openPlayground}>Open playground <Icon name="arrow" size={16} /></button>
           <button className="button" type="button" onClick={() => openExample("voucher")}>View example</button>
@@ -29,29 +25,36 @@ export function Home({ openPlayground, openExample, openWitness, openImport, ope
           <button className="text-button" type="button" onClick={openIntegrations}>View integration guidance</button>
         </div>
       </div>
-      <section className="home-preview" aria-labelledby="preview-title">
-        <header><span>Voucher issuance</span><Verdict value={report.verdict} /></header>
-        <div className="home-preview-body">
-          <h2 id="preview-title">One timeout. Two issuances.</h2>
-          {effect && issuance && final && <dl className="preview-trace">
-            <div><dt>Controller observes</dt><dd><code>{effect.state.controller.observation}</code></dd></div>
-            <div><dt>External world after timeout</dt><dd><span>{humanize(issuance[0])}</span> <code>{witness.initial.world.history[issuance[0]]} → {issuance[1]}</code></dd></div>
-            <div className="preview-violation"><dt>External world after retry</dt><dd><span>{humanize(issuance[0])}</span> <code>{issuance[1]} → {final.world.history[issuance[0]]}</code></dd></div>
-          </dl>}
-          <button className="text-button" type="button" onClick={openWitness}>
-            Inspect voucher counterexample <Icon name="arrow" size={15} />
-          </button>
-        </div>
-      </section>
+      <VoucherPreview openWitness={openWitness} openExample={() => openExample("voucher")} />
     </section>
-    <section className="home-process" aria-labelledby="method-title">
-      <div><h2 id="method-title">How bounded analysis works</h2>
-        <p>Results apply to the contract and its declared provider guarantees.</p></div>
-      <ol>
-        <li><strong>Declare outcomes</strong><span>Model the effects, observations and invariants.</span></li>
-        <li><strong>Explore within bounds</strong><span>Check reachable states under each modeled assumption.</span></li>
-        <li><strong>Inspect the witness</strong><span>Follow the recorded transitions and compare recovery policies.</span></li>
-      </ol>
+    <section className="home-showcase" aria-labelledby="method-title">
+      <header><h2 id="method-title">From a contract to a reproducible failure</h2>
+        <p>The browser explores reachable states deterministically within the supplied bounds. Verdicts apply to the modeled behavior and provider guarantees.</p></header>
+      <div className="showcase-grid">
+        <article className="showcase-trace">
+          <h3>Read the shortest counterexample</h3>
+          <ol aria-label="Recorded voucher observations">
+            {recorded.steps.map(({ transition, state }) => <li key={transition}>
+              <code>{state.controller.observation}</code><span>{state.hasViolation ? "Invariant violated" : `Issued: ${state.world.history.issued}`}</span>
+            </li>)}
+          </ol>
+          <button className="text-button" type="button" onClick={openWitness}>Inspect recorded transitions <Icon name="arrow" size={14} /></button>
+        </article>
+        <article className="showcase-worlds">
+          <h3>Change a guarantee, compare the result</h3>
+          <dl>{examples.map((report) => <div key={report.contract.id}>
+            <dt>Deduplication <code>{report.declaredGuarantees.issueVoucher.kind === "write" && report.declaredGuarantees.issueVoucher.deduplication}</code></dt>
+            <dd><Verdict value={report.verdict} /> <span>{report.assumptionWorlds.length} {report.assumptionWorlds.length === 1 ? "world" : "worlds"}</span></dd>
+          </div>)}</dl>
+          <p>The repaired policy assumes same-key deduplication. Verify that guarantee with the provider.</p>
+        </article>
+        <article className="showcase-cli">
+          <div><h3>Run the same check from your repository</h3>
+            <p>Start in the browser, replay with the CLI, gate changes in CI, or use the read-only local MCP adapter.</p>
+            <button className="text-button" type="button" onClick={openIntegrations}>Open integrations <Icon name="arrow" size={14} /></button></div>
+          <Commands>{cliExample}</Commands>
+        </article>
+      </div>
     </section>
     <section className="home-section" aria-labelledby="home-examples">
       <h2 id="home-examples">Example workflows</h2>
@@ -60,11 +63,6 @@ export function Home({ openPlayground, openExample, openWitness, openImport, ope
         <button className="text-button" type="button" onClick={() => openExample(id)}
           aria-label={`Explore workflow for ${EXAMPLES[id].title.toLowerCase()}`}>Explore workflow <Icon name="arrow" size={14} /></button>
       </article>)}</div>
-    </section>
-    <section className="home-integrations" aria-labelledby="home-integrations">
-      <div><h2 id="home-integrations">Use the same analysis in development</h2>
-        <p>Generate and replay reports with the CLI. Gate contract changes in CI. Connect a local MCP client for read-only analysis.</p></div>
-      <button className="button" type="button" onClick={openIntegrations}>Open integrations <Icon name="arrow" size={14} /></button>
     </section>
   </div>;
 }

@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ContractV1 } from "../../src/contract-schema.ts";
 import type { PortableReport } from "../../src/report.ts";
 import { DataRows, EmptyState, Icon, SectionTitle, humanize } from "./ui.tsx";
+
+import { useTracePlayback } from "./TracePlayback.tsx";
 
 type Route = { source: string; target: string; observation: string; kind: "forward" | "retry" | "exhausted" };
 type Counterexample = PortableReport["counterexamples"][number];
@@ -76,13 +78,35 @@ function placeNodes(contract: ContractV1, graphRoutes: Route[]) {
   }));
 }
 
-export function Workflow({ contract, report, frame, openTrace }: {
-  contract?: ContractV1; report: PortableReport; frame: number; openTrace: (index: number) => void;
+export function Workflow({ contract, report, frame, setFrame, openTrace }: {
+  contract?: ContractV1; report: PortableReport; frame: number; setFrame: (index: number) => void; openTrace: (index: number) => void;
 }) {
   const [selection, select] = useState<string>();
+  const scroll = useRef<HTMLDivElement>(null);
+  const follow = useRef(false);
   const graphRoutes = useMemo(() => contract ? routes(contract) : [], [contract]);
   const positions = useMemo(() => contract ? placeNodes(contract, graphRoutes.filter(({ kind }) => kind !== "retry")) : new Map<string, { x: number; y: number }>(), [contract, graphRoutes]);
   const proof = report.counterexamples[0];
+  const playback = useTracePlayback(frame, proof?.calls.length ?? 0, setFrame);
+  const id = selection ?? proof?.calls[frame - 1]?.step ?? contract?.start;
+
+  useEffect(() => {
+    if (!follow.current || !scroll.current || !id) return;
+    const point = positions.get(id);
+    if (!point) return;
+    const viewport = scroll.current;
+    if (point.x >= viewport.scrollLeft && point.x + nodeWidth <= viewport.scrollLeft + viewport.clientWidth) return;
+    viewport.scrollTo({
+      left: point.x - (viewport.clientWidth - nodeWidth) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }, [frame, id, positions, playback.playing]);
+
+  function selectNode(name: string) {
+    follow.current = false;
+    playback.stop();
+    select(name);
+  }
 
   if (!contract) return <section className="panel" aria-labelledby="workflow-title">
     <SectionTitle id="workflow-title" title="Workflow" description="Portable reports can include an execution path. Full topology requires the original contract." />
@@ -111,21 +135,35 @@ export function Workflow({ contract, report, frame, openTrace }: {
   const pathEdges = new Set(recorded.map(({ edge }) => edge));
   const width = Math.max(...[...positions.values()].map(({ x }) => x)) + nodeWidth + inset;
   const height = Math.max(...[...positions.values()].map(({ y }) => y)) + nodeHeight + inset;
-  const id = selection ?? recorded[frame - 1]?.step ?? contract.start;
-  const step = Object.hasOwn(contract.steps, id) ? contract.steps[id] : undefined;
+  const selectedNode = id ?? contract.start;
+  const step = Object.hasOwn(contract.steps, selectedNode) ? contract.steps[selectedNode] : undefined;
   const selectedCall = recorded[frame - 1];
+  const reachedViolation = frame > 0 ? proof?.witness.proof.trace.steps[frame - 1]?.state.hasViolation : proof?.witness.proof.trace.initial.hasViolation;
   const callsAtNode = recorded.filter(({ step: called }) => called === id);
 
   return <section className="panel workflow-panel" aria-labelledby="workflow-title">
     <SectionTitle id="workflow-title" title="Workflow graph"
       description="The declared contract structure. Select a node to inspect its observation routes."
+      action={proof && proof.calls.length > 0 && <div className="graph-playback">
+        <div className="graph-frame" aria-live="polite">
+          <span className="mono muted">Step {frame} of {proof.calls.length}</span>
+          {reachedViolation && <span className="graph-violation"><Icon name="alert" size={13} /> Violation reached</span>}
+        </div>
+        <button className="button playback-button" type="button" onClick={() => {
+          follow.current = !playback.playing;
+          select(undefined);
+          playback.toggle();
+        }}>
+          {playback.playing ? "Pause trace" : "Play trace"}
+        </button>
+      </div>}
     />
     <ul className="graph-legend" aria-label="Route legend">
       <li><i className="legend-line route-declared" />Declared route</li>
       <li><i className="legend-line route-exhausted" />Retry exhausted</li>
       {proof && <li><i className="legend-line" />Counterexample path</li>}
     </ul>
-    <div className="graph-scroll" role="region" aria-label="Contract graph" tabIndex={0}>
+    <div className="graph-scroll" role="region" aria-label="Contract graph" tabIndex={0} ref={scroll}>
       <div className="graph-canvas" style={{ width, height }}>
         <svg className="graph-edges" width={width} height={height} aria-hidden="true">
           <defs>
@@ -151,6 +189,7 @@ export function Workflow({ contract, report, frame, openTrace }: {
               <path d={path} stroke={drawn ? "var(--graph-witness)" : "var(--graph-route)"} strokeWidth={selected ? 3 : drawn ? 2 : 1.4}
                 strokeDasharray={kind === "exhausted" ? "5 4" : undefined} fill="none"
                 markerEnd={drawn ? "url(#trace-arrow)" : "url(#graph-arrow)"} />
+              {selected && <path key={frame} className="edge-signal" d={path} pathLength="100" />}
               <text x={x} y={y} className="graph-edge-label" textAnchor="middle">{label}</text>
             </g>;
           })}
@@ -160,7 +199,7 @@ export function Workflow({ contract, report, frame, openTrace }: {
           const kind = node ? node.reconciles ? "Reconcile" : node.compensates ? "Compensate" : node.retry ? "Write with retry" : "Write"
             : humanize(contract.terminals[name]);
           return <button className={`graph-node ${proof && used.has(name) ? "path-node" : ""} ${name === id ? "selected" : ""}`}
-            type="button" aria-pressed={name === id} key={name} onClick={() => select(name)}
+            type="button" aria-pressed={name === id} key={name} onClick={() => selectNode(name)}
             style={{ left: x, top: y, width: nodeWidth, height: nodeHeight }}>
             <span>{name === contract.start ? "Start · " : ""}{kind}</span>
             <strong>{humanize(name)}</strong>
@@ -170,21 +209,21 @@ export function Workflow({ contract, report, frame, openTrace }: {
       </div>
     </div>
     <div className="panel-body graph-detail">
-      <div><h3>{humanize(id)}</h3>
+      <div><h3>{humanize(selectedNode)}</h3>
         {step ? <DataRows empty="No step data." rows={[
           ["tool", <code>{step.tool}</code>],
           ...(step.operation ? [["operation", <code>{step.operation}</code>] as const] : []),
           ...(step.compensates ? [["compensates", <code>{step.compensates}</code>] as const] : []),
           ...(step.reconciles ? [["reconciles", <code>{step.reconciles}</code>] as const] : []),
           ...(step.retry ? [["retry", `${step.retry.key === "same" ? "Same key" : "Fresh key"} · at most ${step.retry.maxAttempts} attempts`] as const] : []),
-        ]} /> : <p>Declared {humanize(contract.terminals[id]).toLowerCase()} terminal.</p>}
+        ]} /> : <p>Declared {humanize(contract.terminals[selectedNode]).toLowerCase()} terminal.</p>}
       </div>
       {step && <div><h3>Observation routes</h3>
         <DataRows empty="No outgoing routes." rows={[
           ...graphRoutes.filter(({ source }) => source === id).map(({ observation, target, kind }) =>
             [kind === "forward" ? observation : `${observation} · ${kind === "retry" ? "Retry" : "Retries exhausted"}`,
               kind === "retry" ? `Repeat this step (maximum ${step.retry!.maxAttempts} attempts)` :
-                <button type="button" className="text-button" onClick={() => select(target)}>{humanize(target)} <Icon name="arrow" size={13} /></button>] as const),
+                <button type="button" className="text-button" onClick={() => selectNode(target)}>{humanize(target)} <Icon name="arrow" size={13} /></button>] as const),
         ]} />
       </div>}
       {!!callsAtNode.length && <section className="graph-recorded" aria-labelledby="recorded-title">
