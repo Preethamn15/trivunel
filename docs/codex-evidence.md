@@ -461,3 +461,42 @@ The [license proposal](license-proposal/README.md) includes an unmodified Apache
 `gitleaks git --log-opts=--all --redact=100` and `gitleaks dir --redact=100` found zero leaks. A separate review enumerated all reachable revisions and unique Git blobs, scanned tracked and historical text and commit messages for private paths, email addresses, key markers, confidential labels and phone-like identifiers, and checked PNG text and EXIF chunks. It found no sensitive content matches. A visual review of the screenshots found synthetic app content. Benchmark files record CPU class, OS and architecture as performance context. Every baseline commit used the existing machine-derived author and committer address. The new local commits continue that identity, pending the owner’s approval. Two local tool refs were observed and are excluded by the planned publication branch allowlist.
 
 The [publication plan](public-release.md) specifies a separate copy, exact owner-approved Git identity, preservation of messages and dates, commit mapping and verification before publication. Vercel Hobby is the preferred candidate subject to its terms and account settings, with Cloudflare Pages and GitHub Pages reviewed as alternatives. Hosted CI, deployed HTTPS and CSP, physical mobile and other browser engines, named MCP host verification and competition submission rules remain open. Local preparation is complete. Public publication remains pending owner approval.
+
+## Premium dashboard design and visual verification
+
+The objective was to make the local Trivunel demo easier to understand and operate while preserving its existing analysis behavior. The clean baseline at `1e14584` contained 32 commits. Codex used workspace inspection and editing, shell and Git, public-source design and font research, and Playwright-driven Chromium interaction, screenshot capture, and accessibility checks. Model and reasoning effort require owner confirmation.
+
+The baseline walkthrough found a home hero dominated by explanation, a primary finding below the report metrics and trace, comparison values far apart, and mobile navigation that took up substantial vertical space. The visual references informed a quieter shell, legible technical typography, action placement and incident context. [Linear interface redesign](https://linear.app/now/how-we-redesigned-the-linear-ui) · [Vercel Geist typography](https://vercel.com/geist/typography) · [Raycast action panel](https://manual.raycast.com/action-panel) · [Sentry issue breadcrumbs](https://sentry.io/changelog/improved-breadcrumbs-on-issues/)
+
+Commit `8644fa0` introduces neutral charcoal surfaces, restrained violet accents, Geist Sans and Mono, tabular values and reduced-motion styling. The home page previews the committed voucher witness and links to it. The playground makes the editable contract and draft state visible in a denser workspace. Report overview leads with the primary finding and its path. The graph and timeline retain their real modeled transitions, with a clearer route legend and selected-step state. Comparison aligns the two runs by field and identifies changes to findings and declared guarantees. Documentation and Integrations have shared section navigation and copyable commands and configuration.
+
+Chromium screenshots from the first implementation pass prompted a neutral hero surface, more room for desktop navigation labels, a shorter mobile navigation, a quieter import action and a direct witness link. A browser regression also exposed duplicate rendering of imported finding text. The overview summary now shows trace metrics, with the full explanation available in Findings. The [before-and-after gallery](evidence/design-review/README.md) records 15 captures per build. The baseline and final browser walkthroughs each checked 11 views at 1,440, 1,280, 1,024, 768, 390 and 360 CSS pixels. Both found zero measured page-width overflows and clipped controls.
+
+### Verification
+
+| Command or check | Observed result |
+| --- | --- |
+| `git archive --format=tar 8644fa0`, dashboard and MCP `npm ci --offline --ignore-scripts --no-audit --no-fund`, and `npm --prefix dashboard run build` | The clean production dashboard matched the working build byte for byte. |
+| `node --test`, `npm --prefix dashboard run test:browser`, and `npm --prefix mcp test` | 130 core, 28 Chromium and 12 MCP tests passed. All 169 existing tests and the new visual-system browser test passed with zero failures or skips. |
+| `npm run typecheck`, `npm --prefix dashboard run typecheck`, and `npm --prefix mcp run typecheck` | All three strict checks passed. |
+| `node --test test/differential.test.ts` | Nine differential tests passed, including 553 paired prefixes. |
+| `node scripts/verify-ci.ts NEW_DIRECTORY` | 17 workflow analyses, nine canonical example comparisons, seven checked-in replays, six fresh witnesses, 11 reliability gate cases and the 1,023-state benchmark passed. |
+| `BROWSER_ANALYSIS_EVIDENCE=FILE PLAYGROUND_EVIDENCE=FILE2 npm --prefix dashboard run test:browser` | The 23 Worker and eight playground parity entries matched fresh CLI bytes and prior matrices. Ten Worker and six playground witnesses replayed in standalone and embedded forms. |
+| Chromium keyboard navigation, desktop and mobile axe audits, offline analysis and report import, production CSP, reduced motion and copy controls | All covered checks passed. Both bundled fonts loaded locally. The production policy allows same-origin fonts and continues to block outbound connections. |
+| `git diff --exit-code 1e14584 -- src mcp fixtures docs/examples` | Core and MCP source, fixtures and canonical reports matched the baseline. |
+
+### Production build size
+
+Counts sum files in the Vite output. Gzip sizes use Node's gzip on each file independently. The totals include the separate test harness entry and static assets and therefore describe the distribution, rather than a first-route network measurement.
+
+| Asset | Before raw | After raw | Before gzip | After gzip |
+| --- | ---: | ---: | ---: | ---: |
+| JavaScript | 396,956 B | 403,232 B | 106,700 B | 108,227 B |
+| CSS | 26,184 B | 31,057 B | 6,522 B | 7,455 B |
+| WOFF2 fonts | 0 B | 140,960 B | 0 B | 141,046 B |
+| Other assets and notices | 5,250 B | 9,886 B | 2,270 B | 4,363 B |
+| Total | 428,390 B | 585,135 B | 115,492 B | 261,091 B |
+
+The main payload change is the two local WOFF2 fonts. They can add roughly 138 KiB to a cold visit when both are requested. JavaScript and CSS together grew by 2,460 gzip bytes. The Worker build artifact stayed byte-identical. No npm dependency or lockfile changed. The font files are unmodified from Geist 1.10.0, with the full SIL Open Font License 1.1 and attribution included in the static build. The project license proposal remains pending owner approval. [Geist font source](https://github.com/vercel/geist-font) · [Geist 1.10.0 release artifact](https://registry.npmjs.org/geist/-/geist-1.10.0.tgz)
+
+Chromium used emulated viewport widths. Safari, Firefox, physical devices, assistive-technology use and hosted verification remain outside this pass. The working-tree design and before-and-after evidence are ready for owner review under the existing publication checklist.
