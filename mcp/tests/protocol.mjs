@@ -119,7 +119,7 @@ function heavyContract() {
 
 test("legacy initialization discovers exactly the two read-only inline tools", async (t) => {
   const { client } = await connect(t, { version: legacy });
-  assert.deepEqual(client.getServerVersion(), { name: "agentpreflight", version: "0.7.0" });
+  assert.deepEqual(client.getServerVersion(), { name: "trivunel-mcp", version: "0.7.0" });
   assert.equal(client.getProtocolEra(), "legacy");
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(({ name }) => name), ["validate_contract", "analyze_contract"]);
@@ -139,7 +139,7 @@ test("legacy initialization discovers exactly the two read-only inline tools", a
 test("modern discovery returns canonical CLI results for all nine variants and a replayable voucher witness", async (t) => {
   const { client, directory } = await connect(t);
   assert.equal(client.getProtocolEra(), "modern");
-  assert.equal(client.getServerVersion().name, "agentpreflight");
+  assert.equal(client.getServerVersion().name, "trivunel-mcp");
   assert.equal((await client.listTools()).tools.length, 2);
   const cases = {
     voucher: 1, "voucher-repaired": 0, "voucher-unknown": 3,

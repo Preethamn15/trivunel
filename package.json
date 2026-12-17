@@ -1,5 +1,6 @@
 {
-  "name": "agentpreflight-feasibility",
+  "name": "trivunel",
+  "description": "Bounded reliability analysis for AI agent workflows.",
   "version": "0.4.0",
   "private": true,
   "type": "module",

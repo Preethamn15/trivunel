@@ -1,14 +1,18 @@
-# AgentPreflight
+# Trivunel
 
-AgentPreflight is the internal working title for a local checker that explores how declared workflows recover from ambiguous external effects. Within declared bounds, it can show how a policy duplicates a write, leaves an external obligation unresolved, or safely reaches a terminal. The synthetic examples cover voucher issuance, warehouse compensation, and artifact publication.
+**Bounded reliability analysis for AI agent workflows.**
+
+*Know what can go wrong before your AI agent acts.*
+
+Trivunel explores how declared workflows recover from ambiguous external effects. AgentPreflight was its original working name. Within declared bounds, it can show how a policy duplicates a write, leaves an external obligation unresolved, or safely reaches a terminal. The synthetic examples cover voucher issuance, warehouse compensation, and artifact publication.
 
 ## Install and run
 
-Use Node.js 24 or later. Run from the root of a local checkout or an extracted repository archive. The CLI has no package dependencies.
+Use Node.js 24 or later. Run from the root of a local checkout or an extracted repository archive. The CLI has no package dependencies. On macOS and Linux, run `./trivunel` from the checkout. Add the checkout directory to your PATH to invoke it as `trivunel`. Use `node src/cli.ts` for direct source invocation on any supported Node.js platform.
 
 ```sh
-node src/cli.ts version
-node src/cli.ts help
+./trivunel version
+./trivunel help
 node --test
 ```
 
@@ -76,7 +80,7 @@ npm --prefix dashboard ci
 npm --prefix dashboard run dev
 ```
 
-Open [the local dashboard](http://127.0.0.1:5173/). Start with **Voucher issuance → Unsafe**. Step 2 shows the controller receiving a timeout while the issuance count rises. Advance once to see the duplicate. Use **Workflow** to inspect declared routes, **Counterexample** to expand the two state views, and **Compare** to examine all three analyzed policy variants.
+Open [the local dashboard](http://127.0.0.1:5173/). Start with **Open playground → Analyze** to explore the bundled voucher contract in your browser. You can also open **Voucher issuance → Unsafe** to inspect the checked-in CLI report. Step 2 shows the controller receiving a timeout while the issuance count rises. Advance once to see the duplicate. Use **Workflow** to inspect declared routes, **Counterexample** to expand the two state views, and **Compare** to examine all three analyzed policy variants.
 
 To inspect your own contract, generate a report with the CLI, then choose **Import report**. Use a new output path for each export.
 
@@ -85,7 +89,7 @@ node src/cli.ts analyze fixtures/contracts/voucher.json --export-report voucher.
 node src/cli.ts validate --report voucher.report.json
 ```
 
-The first command exits `1` and still writes the report. Import checks local JSON files up to 4 MiB. The dashboard uses the report's witness and terminal summaries. Full workflow topology is available for the bundled example contracts. Run `replay CONTRACT REPORT` in the CLI to verify an imported counterexample against its contract.
+The first command exits `1` and still writes the report. Import checks local JSON files up to 4 MiB. The dashboard uses the report's witness and terminal summaries. Full workflow topology is available for bundled examples and browser analyses backed by the original contract. Run `replay CONTRACT REPORT` in the CLI to verify an imported counterexample against its contract.
 
 ```sh
 npm --prefix dashboard run build
@@ -95,7 +99,7 @@ node dashboard/node_modules/playwright/cli.js install chromium --only-shell
 npm --prefix dashboard run test:browser
 ```
 
-The production build writes static files to `dashboard/dist/`. Preview listens on [loopback port 4173](http://127.0.0.1:4173/). A local HTTP server can serve the files while offline. After startup, browsing examples and importing reports work without network requests. See the [dashboard architecture and verification guide](docs/dashboard.md).
+The production build writes static files to `dashboard/dist/`. Preview listens on [loopback port 4173](http://127.0.0.1:4173/). A local HTTP server can serve the files while offline. After startup, browser analysis, examples, and report imports work offline. Run browser analysis from HTTPS or trusted loopback so Web Crypto is available. See the [dashboard architecture and verification guide](docs/dashboard.md).
 
 ## CI reliability gate
 
@@ -116,11 +120,11 @@ npm --prefix mcp ci --ignore-scripts
 node mcp/demo.ts
 ```
 
-The demo uses the official MCP client to analyze the unsafe and repaired voucher contracts. Configure a local stdio host to launch `node mcp/src/server.ts`. The adapter exposes inline validation and analysis through the production CLI. Read the returned `report.verdict` to decide whether a successfully completed tool call found a violation. [MCP setup, examples, and limits](docs/mcp.md)
+The demo uses the official MCP client to analyze the unsafe and repaired voucher contracts. Configure a local stdio host to launch `node mcp/src/server.ts`. The server identifies itself as `trivunel-mcp`. The adapter exposes inline validation and analysis through the production CLI. Read the returned `report.verdict` to decide whether a successfully completed tool call found a violation. [MCP setup, examples, and limits](docs/mcp.md)
 
 ## Release verification
 
-The [release review](docs/release-readiness.md) records the checks, fixes, publication prerequisites, and competition evidence. Each verdict applies to the declared model, provider assumptions and explored bounds.
+The [publication plan](docs/public-release.md) covers release approval and hosting. The [engineering release review](docs/release-readiness.md) records the checks, fixes, publication prerequisites, and competition evidence. Each verdict applies to the declared model, provider assumptions and explored bounds.
 
 ### Prototype compatibility
 

@@ -229,7 +229,7 @@ function main(args: Arguments): number {
         cli: pkg.version, analyzer: CHECKER_VERSION, interpreter: INTERPRETER_SEMANTICS_VERSION,
         contract: 1, report: REPORT_VERSION,
       });
-      else print(`AgentPreflight ${pkg.version}`);
+      else print(`Trivunel ${pkg.version}`);
       return EXIT.success;
     case "schema":
       printJson(args.flags.has("--report") ? REPORT_SCHEMA_V1 : CONTRACT_SCHEMA_V1);

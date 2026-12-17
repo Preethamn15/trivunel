@@ -18,9 +18,9 @@ The process waits for protocol input and writes JSON-RPC to stdout. A local host
 ```json
 {
   "mcpServers": {
-    "agentpreflight": {
+    "trivunel-mcp": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/agentpreflight/mcp/src/server.ts"]
+      "args": ["/absolute/path/to/trivunel/mcp/src/server.ts"]
     }
   }
 }

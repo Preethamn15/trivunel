@@ -1,6 +1,6 @@
 # Final security and release review
 
-**NARROW for public release preparation.** Engineering verification covers the bounded engine, CLI, offline viewer, CI commands, and local MCP adapter. Keep publication pending until the owner approves a public Git identity, a release history strategy, a public name, and a project license.
+**NARROW for public release preparation.** Engineering verification covers the bounded engine, CLI, offline viewer, CI commands, and local MCP adapter. The owner has approved Trivunel as the public name. Publication remains pending on owner approvals for licensing, the public Git identity, the publication copy, and release. See the [current publication plan](public-release.md).
 
 ## Findings and corrections
 
@@ -44,7 +44,8 @@ The four in-process benchmark report hashes matched the baseline. For the 1,023-
 - [x] Verify the engine and legacy fixtures against the recorded oracles. Preserve witness replay and canonical sample reports.
 - [x] Verify CLI, browser and MCP boundaries and reproduce the dashboard build from the lockfiles.
 - [x] Audit dependencies, record runtime notices, and scan tracked content, local history and release images.
-- [ ] Approve the project license and public name.
+- [x] Approve the public product name, Trivunel.
+- [ ] Approve the project license and attribution.
 - [ ] Approve the publication identity and history strategy. Review the proposed public copy before creating any remote.
 - [ ] Confirm official competition lifecycle labels, ownership rules, evidence requirements, and submission cutoff.
 - [ ] After authorized publication, verify hosted Actions, artifact handling and required checks. Record any additional browser or named MCP-host compatibility that is actually verified.
@@ -54,7 +55,7 @@ The four in-process benchmark report hashes matched the baseline. For the 1,023-
 | Internal category | Evidence and owner confirmation |
 | --- | --- |
 | Problem understanding | Product goals and synthetic scenarios are documented. The owner should confirm concrete workflow pain, audience, and examples they are permitted to share. |
-| Research and feasibility | Voucher and warehouse feasibility notes and the publication oracle are retained. Confirm which workshop materials and problem-selection notes may be submitted. The working name remains internal. |
+| Research and feasibility | Voucher and warehouse feasibility notes and the publication oracle are retained. Confirm which workshop materials and problem-selection notes may be submitted. AgentPreflight is the historical working name. |
 | Architecture and planning | Versioned contract, architecture, dashboard, CI and MCP designs are checked in. Confirm the approved final submission scope and official workshop rubric wording. |
 | Implementation, testing and debugging | Local history, independent expected-outcome documents, differential tests, repaired defects, protocol results and release images are available. Record any requested workshop evidence alongside the actual commands and artifacts. |
 | Review | This engineering audit is recorded with its reproduction and verification evidence. Independent human review or eligible external feedback, if required, remains for owner confirmation. |

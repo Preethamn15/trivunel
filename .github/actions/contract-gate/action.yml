@@ -1,4 +1,4 @@
-name: AgentPreflight contract gate
+name: Trivunel contract gate
 description: Run the production reliability gate for one declarative contract and export its portable report.
 inputs:
   contract:

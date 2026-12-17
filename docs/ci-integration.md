@@ -1,6 +1,6 @@
 # CI integration
 
-AgentPreflight explores the modeled recovery policy within its authored bounds. Use the production CLI process exit as the gate decision. Reports describe the bounded analysis and can carry a replayable counterexample.
+Trivunel explores the modeled recovery policy within its authored bounds. Use the production CLI process exit as the gate decision. Reports describe the bounded analysis and can carry a replayable counterexample.
 
 ## Run the gate locally
 
@@ -49,15 +49,15 @@ Pass a fresh output directory under an existing parent. The wrapper runs the CLI
 
 ## Use the gate in another repository
 
-Vendor a reviewed AgentPreflight revision under `tools/agentpreflight/`. Include `src/`, `scripts/ci-gate.ts`, `package.json`, `.node-version`, and `.github/actions/contract-gate/action.yml` at their original relative paths. No dashboard installation is required for gating. Put the application contract at `workflows/issue-voucher.json`. The two voucher fixtures above can serve as starting points.
+Vendor a reviewed Trivunel revision under `tools/trivunel/`. Include `src/`, `scripts/ci-gate.ts`, `package.json`, `.node-version`, and `.github/actions/contract-gate/action.yml` at their original relative paths. No dashboard installation is required for gating. Put the application contract at `workflows/issue-voucher.json`. The two voucher fixtures above can serve as starting points.
 
 Validate before opening a pull request.
 
 ```sh
-node tools/agentpreflight/src/cli.ts validate workflows/issue-voucher.json
+node tools/trivunel/src/cli.ts validate workflows/issue-voucher.json
 ```
 
-Save the following in the consumer repository as `.github/workflows/agentpreflight.yml`.
+Save the following in the consumer repository as `.github/workflows/trivunel.yml`.
 
 ```yaml
 name: Workflow reliability
@@ -77,26 +77,26 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version-file: tools/agentpreflight/.node-version
+          node-version-file: tools/trivunel/.node-version
           package-manager-cache: false
-      - uses: ./tools/agentpreflight/.github/actions/contract-gate
+      - uses: ./tools/trivunel/.github/actions/contract-gate
         with:
           contract: workflows/issue-voucher.json
           require-completion: 'true'
-          output-directory: ${{ runner.temp }}/agentpreflight-gate
+          output-directory: ${{ runner.temp }}/trivunel-gate
       - name: Preserve gate evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: voucher-gate
-          path: ${{ runner.temp }}/agentpreflight-gate/
+          path: ${{ runner.temp }}/trivunel-gate/
           if-no-files-found: ignore
           retention-days: 7
 ```
 
 With the unsafe contract, the gate step returns exit `1` and the later artifact step can still upload its witness. Replacing it with the repaired contract clears the bounded gate with completion required. After verifying the workflow on a hosted run, configure the gate check as required in the target branch protection rules.
 
-## AgentPreflight's own workflows
+## Trivunel's own workflows
 
 | Workflow | Purpose |
 | --- | --- |

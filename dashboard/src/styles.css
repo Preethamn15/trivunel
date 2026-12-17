@@ -48,7 +48,7 @@ code, .mono { font-family: var(--mono); font-size: .8em; overflow-wrap: anywhere
   border-bottom: 1px solid var(--soft-border); background: var(--sidebar);
 }
 .brand { display: flex; align-items: center; gap: 11px; font-weight: 760; letter-spacing: -.025em; white-space: nowrap; font-size: 1.02rem; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #6a5996; border-radius: 9px; color: #dacfff; background: #33274c; }
+.brand-mark { display: block; width: 34px; height: 34px; flex: none; }
 .topbar-divider { height: 20px; border-right: 1px solid var(--border); }
 .topbar-caption, .local-pill { color: var(--secondary); font-size: .78rem; }
 .topbar-actions { display: flex; align-items: center; gap: 24px; margin-left: auto; }
@@ -359,6 +359,7 @@ select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .home-hero h1 { font-size: clamp(2.25rem, 4.2vw, 4.25rem); max-width: 15ch; }
 .home-hero p, .home-card p, .home-integrations p { color: var(--secondary); font-size: .88rem; }
 .home-hero > div:first-child > p { margin: 18px 0 21px; max-width: 48ch; }
+.home-hero > div:first-child > .hero-description { margin: 0 0 12px; color: var(--accent); font-size: .8rem; font-weight: 650; }
 .secondary-actions { margin-top: 12px; column-gap: 19px; }
 .home-method { background: #171622; border: 1px solid #453959; border-radius: 10px; padding: 18px; }
 .home-method dl { margin: 12px 0 13px; }

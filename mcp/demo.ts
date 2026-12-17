@@ -5,7 +5,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { readReport } from "../src/report-validation.ts";
 
-const client = new Client({ name: "agentpreflight-demo", version: "0.7.0" }, {
+const client = new Client({ name: "trivunel-demo", version: "0.7.0" }, {
   versionNegotiation: { mode: { pin: "2026-07-28" } },
 });
 const transport = new StdioClientTransport({

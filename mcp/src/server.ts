@@ -26,7 +26,7 @@ export function serve(timeoutMs = CLI_TIMEOUT_MS) {
   let active = false;
   let logged = false;
   const handle = serveStdio(() => {
-    const server = new Server({ name: "agentpreflight", version: pkg.version }, { capabilities: { tools: {} } });
+    const server = new Server({ name: pkg.name, version: pkg.version }, { capabilities: { tools: {} } });
     server.setRequestHandler("tools/list", () => ({ tools }));
     server.setRequestHandler("tools/call", async ({ params }, ctx) => {
       if (active) return failure("A CLI request is already running. Retry when it finishes.");
@@ -52,7 +52,7 @@ export function serve(timeoutMs = CLI_TIMEOUT_MS) {
     transport,
     maxSubscriptions: 0,
     onerror: () => {
-      if (!logged) process.stderr.write("AgentPreflight MCP transport reported a protocol error.\n");
+      if (!logged) process.stderr.write("Trivunel MCP transport reported a protocol error.\n");
       logged = true;
     },
   });

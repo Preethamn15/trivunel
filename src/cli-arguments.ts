@@ -40,8 +40,8 @@ export function usage() {
     `  ${name} ${spec.arguments.join(" ")} ${spec.flags.map((flag) => `[${flag}]`).join(" ")} ${spec.values
       .filter((value) => value !== "--export").map((value) => `[${value} VALUE]`).join(" ")}`.replace(/ +/g, " ").trim());
   return [
-    "AgentPreflight · bounded workflow analysis",
-    "Usage: node src/cli.ts COMMAND",
+    "Trivunel · Bounded reliability analysis for AI agent workflows.",
+    "Usage: trivunel COMMAND",
     ...lines.map((line) => `  ${line}`),
     "",
     "Use --report with schema or validate to work with portable reports.",
@@ -49,9 +49,11 @@ export function usage() {
     "Use --require-completion to also require a valid completion in every assumption world.",
     "Use -- to end option parsing.",
     "",
+    "From a source checkout, run ./trivunel COMMAND or node src/cli.ts COMMAND.",
+    "",
     "Examples",
-    "  node src/cli.ts analyze fixtures/contracts/voucher.json --json --export-report voucher.report.json",
-    "  node src/cli.ts replay fixtures/contracts/voucher.json voucher.report.json",
+    "  trivunel analyze fixtures/contracts/voucher.json --json --export-report voucher.report.json",
+    "  trivunel replay fixtures/contracts/voucher.json voucher.report.json",
   ].join("\n");
 }
 

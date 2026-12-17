@@ -1,5 +1,6 @@
 {
-  "name": "agentpreflight-mcp",
+  "name": "trivunel-mcp",
+  "description": "Local stdio adapter for Trivunel contract validation and bounded analysis.",
   "version": "0.7.0",
   "private": true,
   "type": "module",

@@ -121,6 +121,10 @@ async function checkExports(page, name, draft, exit, requireCompletion = false) 
 
 test("home through guided voucher analysis, exact path, comparison, export, replay and report import", { timeout: 30_000 }, async (t) => {
   const { page } = await open(t);
+  await page.waitForFunction(() => document.title === "Home | Trivunel");
+  const mark = page.locator(".brand-mark");
+  assert.equal(await mark.evaluate((image) => image.complete && image.naturalWidth > 0), true);
+  assert.match(await page.locator('link[rel="icon"]').getAttribute("href"), /trivunel\.svg$/);
   await screenshot(page, "home");
   await button(page, "Open playground").click();
   await button(page, "Load example").click();

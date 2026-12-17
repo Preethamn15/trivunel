@@ -65,11 +65,11 @@ test("CLI rejects unknown, repeated, missing, conflicting and extra arguments", 
 test("help is available globally and from a command, and version has a machine format", () => {
   for (const args of [[], ["help"], ["--help"], ["analyze", "--help"]]) {
     const result = expectExit(0, ...args);
-    assert.match(result.stdout, /Usage.*COMMAND/);
+    assert.match(result.stdout, /Usage: trivunel COMMAND/);
     assert.match(result.stdout, /--require-completion/);
     assert.equal(result.stderr, "");
   }
-  assert.match(expectExit(0, "--version").stdout, /AgentPreflight \d+\.\d+\.\d+/);
+  assert.match(expectExit(0, "--version").stdout, /Trivunel \d+\.\d+\.\d+/);
   const versions = JSON.parse(expectExit(0, "version", "--json").stdout);
   assert.equal(versions.report, REPORT_SCHEMA_V1.properties?.reportVersion.const);
   assert.equal(versions.cli, JSON.parse(readFileSync("package.json", "utf8")).version);

@@ -102,7 +102,7 @@ function App() {
   return <>
     <a className="skip-link" href="#analysis">Skip to analysis</a>
     <header className="topbar">
-      <div className="brand"><span className="brand-mark"><Icon name="activity" size={20} /></span><span>{BRAND}</span></div>
+      <div className="brand"><img className="brand-mark" src={`${import.meta.env.BASE_URL}trivunel.svg`} alt="" width={34} height={34} /><span>{BRAND}</span></div>
       <span className="topbar-divider" aria-hidden="true" /><span className="topbar-caption">Reliability console</span>
       <div className="topbar-actions">
         <span className="local-pill"><i />Local workspace</span>

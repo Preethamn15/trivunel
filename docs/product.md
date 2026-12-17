@@ -2,7 +2,7 @@
 
 ## Who it serves
 
-AgentPreflight helps maintainers review a workflow that changes external state through tools. Authors define a small workflow, provider assumptions, and invariants. Reviewers inspect what the world did alongside what the controller observed. Maintainers edit a recovery policy and use a repeatable gate in CI. The product is a local pre-execution analysis tool. It accepts bounded models and never dispatches the modeled tools.
+Trivunel helps maintainers review a workflow that changes external state through tools. Authors define a small workflow, provider assumptions, and invariants. Reviewers inspect what the world did alongside what the controller observed. Maintainers edit a recovery policy and use a repeatable gate in CI. The product is a local pre-execution analysis tool. It accepts bounded models and never dispatches the modeled tools.
 
 ## Requirements
 

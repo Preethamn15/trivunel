@@ -1,5 +1,6 @@
 {
-  "name": "agentpreflight-dashboard",
+  "name": "trivunel-dashboard",
+  "description": "Browser workspace for Trivunel analysis and portable reports.",
   "version": "0.5.0",
   "private": true,
   "type": "module",

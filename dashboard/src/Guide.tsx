@@ -10,6 +10,7 @@ export function Home({ openPlayground, openExample, openImport, openIntegrations
   return <div className="product-stack home">
     <section className="panel home-hero" aria-labelledby="home-title">
       <div>
+        <p className="hero-description">Bounded reliability analysis for AI agent workflows.</p>
         <h1 id="home-title">Know what can go wrong before your AI agent acts.</h1>
         <p>A timeout can hide a committed effect. Retrying a write after a lost acknowledgment can issue a second voucher,
           restock twice, or publish a duplicate artifact.</p>

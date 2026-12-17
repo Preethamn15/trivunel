@@ -30,11 +30,11 @@ jobs:
         run: npm --prefix dashboard ci --ignore-scripts --no-audit --no-fund
       - name: Run core tests
         run: |
-          mkdir -p "$RUNNER_TEMP/agentpreflight-core"
+          mkdir -p "$RUNNER_TEMP/trivunel-core"
           node --test --test-timeout=30000 \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=./scripts/ci-test-summary.ts \
-            --test-reporter-destination="$RUNNER_TEMP/agentpreflight-core/test-summary.json"
+            --test-reporter-destination="$RUNNER_TEMP/trivunel-core/test-summary.json"
       - name: Check core types
         run: npm run typecheck
       - name: Install locked MCP dependencies
@@ -45,19 +45,19 @@ jobs:
           node --test --test-timeout=20000 \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=./scripts/ci-test-summary.ts \
-            --test-reporter-destination="$RUNNER_TEMP/agentpreflight-core/mcp-test-summary.json" \
+            --test-reporter-destination="$RUNNER_TEMP/trivunel-core/mcp-test-summary.json" \
             mcp/tests/protocol.mjs
       - name: Verify fixture analysis, reports, replays and gate exits
-        run: node scripts/verify-ci.ts "$RUNNER_TEMP/agentpreflight-fixtures"
+        run: node scripts/verify-ci.ts "$RUNNER_TEMP/trivunel-fixtures"
       - name: Upload core verification evidence
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-verification
           path: |
-            ${{ runner.temp }}/agentpreflight-core/test-summary.json
-            ${{ runner.temp }}/agentpreflight-core/mcp-test-summary.json
-            ${{ runner.temp }}/agentpreflight-fixtures/
+            ${{ runner.temp }}/trivunel-core/test-summary.json
+            ${{ runner.temp }}/trivunel-core/mcp-test-summary.json
+            ${{ runner.temp }}/trivunel-fixtures/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -82,18 +82,18 @@ jobs:
         run: node dashboard/node_modules/playwright/cli.js install chromium --only-shell
       - name: Run Chromium checks
         run: |
-          mkdir -p "$RUNNER_TEMP/agentpreflight-browser"
+          mkdir -p "$RUNNER_TEMP/trivunel-browser"
           node --test --test-timeout=60000 \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=./scripts/ci-test-summary.ts \
-            --test-reporter-destination="$RUNNER_TEMP/agentpreflight-browser/test-summary.json" \
+            --test-reporter-destination="$RUNNER_TEMP/trivunel-browser/test-summary.json" \
             dashboard/tests/*.browser.mjs
       - name: Upload browser verification summary
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-verification
-          path: ${{ runner.temp }}/agentpreflight-browser/test-summary.json
+          path: ${{ runner.temp }}/trivunel-browser/test-summary.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Upload the static viewer

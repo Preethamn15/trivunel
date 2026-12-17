@@ -1,6 +1,6 @@
-# AgentPreflight feasibility prototype
+# Trivunel
 
-AgentPreflight is the internal working title for a local tool that explores how a modeled workflow handles ambiguous external effects. The final engineering milestone verifies the CLI, dashboard, CI commands, and read-only local MCP adapter. Review the release checklist before publication.
+Trivunel explores how a modeled workflow handles ambiguous external effects. AgentPreflight was the original working name. The final engineering milestone verifies the CLI, dashboard, CI commands, and read-only local MCP adapter. Review the release checklist before publication.
 
 - Keep the checker small and dependency-free. Use plain, finite state, explicit tool guarantees, immutable transitions, and stable outcome ordering. Separate external effects from the workflow's observations. Evaluate invariants on every reached state, and report completion reachability separately.
 - Check results against the independent oracles in `docs/feasibility-experiment.md` and `docs/warehouse-experiment.md`. Exercise both timeout variants, resource cutoffs, and export/replay rejection paths. Run `node --test`, strict TypeScript checking, and the documented CLI demos before recording a verified milestone. Describe results in terms of the exact model and bounds.

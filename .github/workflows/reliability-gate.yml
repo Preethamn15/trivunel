@@ -36,12 +36,12 @@ jobs:
         with:
           contract: ${{ matrix.contract }}
           require-completion: 'true'
-          output-directory: ${{ runner.temp }}/agentpreflight-gate
+          output-directory: ${{ runner.temp }}/trivunel-gate
       - name: Upload the gate report or diagnostics
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gate-${{ matrix.policy }}
-          path: ${{ runner.temp }}/agentpreflight-gate/
+          path: ${{ runner.temp }}/trivunel-gate/
           if-no-files-found: ignore
           retention-days: 7

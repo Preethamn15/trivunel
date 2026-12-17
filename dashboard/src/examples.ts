@@ -3,7 +3,7 @@ import type { ContractV1 } from "../../src/contract-schema.ts";
 import type { PortableReport } from "../../src/report.ts";
 import { readReport } from "../../src/report-validation.ts";
 
-export const BRAND = "AgentPreflight";
+export const BRAND = "Trivunel";
 export const VARIANTS = ["unsafe", "repaired", "unknown"] as const;
 export type Variant = typeof VARIANTS[number];
 export type ExampleId = "voucher" | "warehouse" | "publication";
