@@ -555,3 +555,41 @@ The [desktop and mobile gallery](evidence/motion-design/README.md) contains 44 b
 | Chromium walkthrough at six requested widths | 66 checks per build with zero measured page overflows and clipped controls. The graphs and editor retain contained scrolling. |
 
 The baseline JavaScript and CSS totaled 434,145 raw bytes and 115,267 per-file gzip bytes. They now total 443,421 raw bytes and 118,031 gzip bytes. The addition is 9,276 raw bytes and 2,764 gzip bytes. The fonts, dependencies, CSP configuration, fixtures, canonical reports and engine sources match the baseline. Physical-device behavior, Safari, Firefox, assistive technology and hosted verification remain open. Publication and license adoption remain pending owner approval.
+
+## Final judge experience
+
+The independent browser review scored the pre-polish dashboard 77/100 and recommended minor polish. Its five priorities were a direct demo path, result-first report hierarchy, mobile usability, clearer branch labeling, and predictable history. Commit `47d8594` addresses those priorities within the approved charcoal and violet palette, Geist typography, and motion system. Codex used workspace inspection and editing, Git, shell verification, Playwright-driven Chromium, axe, computed layout checks, screenshots, and a screen recording. Model and reasoning effort require owner confirmation.
+
+| Review finding | Resolution and observed evidence |
+| --- | --- |
+| Three competing ways into the example | **Run voucher demo** starts a real Worker run using the unsafe contract. The visitor opens and plays the witness, pins the unsafe baseline, changes only declared deduplication from Absent to Guaranteed, and reruns. The first report explored seven states and found the duplicate. The rerun explored six states and returned Bounded pass. The dedicated in-memory demo leaves the regular Playground draft untouched. |
+| Internal metadata and actions preceded the result | Report Overview leads with the finding and a primary witness action. For the voucher witness, the headline describes the observed duplicate retry. Bounded passes lead into declared guarantees, bounds and limitations. Compare puts the changed provider assumption and verdicts ahead of unchanged details. The technical sections and three export actions remain available. |
+| Mobile navigation consumed space, and guided controls sat below the JSON | Compact navigation keeps the visible labels in their accessible names. The guided controls precede the editor on narrow viewports. The keyboard-operable graph fit toggle retains node selection and restores panning at native size. |
+| Acknowledged branch label crossed the card boundary | The shorter label fits inside the node. The explanation distinguishes this reachable branch from the verdict across modeled outcomes. Chromium measured all six hero text labels within their nodes at each reviewed width and confirmed 19 edge labels fit within the three example SVGs. Long graph node labels can still use ellipses with full text in the node tooltip and detail view. |
+| A documentation hash remained after leaving, and Back did not return to the visible page | Major views and report tabs have browser history entries. Leaving a reference view clears its hash. Back and Forward restore anchors, views and exact earlier in-memory reports. Drafts and runs stay in the current page session. Reloading or closing the page ends that session. |
+
+### Fresh Chromium walkthrough
+
+| Milestone | Interactions | Uninterrupted run | Recorded run with reading pauses |
+| --- | ---: | ---: | ---: |
+| Live violation displayed | 1 | 0.451 s | 6.113 s |
+| Witness inspector opened | 2 | 0.489 s | 14.721 s |
+| Playback reached duplicate issuance | 3 | 3.320 s | 24.046 s |
+| Bounded pass and comparison displayed | 6 | 3.410 s | 45.203 s |
+
+Timing started after the home page was visible. Interactions include the six button activations or select changes that advance the demo. The recorded run includes 42 seconds of planned reading time before the comparison and a final viewing hold. The uninterrupted run includes natural browser scheduling and the existing witness playback cadence. These are two scripted walkthroughs in Chromium using the live application. Device and visitor timings may vary.
+
+[Before-and-after captures and walkthrough evidence](evidence/judge-experience/README.md) · [Recorded voucher demo](evidence/judge-experience/voucher-judge-demo.webm) · [Raw timing and viewport data](evidence/judge-experience/walkthrough.json)
+
+### Verification
+
+| Check | Observed result |
+| --- | --- |
+| `node --test`, `npm --prefix dashboard run test:browser`, and `npm --prefix mcp test` | **174 passed**, with zero failures or skips. This includes all 171 existing tests and three new browser cases for the guided workflow, session history, and graph fit. |
+| `npm run typecheck`, `npm --prefix mcp run typecheck`, and `npm --prefix dashboard run build` | All three strict TypeScript checks and the production build passed. |
+| `git archive 47d8594`, dashboard `npm ci --offline --ignore-scripts --no-audit --no-fund`, and dashboard `npm run build` | Clean production assets matched the captured build byte for byte. The analyzer artifact matched the previous release-preparation build. Its SHA-256 is `60d26a0d9bcb36a2cea4b688522cd4d49d52dc2e8c19f4b127adace7edca9b0d`. |
+| `node --test test/differential.test.ts` and `node scripts/verify-ci.ts NEW_DIRECTORY` | Nine differential tests, 17 analysis runs, nine canonical report comparisons, seven existing replays, six fresh witnesses, 11 CI gate cases, and the 1,023-state benchmark passed. |
+| `BROWSER_ANALYSIS_EVIDENCE=FILE PLAYGROUND_EVIDENCE=FILE2 npm --prefix dashboard run test:browser` | All 23 Worker and eight playground cases matched fresh CLI output and their previous parity matrices. Ten Worker and six playground witnesses replayed in both standalone and embedded forms. |
+| Browser layout and interaction checks | 60 views at 360, 390, 768, 1024, and 1440 px. No measured page-level horizontal overflow or clipped button text. Desktop and mobile axe scans, reduced motion, keyboard interaction, offline analysis and report import, and production CSP passed in Chromium. |
+
+The initial browser run caught two problems with the polish. Some shortened navigation labels did not match their accessible names, and the new finding hierarchy displaced the imported contract heading. The final labels include the visible text in the accessible name, and the contract heading remains available as secondary context. Browser checks used Chromium and emulated mobile viewports. Physical devices, Safari, Firefox, assistive technology, and hosted release checks remain open. Publication, deployment, and license adoption remain pending owner approval.

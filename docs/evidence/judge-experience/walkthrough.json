@@ -1,0 +1,441 @@
+{
+  "browser": "151.0.7922.34",
+  "timing": [
+    {
+      "milestone": "Home ready",
+      "elapsedMs": 0,
+      "interactions": 0,
+      "scheduledReadingMs": 0
+    },
+    {
+      "milestone": "Live violation visible",
+      "elapsedMs": 451,
+      "interactions": 1,
+      "scheduledReadingMs": 0
+    },
+    {
+      "milestone": "Witness inspector opened",
+      "elapsedMs": 489,
+      "interactions": 2,
+      "scheduledReadingMs": 0
+    },
+    {
+      "milestone": "Playback reached duplicate issuance",
+      "elapsedMs": 3320,
+      "interactions": 3,
+      "scheduledReadingMs": 0
+    },
+    {
+      "milestone": "Live bounded pass and comparison visible",
+      "elapsedMs": 3410,
+      "interactions": 6,
+      "scheduledReadingMs": 0
+    }
+  ],
+  "recording": [
+    {
+      "milestone": "Home ready",
+      "elapsedMs": 0,
+      "interactions": 0,
+      "scheduledReadingMs": 0
+    },
+    {
+      "milestone": "Live violation visible",
+      "elapsedMs": 6113,
+      "interactions": 1,
+      "scheduledReadingMs": 6000
+    },
+    {
+      "milestone": "Witness inspector opened",
+      "elapsedMs": 14721,
+      "interactions": 2,
+      "scheduledReadingMs": 14500
+    },
+    {
+      "milestone": "Playback reached duplicate issuance",
+      "elapsedMs": 24046,
+      "interactions": 3,
+      "scheduledReadingMs": 21000
+    },
+    {
+      "milestone": "Live bounded pass and comparison visible",
+      "elapsedMs": 45203,
+      "interactions": 6,
+      "scheduledReadingMs": 42000
+    }
+  ],
+  "layouts": [
+    {
+      "label": "home",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "acknowledged-branch",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "demo-violation",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "demo-inspector",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "demo-guarantee",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "demo-comparison",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "playground",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "report",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "graph",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "graph-fit",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "documentation",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "integrations",
+      "width": 360,
+      "scrollWidth": 360,
+      "clipped": []
+    },
+    {
+      "label": "home",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "acknowledged-branch",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "demo-violation",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "demo-inspector",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "demo-guarantee",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "demo-comparison",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "playground",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "report",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "graph",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "graph-fit",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "documentation",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "integrations",
+      "width": 390,
+      "scrollWidth": 390,
+      "clipped": []
+    },
+    {
+      "label": "home",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "acknowledged-branch",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "demo-violation",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "demo-inspector",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "demo-guarantee",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "demo-comparison",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "playground",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "report",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "graph",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "graph-fit",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "documentation",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "integrations",
+      "width": 768,
+      "scrollWidth": 768,
+      "clipped": []
+    },
+    {
+      "label": "home",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "acknowledged-branch",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "demo-violation",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "demo-inspector",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "demo-guarantee",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "demo-comparison",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "playground",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "report",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "graph",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "graph-fit",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "documentation",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "integrations",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "clipped": []
+    },
+    {
+      "label": "home",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "acknowledged-branch",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "demo-violation",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "demo-inspector",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "demo-guarantee",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "demo-comparison",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "playground",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "report",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "graph",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "graph-fit",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "documentation",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "label": "integrations",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "clipped": []
+    },
+    {
+      "example": "Voucher issuance",
+      "edgeLabelsChecked": 4
+    },
+    {
+      "example": "Warehouse compensation",
+      "edgeLabelsChecked": 8
+    },
+    {
+      "example": "Artifact publication",
+      "edgeLabelsChecked": 7
+    }
+  ]
+}
