@@ -37,7 +37,7 @@ function Guidance({ contract, model, upToDate }: { contract?: ContractV1; model:
     model.editValidated(`${JSON.stringify(edited, null, 2)}\n`);
   }
 
-  return <section className="panel play-side-panel" aria-labelledby={id}>
+  return <section className="panel play-side-panel voucher-guide" aria-labelledby={id}>
     <SectionTitle id={id} title="Voucher retry controls" />
     <div className="panel-body">
       <fieldset className="guide-fields" disabled={!guide || !upToDate || model.busy}
@@ -88,7 +88,8 @@ export function Playground({ model, onComplete, openLatest }: {
       <h1>Playground</h1>
       <p>Edit a v1 contract, run bounded analysis in this browser, and inspect the modeled results.</p>
     </div>
-    <div className="play-layout">
+    <div className={`play-layout${model.example === "voucher" ? " has-guidance" : ""}`}>
+      {model.example === "voucher" && <Guidance contract={contract} model={model} upToDate={deferred === model.draft} />}
       <section className="panel editor-panel" aria-labelledby="draft-title">
         <SectionTitle id="draft-title" title="Contract editor" />
         <div className="editor-toolbar">
@@ -123,7 +124,6 @@ export function Playground({ model, onComplete, openLatest }: {
         </div>
       </section>
       <div className="play-side">
-        {model.example === "voucher" && <Guidance contract={contract} model={model} upToDate={deferred === model.draft} />}
         <section className="panel play-side-panel" aria-labelledby="limits-title">
           <SectionTitle id="limits-title" title="Run settings" />
           <div className="panel-body">

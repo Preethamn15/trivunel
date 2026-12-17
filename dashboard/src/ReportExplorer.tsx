@@ -1,7 +1,7 @@
 import type { PortableReport } from "../../src/report.ts";
 import { EXAMPLES, VARIANTS } from "./examples.ts";
 import type { ExampleRun, Variant } from "./examples.ts";
-import { AnalysisContext, FindingLead, Findings, Metrics, Reachability } from "./Overview.tsx";
+import { AnalysisContext, FindingLead, Findings, Metrics, Reachability, reportHeadline } from "./Overview.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Workflow } from "./Workflow.tsx";
 import { Comparison } from "./Comparison.tsx";
@@ -23,6 +23,8 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
   const contract = example?.contract ?? local?.contract;
   const title = metadata?.title ?? report.contract.id;
   const hash = report.contract.canonicalHash;
+  const overview = page === "Overview";
+  const boundedPass = report.verdict === "pass-within-bounds";
 
   function openTrace(index: number) {
     setFrame(index);
@@ -34,7 +36,8 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
       <div className="page-title">
         <div className="run-source"><Icon name={example?.id ?? "file"} size={16} />
           {example ? "Example analysis" : local ? "Browser analysis" : "Imported report"}</div>
-        <h1>{title}</h1>
+        <h1>{overview ? reportHeadline(report) : title}</h1>
+        {overview && <h2 className="report-context">{title}</h2>}
         <p>{metadata?.summary ?? (local ? "Generated locally from the exact submitted contract and settings." :
           "Viewing the findings and witness recorded in the selected file.")}</p>
       </div>
@@ -43,6 +46,7 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
           onClick={() => chooseVariant(variant, page)}>{humanize(variant)}</button>)}
       </div>}
     </div>
+    {overview && !boundedPass && <FindingLead report={report} headlineShown openTrace={() => openTrace(report.counterexamples[0].calls.length)} />}
     <details className="contract-meta">
       <summary><span><code>{report.contract.id}</code><span className="meta-sep">/</span><span>Report v{report.reportVersion}</span></span>
         <code title={hash}>{hash.slice(0, 10)}</code></summary>
@@ -62,9 +66,9 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
         <button type="button" className="button" onClick={returnToEditor}><Icon name="left" size={14} />Return to editor</button>
         <button type="button" className="button" onClick={pin} disabled={baseline === local}>
           {baseline === local ? "Baseline pinned" : baseline ? "Replace baseline" : "Pin as baseline"}</button>
-        <button type="button" className="button export-primary" onClick={() => downloadJson("analysis.json", local.reportText)}>Export report</button>
-        <button type="button" className="button" onClick={() => downloadJson("contract.json", local.contractText)}>Export analyzed contract</button>
-        {local.witnessText && <button type="button" className="button"
+        <button type="button" className="button report-secondary" onClick={() => downloadJson("analysis.json", local.reportText)}>Export report</button>
+        <button type="button" className="button report-secondary" onClick={() => downloadJson("contract.json", local.contractText)}>Export analyzed contract</button>
+        {local.witnessText && <button type="button" className="button report-secondary"
           onClick={() => downloadJson("counterexample.json", local.witnessText!)}>Export counterexample</button>}
       </div>
     </div>}
@@ -77,10 +81,9 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
     <div className={`page-panels${page === "Overview" ? " overview" : ""}`}>
       {page === "Overview" && <>
         <Metrics key={`metrics-${hash}`} report={report} />
-        <FindingLead report={report} openTrace={() => openTrace(report.counterexamples[0].calls.length)} />
-        <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} />
+        {boundedPass ? <AnalysisContext report={report} /> : <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} />}
         <div className="overview-grid"><Findings report={report} /><Reachability report={report} /></div>
-        <AnalysisContext report={report} />
+        {!boundedPass && <AnalysisContext report={report} />}
       </>}
       {page === "Workflow" && <Workflow key={hash} contract={contract} report={report} frame={frame} setFrame={setFrame} openTrace={openTrace} />}
       {page === "Counterexample" && <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} expanded />}

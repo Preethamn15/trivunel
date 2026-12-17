@@ -45,7 +45,7 @@ export function VoucherPreview({ openWitness, openExample }: { openWitness: () =
         <g className={`branch-ack${branch === "ack" ? " active" : ""}`}>
           <rect x="391" y="33" width="200" height="88" rx="10" />
           <text x="406" y="61" className="preview-caption">ACK</text>
-          <text x="406" y="94" className="preview-node-title">{completion ? "Completion reachable" : acknowledged}</text>
+          <text x="406" y="94" className="preview-node-title">{completion ? "Can complete" : acknowledged}</text>
         </g>
         <g className={`branch-timeout${branch === "timeout" ? " active" : ""}`}>
           <rect x="391" y="187" width="200" height="88" rx="10" />
@@ -61,7 +61,7 @@ export function VoucherPreview({ openWitness, openExample }: { openWitness: () =
     <div className="preview-description" aria-live="polite">
       <p>{branch === "timeout"
         ? <>The controller saw <code>{timeout.state.controller.observation}</code> after the first write committed. The retry raised the issued count from {issuedAfterTimeout} to {finalIssued}.</>
-        : <>The contract routes <code>ACK</code> to <code>{acknowledged}</code>. The example report records violation-free completion as reachable.</>}</p>
+        : <>This branch can complete without a violation on <code>ACK</code>. The overall verdict includes other modeled outcomes, including the retry that issued twice.</>}</p>
       {branch === "timeout"
         ? <button className="text-button" type="button" onClick={openWitness}>Inspect voucher counterexample <Icon name="arrow" size={15} /></button>
         : <button className="text-button" type="button" onClick={openExample}>Open voucher report <Icon name="arrow" size={15} /></button>}

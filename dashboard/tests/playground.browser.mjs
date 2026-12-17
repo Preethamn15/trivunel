@@ -488,7 +488,7 @@ test("voucher preview switches branches and trace playback follows the recorded 
   assert.equal(await timeout.getAttribute("aria-pressed"), "true");
   await ack.click();
   assert.equal(await ack.getAttribute("aria-pressed"), "true");
-  await ready(preview.getByText("The example report records violation-free completion as reachable.", { exact: false }));
+  await ready(preview.getByText("The overall verdict includes other modeled outcomes, including the retry that issued twice.", { exact: false }));
   assert.equal(await preview.locator(".branch-signal").evaluate((edge) => getComputedStyle(edge).animationName), "none");
   await timeout.click();
   await button(preview, "Inspect voucher counterexample").click();
@@ -522,6 +522,99 @@ test("voucher preview switches branches and trace playback follows the recorded 
   await view(page, "Counterexample").click();
   await page.clock.runFor(1_700);
   await ready(witness(page).getByText("Step 0 of 3", { exact: true }));
+});
+
+test("a judge can run, play, pin and compare the live voucher demo without replacing the Playground draft", async (t) => {
+  const { page } = await open(t);
+  await button(page, "Open playground").click();
+  const draft = (await editor(page).inputValue()).replace("voucher-o17", "owner-draft");
+  await editor(page).fill(draft);
+  await nav(page, "Home").click();
+  await button(page, "Run voucher demo").click();
+  await ready(heading(page, "Retry can issue a second voucher"));
+  await ready(metrics(page).getByText("Violation", { exact: true }));
+  await button(page, "Open counterexample").click();
+  await button(witness(page), "Play trace").click();
+  await ready(witness(page).getByText("Duplicate external effect", { exact: true }));
+  await ready(witness(page).getByText("Step 3 of 3", { exact: true }));
+  await button(page, "Pin unsafe baseline and continue").click();
+  assert.equal(await guarantee(page).inputValue(), "absent");
+  assert.equal(await button(page, "Analyze revised model").isDisabled(), true);
+  await guarantee(page).selectOption("guaranteed");
+  await button(page, "Analyze revised model").click();
+  await ready(heading(page, "Declared deduplication: Absent → Guaranteed"));
+  await ready(metrics(page).getByText("Bounded pass", { exact: true }));
+  await page.goBack();
+  await ready(heading(page, "Change the provider assumption"));
+  assert.equal(await guarantee(page).inputValue(), "guaranteed");
+  await page.goForward();
+  await ready(heading(page, "Declared deduplication: Absent → Guaranteed"));
+  await button(page, "Open full Playground").click();
+  assert.equal(await editor(page).inputValue(), draft);
+});
+
+test("browser history restores major views, documentation anchors and exact in-memory reports", async (t) => {
+  const { page } = await open(t);
+  await nav(page, "Playground").click();
+  await analyze(page, "Violation");
+  await button(page, "Return to editor").click();
+  await guarantee(page).selectOption("guaranteed");
+  const repaired = await editor(page).inputValue();
+  await analyze(page, "Bounded pass");
+  await nav(page, "Documentation").click();
+  await page.getByRole("link", { name: "Assumptions and privacy", exact: true }).click();
+  assert.equal(new URL(page.url()).hash, "#limits-guide-title");
+  await nav(page, "Playground").click();
+  assert.equal(new URL(page.url()).hash, "");
+  assert.equal(await editor(page).inputValue(), repaired);
+  await page.goBack();
+  await ready(heading(page, "Documentation"));
+  assert.equal(new URL(page.url()).hash, "#limits-guide-title");
+  await page.goBack();
+  assert.equal(new URL(page.url()).hash, "");
+  await page.goBack();
+  await ready(metrics(page).getByText("Bounded pass", { exact: true }));
+  await page.goBack();
+  assert.equal(await editor(page).inputValue(), repaired);
+  await page.goBack();
+  await ready(metrics(page).getByText("Violation", { exact: true }));
+  await ready(page.getByText(/Stale result/));
+  await page.goForward();
+  assert.equal(await editor(page).inputValue(), repaired);
+  await page.goForward();
+  await ready(metrics(page).getByText("Bounded pass", { exact: true }));
+});
+
+test("mobile graph fits both axes, retains node selection and returns to native panning", async (t) => {
+  const { page } = await open(t, { viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
+  await button(page, "Acknowledged write").click();
+  assert.ok(await page.locator(".branch-ack .preview-node-title").evaluate((text) =>
+    text.getBoundingClientRect().right < text.parentElement.querySelector("rect").getBoundingClientRect().right));
+  await button(page, "Open playground").click();
+  const layout = await page.evaluate(() => ({
+    controls: document.querySelector(".voucher-guide").getBoundingClientRect().top,
+    editor: document.querySelector(".editor-panel").getBoundingClientRect().top,
+  }));
+  assert.ok(layout.controls < layout.editor);
+  await analyze(page, "Violation");
+  await view(page, "Workflow").click();
+  const graph = page.getByRole("region", { name: "Contract graph" });
+  await ready(graph);
+  assert.ok(await graph.evaluate((element) => element.scrollWidth > element.clientWidth));
+  const fit = button(page, "Fit graph");
+  await fit.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await fit.getAttribute("aria-pressed"), "true");
+  assert.ok(await graph.evaluate((element) => element.scrollWidth <= element.clientWidth + 1 &&
+    element.scrollHeight <= element.clientHeight + 1));
+  const node = graph.getByRole("button", { name: /Review/ });
+  await node.click();
+  assert.equal(await node.getAttribute("aria-pressed"), "true");
+  await fit.click();
+  assert.equal(await fit.getAttribute("aria-pressed"), "false");
+  assert.equal(await node.getAttribute("aria-pressed"), "true");
+  assert.ok(await graph.evaluate((element) => element.scrollWidth > element.clientWidth && element.scrollLeft > 0));
+  await audit(page, "mobile graph fit and panning");
 });
 
 function percentile(values, fraction) {

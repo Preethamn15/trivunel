@@ -68,23 +68,29 @@ export function RunComparison({ baseline, latest }: { baseline?: LocalRun; lates
   const voucherDedupChanged = [baseline, latest].every(({ contract }) =>
     contract.steps.issue?.tool === "issueVoucher" && contract.steps.issue.retry?.key === "same") &&
     before["Declared provider guarantees"].issueVoucher !== after["Declared provider guarantees"].issueVoucher;
+  const groups = Object.entries(before).map(([group, previous]) => {
+    const current = after[group];
+    const keys = [...new Set([...Object.keys(previous), ...Object.keys(current)])].sort();
+    return { group, previous, current, changed: keys.filter((key) => valueAt(previous, key) !== valueAt(current, key)) };
+  });
+  const priority = ["Declared provider guarantees", "Analysis results", "Findings"];
+  const rank = (group: string) => priority.includes(group) ? priority.indexOf(group) : priority.length;
+  groups.sort((left, right) => Number(right.changed.length > 0) - Number(left.changed.length > 0) ||
+    (left.changed.length ? rank(left.group) - rank(right.group) : 0));
   return <section className="panel comparison" aria-labelledby="run-diff">
     <SectionTitle id="run-diff" title="Before and after"
       description="Differences are based on the two analyzed contracts and effective settings. Provider guarantees are declarations." />
-    {voucherDedupChanged && <p className="comparison-note comparison-insight">
-      Both contracts declare same-key retries. The declared provider deduplication changed.
-      Preventing a duplicate requires that guarantee to hold for the actual request.
-    </p>}
+    {voucherDedupChanged && <div className="comparison-note comparison-insight">
+      <h3>Declared deduplication: {before["Declared provider guarantees"].issueVoucher} → {after["Declared provider guarantees"].issueVoucher}</h3>
+      <p>Both contracts declare same-key retries. Preventing a duplicate requires that guarantee to hold for the actual request.</p>
+    </div>}
     <div className="run-diff-summary">
       {([["Pinned baseline", baseline], ["Latest analysis", latest]] as const).map(([label, run]) =>
         <div key={label}><h3>{label}</h3><p><code>{run.report.contract.id}</code> · Revision {run.revision + 1}</p>
           <Verdict value={run.report.verdict} /></div>)}
     </div>
     <div className="run-diff-list">
-      {Object.entries(before).map(([group, previous]) => {
-        const current = after[group];
-        const keys = [...new Set([...Object.keys(previous), ...Object.keys(current)])].sort();
-        const changed = keys.filter((key) => valueAt(previous, key) !== valueAt(current, key));
+      {groups.map(({ group, previous, current, changed }) => {
         return <section key={group} className={changed.length > 0 ? "diff-changed" : ""}>
           <h3>{group} <small>{changed.length ? `${changed.length} changed` : "Unchanged"}</small></h3>
           {changed.length > 0 && <div className="table-wrap">

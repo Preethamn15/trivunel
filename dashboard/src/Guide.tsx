@@ -6,8 +6,8 @@ import { VoucherPreview } from "./VoucherPreview.tsx";
 
 const exampleIds = Object.keys(EXAMPLES) as ExampleId[];
 
-export function Home({ openPlayground, openExample, openWitness, openImport, openIntegrations }: {
-  openPlayground: () => void; openExample: (id: ExampleId) => void; openWitness: () => void; openImport: () => void; openIntegrations: () => void;
+export function Home({ openDemo, openPlayground, openExample, openWitness, openImport, openIntegrations }: {
+  openDemo: () => void; openPlayground: () => void; openExample: (id: ExampleId) => void; openWitness: () => void; openImport: () => void; openIntegrations: () => void;
 }) {
   const examples = (["unsafe", "repaired", "unknown"] as const).map((variant) => exampleRun("voucher", variant).report);
   const recorded = examples[0].counterexamples[0].witness.proof.trace;
@@ -17,8 +17,8 @@ export function Home({ openPlayground, openExample, openWitness, openImport, ope
         <h1 id="home-title">Find failures <em>before agents act</em></h1>
         <p>A tool can time out after committing a write. Explore retries and recovery within explicit bounds before they reach real systems.</p>
         <div className="action-row">
-          <button className="button primary-button" type="button" onClick={openPlayground}>Open playground <Icon name="arrow" size={16} /></button>
-          <button className="button" type="button" onClick={() => openExample("voucher")}>View example</button>
+          <button className="button primary-button" type="button" onClick={openDemo}>Run voucher demo <Icon name="arrow" size={16} /></button>
+          <button className="button" type="button" onClick={openPlayground}>Open playground</button>
         </div>
         <div className="action-row secondary-actions">
           <button className="text-button" type="button" onClick={openImport}>Import a report</button>

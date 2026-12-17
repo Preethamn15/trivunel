@@ -667,3 +667,48 @@ select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .button:active:not(:disabled), .icon-button:active:not(:disabled) { transform: none; }
 }
+
+/* Judge walkthrough and report hierarchy */
+.compact-label { display: none; }
+.demo-steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0;
+  padding: 0; list-style-position: inside; font-size: .8125rem; color: var(--muted);
+}
+.demo-steps li {
+  min-width: 0; border-bottom: 2px solid var(--border); padding: 6px 0 10px;
+}
+.demo-steps [aria-current="step"] { border-color: var(--accent); color: var(--text); font-weight: 620; }
+.demo-note { max-width: 76ch; color: var(--secondary); font-size: .9rem; }
+.demo-policy { display: grid; justify-items: start; gap: 12px; padding: 20px; }
+.demo-policy p { color: var(--secondary); }
+.demo-policy label { font-size: .875rem; font-weight: 620; }
+.demo-policy select { background: var(--base); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; }
+.report-context { margin-top: 8px; color: var(--secondary); font-size: .9rem; font-weight: 600; }
+.page-intro + .finding-lead { margin-bottom: 12px; }
+.report-secondary { background: transparent; color: var(--secondary); }
+.comparison-insight h3 { color: var(--text); margin-bottom: 4px; }
+.play-layout { grid-template-areas: "editor settings"; }
+.play-layout.has-guidance { grid-template-areas: "editor guidance" "editor settings"; grid-template-rows: auto 1fr; }
+.editor-panel { grid-area: editor; }
+.voucher-guide { grid-area: guidance; }
+.play-side { grid-area: settings; }
+.contract-meta summary code, .graph-node small { font-size: .75rem; }
+.graph-edge-label { font-size: 11px; }
+@media (max-width: 940px) {
+  .play-layout { grid-template-areas: "editor" "settings"; }
+  .play-layout.has-guidance { grid-template-areas: "guidance" "editor" "settings"; grid-template-rows: auto; }
+}
+@media (max-width: 840px) {
+  .sidebar { padding: 5px 10px; gap: 2px; }
+  .sidebar .desktop-label, .sidebar .workspace-list svg { display: none; }
+  .sidebar .compact-label { display: inline; }
+  .workspace-list { display: flex; flex-wrap: wrap; gap: 2px; }
+  .sidebar .workspace-list button, .sidebar .workflow-list button {
+    width: auto; min-height: 34px; padding: 5px; font-size: .75rem; white-space: nowrap;
+  }
+  .workflow-list { display: flex; flex-wrap: wrap; gap: 2px; }
+  .sidebar button span { overflow-wrap: normal; }
+}
+@media (max-width: 520px) {
+  .demo-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

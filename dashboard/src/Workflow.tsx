@@ -15,7 +15,7 @@ const nodeHeight = 88;
 const columnWidth = 302;
 const rowHeight = 124;
 const inset = 20;
-const graphTop = 60;
+const graphTop = 76;
 
 function routes(contract: ContractV1): Route[] {
   return Object.entries(contract.steps).flatMap(([source, step]): Route[] => [
@@ -83,6 +83,8 @@ export function Workflow({ contract, report, frame, setFrame, openTrace }: {
 }) {
   const [selection, select] = useState<string>();
   const scroll = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(0);
   const follow = useRef(false);
   const graphRoutes = useMemo(() => contract ? routes(contract) : [], [contract]);
   const positions = useMemo(() => contract ? placeNodes(contract, graphRoutes.filter(({ kind }) => kind !== "retry")) : new Map<string, { x: number; y: number }>(), [contract, graphRoutes]);
@@ -91,19 +93,32 @@ export function Workflow({ contract, report, frame, setFrame, openTrace }: {
   const id = selection ?? proof?.calls[frame - 1]?.step ?? contract?.start;
 
   useEffect(() => {
-    if (!follow.current || !scroll.current || !id) return;
+    const viewport = scroll.current;
+    if (!fit || !viewport) return;
+    const measure = () => setViewportWidth(viewport.clientWidth);
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(viewport);
+    return () => resize.disconnect();
+  }, [fit]);
+
+  useEffect(() => {
+    if (fit || !follow.current || !scroll.current || !id) return;
     const point = positions.get(id);
     if (!point) return;
     const viewport = scroll.current;
-    if (point.x >= viewport.scrollLeft && point.x + nodeWidth <= viewport.scrollLeft + viewport.clientWidth) return;
+    const outsideX = point.x < viewport.scrollLeft || point.x + nodeWidth > viewport.scrollLeft + viewport.clientWidth;
+    const outsideY = point.y < viewport.scrollTop || point.y + nodeHeight > viewport.scrollTop + viewport.clientHeight;
+    if (!outsideX && !outsideY) return;
     viewport.scrollTo({
-      left: point.x - (viewport.clientWidth - nodeWidth) / 2,
+      left: outsideX ? point.x - (viewport.clientWidth - nodeWidth) / 2 : viewport.scrollLeft,
+      top: outsideY ? point.y - (viewport.clientHeight - nodeHeight) / 2 : viewport.scrollTop,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
-  }, [frame, id, positions, playback.playing]);
+  }, [fit, frame, id, positions, playback.playing]);
 
   function selectNode(name: string) {
-    follow.current = false;
+    follow.current = true;
     playback.stop();
     select(name);
   }
@@ -135,6 +150,7 @@ export function Workflow({ contract, report, frame, setFrame, openTrace }: {
   const pathEdges = new Set(recorded.map(({ edge }) => edge));
   const width = Math.max(...[...positions.values()].map(({ x }) => x)) + nodeWidth + inset;
   const height = Math.max(...[...positions.values()].map(({ y }) => y)) + nodeHeight + inset;
+  const scale = fit && viewportWidth > 0 ? Math.min(1, viewportWidth / width, 380 / height) : 1;
   const selectedNode = id ?? contract.start;
   const step = Object.hasOwn(contract.steps, selectedNode) ? contract.steps[selectedNode] : undefined;
   const selectedCall = recorded[frame - 1];
@@ -144,7 +160,13 @@ export function Workflow({ contract, report, frame, setFrame, openTrace }: {
   return <section className="panel workflow-panel" aria-labelledby="workflow-title">
     <SectionTitle id="workflow-title" title="Workflow graph"
       description="The declared contract structure. Select a node to inspect its observation routes."
-      action={proof && proof.calls.length > 0 && <div className="graph-playback">
+      action={<div className="graph-playback">
+        <button className="button" type="button" aria-pressed={fit} onClick={() => {
+          follow.current = fit;
+          setViewportWidth(scroll.current?.clientWidth ?? 0);
+          setFit(!fit);
+        }}>Fit graph</button>
+        {proof && proof.calls.length > 0 && <>
         <div className="graph-frame" aria-live="polite">
           <span className="mono muted">Step {frame} of {proof.calls.length}</span>
           {reachedViolation && <span className="graph-violation"><Icon name="alert" size={13} /> Violation reached</span>}
@@ -156,6 +178,7 @@ export function Workflow({ contract, report, frame, setFrame, openTrace }: {
         }}>
           {playback.playing ? "Pause trace" : "Play trace"}
         </button>
+        </>}
       </div>}
     />
     <ul className="graph-legend" aria-label="Route legend">
@@ -164,7 +187,7 @@ export function Workflow({ contract, report, frame, setFrame, openTrace }: {
       {proof && <li><i className="legend-line" />Counterexample path</li>}
     </ul>
     <div className="graph-scroll" role="region" aria-label="Contract graph" tabIndex={0} ref={scroll}>
-      <div className="graph-canvas" style={{ width, height }}>
+      <div className="graph-canvas" style={{ width, height, zoom: scale }}>
         <svg className="graph-edges" width={width} height={height} aria-hidden="true">
           <defs>
             <marker id="graph-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -199,7 +222,7 @@ export function Workflow({ contract, report, frame, setFrame, openTrace }: {
           const kind = node ? node.reconciles ? "Reconcile" : node.compensates ? "Compensate" : node.retry ? "Write with retry" : "Write"
             : humanize(contract.terminals[name]);
           return <button className={`graph-node ${proof && used.has(name) ? "path-node" : ""} ${name === id ? "selected" : ""}`}
-            type="button" aria-pressed={name === id} key={name} onClick={() => selectNode(name)}
+            type="button" title={`${humanize(name)} · ${kind}${node ? ` · ${node.tool}` : ""}`} aria-pressed={name === id} key={name} onClick={() => selectNode(name)}
             style={{ left: x, top: y, width: nodeWidth, height: nodeHeight }}>
             <span>{name === contract.start ? "Start · " : ""}{kind}</span>
             <strong>{humanize(name)}</strong>

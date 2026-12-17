@@ -25,21 +25,45 @@ export function Metrics({ report }: { report: PortableReport }) {
   </section>;
 }
 
-export function FindingLead({ report, openTrace }: { report: PortableReport; openTrace: () => void }) {
+function primaryFinding(report: PortableReport) {
+  const invariant = report.counterexamples[0]?.witness.proof.invariant;
+  return report.findings.find(({ rule }) => rule === invariant) ?? report.findings[0];
+}
+
+export function reportHeadline(report: PortableReport) {
+  const finding = primaryFinding(report);
+  const proof = report.counterexamples[0];
+  if (proof?.witness.proof.invariant === "invariant/AT_MOST_ONE_VOUCHER") {
+    const trace = proof.witness.proof.trace;
+    const repeatsIssuance = proof.calls.some((call, index) => {
+      const before = trace.steps[index - 1]?.state ?? trace.initial;
+      const after = trace.steps[index].state;
+      return call.tool === "issueVoucher" && !!call.operation && before.world.appliedOperations.includes(call.operation) &&
+        typeof before.world.history.issued === "number" && typeof after.world.history.issued === "number" &&
+        after.world.history.issued > before.world.history.issued && after.world.history.issued > 1 && after.hasViolation;
+    });
+    if (repeatsIssuance) return "Retry can issue a second voucher";
+  }
+  if (finding) return ruleName(finding.rule);
+  return report.coverage.complete ? "No modeled failure reached" : "Exploration ended with open paths";
+}
+
+export function FindingLead({ report, openTrace, headlineShown = false }: {
+  report: PortableReport; openTrace: () => void; headlineShown?: boolean;
+}) {
   const witness = report.counterexamples[0]?.witness;
-  const finding = report.findings.find(({ rule }) => rule === witness?.proof.invariant) ?? report.findings[0];
+  const finding = primaryFinding(report);
   const meta = verdictInfo(report.verdict);
-  const title = finding ? ruleName(finding.rule) : report.coverage.complete
-    ? "No modeled failure reached" : "Exploration ended with open paths";
+  const label = finding ? "Primary finding" : "Result summary";
   return <section className={`finding-lead ${meta.tone}`} aria-labelledby="finding-lead-title">
     <div className="lead-icon"><Icon name={meta.icon} size={20} /></div>
-    <div><p className="lead-label">{finding ? "Primary finding" : "Result summary"}</p>
-      <h2 id="finding-lead-title">{title}</h2>
+    <div>{headlineShown ? <h2 className="lead-label" id="finding-lead-title">{label}</h2> :
+      <><p className="lead-label">{label}</p><h2 id="finding-lead-title">{reportHeadline(report)}</h2></>}
       <p>{finding ? `Reached in ${finding.worlds.length} of ${report.assumptionWorlds.length} assumption worlds. Shortest reported path takes ${finding.shortestTransitions} ${finding.shortestTransitions === 1 ? "transition" : "transitions"}.` : meta.detail}
         {report.gate.reason === "completion-required" &&
         " The gate requires a violation-free completion that the analysis did not establish."}</p>
     </div>
-    {witness && <button className="button" type="button" onClick={openTrace}>
+    {witness && <button className="button primary-button" type="button" onClick={openTrace}>
       Open counterexample <Icon name="arrow" size={14} /></button>}
   </section>;
 }
@@ -107,7 +131,9 @@ export function Reachability({ report }: { report: PortableReport }) {
 
 export function AnalysisContext({ report }: { report: PortableReport }) {
   return <section className="panel" aria-labelledby="context-title">
-    <SectionTitle id="context-title" title="Bounds and assumptions" description="The conditions under which this report applies." />
+    <SectionTitle id="context-title" title="Bounds and assumptions" description={report.verdict === "pass-within-bounds"
+      ? "The pass applies to this model and its declared guarantees. Provider behavior must be verified separately."
+      : "The conditions under which this report applies."} />
     <div className="panel-body context-grid">
       <div><h3>Exploration bounds</h3>
         <DataRows empty="No bounds." rows={[
