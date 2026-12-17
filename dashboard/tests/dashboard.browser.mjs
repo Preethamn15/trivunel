@@ -249,7 +249,7 @@ test("closing an import discards a completed worker result waiting for delivery"
 
 test("desktop and mobile layouts, keyboard navigation and accessibility audit", async (t) => {
   const { page } = await open(t, {}, false);
-  await visible(page.getByRole("heading", { name: "Know what can go wrong before your AI agent acts.", exact: true }));
+  await visible(page.getByRole("heading", { name: "Test how AI agents recover from tool failures", exact: true }));
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to analysis");
   await page.keyboard.press("Enter");

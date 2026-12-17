@@ -5,7 +5,7 @@ import { EXAMPLES } from "./examples.ts";
 import type { ExampleId } from "./examples.ts";
 import { validateDraft } from "./playground.ts";
 import type { LocalRun, PlaygroundState } from "./playground.ts";
-import { Icon, SectionTitle } from "./ui.tsx";
+import { SectionTitle } from "./ui.tsx";
 
 type Retry = NonNullable<ContractV1["steps"][string]["retry"]>;
 type Deduplication = Extract<ContractV1["tools"][string], { kind: "write" }>["deduplication"];
@@ -90,7 +90,7 @@ export function Playground({ model, onComplete, openLatest }: {
     </div>
     <div className="play-layout">
       <section className="panel editor-panel" aria-labelledby="draft-title">
-        <SectionTitle id="draft-title" title="Contract editor" description="Export the analyzed contract to keep an exact copy." />
+        <SectionTitle id="draft-title" title="Contract editor" />
         <div className="editor-toolbar">
           <label htmlFor="example-contract">Example contract</label>
           <select id="example-contract" value={selected} onChange={(event) => setSelected(event.target.value as ExampleId)}>
@@ -111,7 +111,7 @@ export function Playground({ model, onComplete, openLatest }: {
           <div className="action-row">
             <button type="button" className="button" disabled={model.busy} onClick={model.validate}>Validate</button>
             <button type="button" className="button primary-button" disabled={model.busy} onClick={() => void model.run(onComplete)}>
-              <Icon name="activity" size={16} />Analyze</button>
+              Analyze</button>
             {model.busy && <button type="button" className="button" onClick={() => model.cancel()}>Cancel analysis</button>}
           </div>
           <p className={`editor-status${model.diagnostics.length ? " has-errors" : ""}`} role="status">{model.message}</p>

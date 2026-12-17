@@ -103,7 +103,6 @@ function App() {
     <a className="skip-link" href="#analysis">Skip to analysis</a>
     <header className="topbar">
       <div className="brand"><img className="brand-mark" src={`${import.meta.env.BASE_URL}trivunel.svg`} alt="" width={34} height={34} /><span>{BRAND}</span></div>
-      <span className="topbar-divider" aria-hidden="true" /><span className="topbar-caption">Reliability console</span>
       <div className="topbar-actions">
         <span className="local-pill"><i />Local workspace</span>
         <button type="button" className="button" onClick={openImport}><Icon name="upload" size={16} />Import report</button>
@@ -124,7 +123,7 @@ function App() {
           <div className="workflow-list">{exampleIds.map((id) =>
             <button type="button" key={id} aria-current={example?.id === id ? "true" : undefined}
               className={example?.id === id ? "selected" : ""} onClick={() => chooseExample(id)}>
-              <Icon name={id} size={17} /><span>{EXAMPLES[id].title}</span>
+              <span>{EXAMPLES[id].title}</span>
             </button>)}</div>
         </nav>
         {imported && <div className="imported-nav">
@@ -134,8 +133,6 @@ function App() {
             <Icon name="file" size={17} /><span>{imported.report.contract.id}</span>
           </button>
         </div>}
-        <div className="sidebar-footer"><span className="sidebar-status"><i />Local analysis</span>
-          <p>Bounded simulation over declared workflows.</p></div>
       </aside>
       <main id="analysis" className="main-content" tabIndex={-1} ref={main}>
         {screen === "home" && <Home openPlayground={() => navigate("playground")} openExample={chooseExample}

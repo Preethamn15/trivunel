@@ -57,7 +57,7 @@ async function open(t, { setup, ...options } = {}) {
   t.after(() => { assert.deepEqual(errors, []); assert.deepEqual(external, []); });
   if (setup) await setup(page);
   assert.equal((await page.goto(base)).status(), 200);
-  await ready(heading(page, "Know what can go wrong before your AI agent acts."));
+  await ready(heading(page, "Test how AI agents recover from tool failures"));
   return { page, context };
 }
 
@@ -439,6 +439,27 @@ test("the local visual system loads both fonts, links the real witness, and copi
     return [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family);
   });
   assert.deepEqual(localFonts.sort(), ["Geist", "Geist Mono"]);
+  const colors = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const playground = document.querySelector(".home-hero .primary-button");
+    playground.focus();
+    return {
+      canvas: root.backgroundColor,
+      surface: getComputedStyle(document.querySelector(".home-preview")).backgroundColor,
+      accent: getComputedStyle(playground).outlineColor,
+      text: root.color,
+      muted: getComputedStyle(document.querySelector(".home-hero p")).color,
+      border: getComputedStyle(document.querySelector(".topbar")).borderBottomColor,
+    };
+  });
+  assert.deepEqual(colors, {
+    canvas: "rgb(11, 12, 16)",
+    surface: "rgb(21, 22, 29)",
+    accent: "rgb(167, 139, 250)",
+    text: "rgb(244, 244, 245)",
+    muted: "rgb(156, 163, 175)",
+    border: "rgb(41, 42, 50)",
+  });
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
   assert.match(csp, /font-src 'self'/);
   assert.match(csp, /connect-src 'none'/);

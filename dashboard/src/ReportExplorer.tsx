@@ -74,7 +74,7 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
           <Icon name={tabs[tab]} size={16} />{tab}
         </button>)}
     </nav>
-    <div className="page-panels">
+    <div className={`page-panels${page === "Overview" ? " overview" : ""}`}>
       {page === "Overview" && <>
         <Metrics report={report} />
         <FindingLead report={report} openTrace={() => openTrace(report.counterexamples[0].calls.length)} />

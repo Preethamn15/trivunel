@@ -16,15 +16,13 @@ export function Home({ openPlayground, openExample, openWitness, openImport, ope
   const final = witness.steps.at(-1)?.state;
   const issuance = effect && Object.entries(effect.state.world.history).find(([fact, value]) => value !== witness.initial.world.history[fact]);
   return <div className="product-stack home">
-    <section className="panel home-hero" aria-labelledby="home-title">
+    <section className="home-hero" aria-labelledby="home-title">
       <div>
-        <p className="hero-description">Bounded reliability analysis for AI agent workflows.</p>
-        <h1 id="home-title">Know what can go wrong before your AI agent acts.</h1>
-        <p>For engineers building AI agents that call external tools. A timeout can hide a committed write.
-          Explore declared outcomes within explicit bounds and see whether a retry repeats the effect.</p>
+        <h1 id="home-title">Test how AI agents recover from tool failures</h1>
+        <p>A timeout can hide a completed write. Model tool outcomes and explore them within explicit bounds to see whether a retry repeats the effect.</p>
         <div className="action-row">
           <button className="button primary-button" type="button" onClick={openPlayground}>Open playground <Icon name="arrow" size={16} /></button>
-          <button className="button" type="button" onClick={() => openExample("voucher")}>Explore example workflows</button>
+          <button className="button" type="button" onClick={() => openExample("voucher")}>View example</button>
         </div>
         <div className="action-row secondary-actions">
           <button className="text-button" type="button" onClick={openImport}>Import a report</button>
@@ -32,7 +30,7 @@ export function Home({ openPlayground, openExample, openWitness, openImport, ope
         </div>
       </div>
       <section className="home-preview" aria-labelledby="preview-title">
-        <header><span><Icon name="voucher" size={16} /> Example analysis</span><Verdict value={report.verdict} /></header>
+        <header><span>Voucher issuance</span><Verdict value={report.verdict} /></header>
         <div className="home-preview-body">
           <h2 id="preview-title">One timeout. Two issuances.</h2>
           {effect && issuance && final && <dl className="preview-trace">
@@ -57,13 +55,13 @@ export function Home({ openPlayground, openExample, openWitness, openImport, ope
     </section>
     <section className="home-section" aria-labelledby="home-examples">
       <h2 id="home-examples">Example workflows</h2>
-      <div className="home-cards">{exampleIds.map((id) => <article key={id} className="panel home-card">
-        <Icon name={id} size={22} /><h3>{EXAMPLES[id].title}</h3><p>{EXAMPLES[id].summary}</p>
+      <div className="home-cards">{exampleIds.map((id) => <article key={id} className="home-card">
+        <div><h3>{EXAMPLES[id].title}</h3><p>{EXAMPLES[id].summary}</p></div>
         <button className="text-button" type="button" onClick={() => openExample(id)}
           aria-label={`Explore workflow for ${EXAMPLES[id].title.toLowerCase()}`}>Explore workflow <Icon name="arrow" size={14} /></button>
       </article>)}</div>
     </section>
-    <section className="panel home-integrations" aria-labelledby="home-integrations">
+    <section className="home-integrations" aria-labelledby="home-integrations">
       <div><h2 id="home-integrations">Use the same analysis in development</h2>
         <p>Generate and replay reports with the CLI. Gate contract changes in CI. Connect a local MCP client for read-only analysis.</p></div>
       <button className="button" type="button" onClick={openIntegrations}>Open integrations <Icon name="arrow" size={14} /></button>
@@ -107,7 +105,7 @@ function SectionNav({ links }: { links: readonly (readonly [string, string])[] }
 }
 
 export function Integrations() {
-  return <div className="product-stack wide-copy">
+  return <div className="product-stack wide-copy reference">
     <div className="page-title"><h1>Integrations</h1><p>Use the local analyzer from a terminal, a GitHub Actions gate, or a local MCP client.</p></div>
     <SectionNav links={[["cli-title", "CLI"], ["ci-title", "GitHub Actions"], ["mcp-title", "Local MCP"]]} />
     <section className="panel" aria-labelledby="cli-title">
@@ -149,7 +147,7 @@ export function Integrations() {
 }
 
 export function Documentation() {
-  return <div className="product-stack wide-copy">
+  return <div className="product-stack wide-copy reference">
     <div className="page-title"><h1>Documentation</h1><p>Author a contract, interpret a result, and carry the evidence between the browser and CLI.</p></div>
     <SectionNav links={[["author-title", "Authoring"], ["artifacts-title", "Artifacts and replay"], ["limits-guide-title", "Assumptions and privacy"]]} />
     <section className="panel" aria-labelledby="author-title">
