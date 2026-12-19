@@ -280,3 +280,21 @@ test("desktop and mobile layouts, keyboard navigation and accessibility audit", 
   await visible(mobile.getByRole("region", { name: "Contract graph" }));
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
 });
+
+test("audit: report import rejects impossible coverage, reversed assumptions and conflicting annotations offline", async (t) => {
+  const { context, page } = await open(t);
+  await context.setOffline(true);
+  const zero = JSON.parse(file("voucher-repaired"));
+  zero.bounds.effective.maxTransitions = 0;
+  const swapped = JSON.parse(file("voucher-unknown"));
+  [swapped.assumptionWorlds[0].guarantees, swapped.assumptionWorlds[1].guarantees] =
+    [swapped.assumptionWorlds[1].guarantees, swapped.assumptionWorlds[0].guarantees];
+  const outcome = JSON.parse(file("voucher"));
+  outcome.counterexamples[0].calls[1].outcome = "TIMEOUT_NO_EFFECT";
+  for (const [name, report] of [["zero", zero], ["swapped", swapped], ["outcome", outcome]]) {
+    await importFile(page, name + ".json", Buffer.from(JSON.stringify(report)));
+    await visible(page.getByRole("alert"));
+    await closeDialog(page);
+    await visible(metrics(page).getByText("Violation", { exact: true }));
+  }
+});

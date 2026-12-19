@@ -663,3 +663,39 @@ test("measure actual playground submit-to-result responsiveness", { timeout: 30_
   if (process.env.PLAYGROUND_EVIDENCE) writeFileSync(process.env.PLAYGROUND_EVIDENCE, `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(measurements));
 });
+
+test("M3: ordinary observation routes with retry-like names and terminal counts remain visible in comparison", async (t) => {
+  const { page } = await open(t);
+  await nav(page, "Playground").click();
+  // Independent audit model: two applied ACK alternatives and one retryable lost response.
+  const model = {
+    schemaVersion: 1, id: "route", facts: { x: { type: "counter", initial: 0, max: 2, historical: true } },
+    tools: { record: { kind: "write", requires: [], effects: [["add", "x", 1]], deduplication: "guaranteed", outcomes: [
+      { id: "accept", observe: "Retry", apply: true }, { id: "silent", observe: "LOST", apply: false, fault: "io" },
+      { id: "declined", observe: "REFUSED", apply: false }, { id: "alt", observe: "OK", apply: true },
+    ] } },
+    start: "record", steps: { record: { tool: "record", operation: "credit", on: { Retry: "done", REFUSED: "manual", OK: "done" },
+      retry: { on: ["LOST"], key: "same", maxAttempts: 2, exhausted: "manual" } } },
+    terminals: { done: "success", manual: "review" }, invariants: [
+      { id: "max", require: [["lte", "x", 1]] }, { id: "delivered", require: [["gte", "x", 1]], at: "done" },
+    ], bounds: { maxStates: 10000, maxTransitions: 32, faults: { io: 1 } },
+  };
+  await editor(page).fill(JSON.stringify(model));
+  await analyze(page, "Bounded pass");
+  const before = JSON.parse(await download(page, "Export report"));
+  await button(page, "Pin as baseline").click();
+  await button(page, "Return to editor").click();
+  model.steps.record.on.Retry = "manual";
+  await editor(page).fill(JSON.stringify(model));
+  await analyze(page, "Bounded pass");
+  const after = JSON.parse(await download(page, "Export report"));
+  assert.deepEqual([before, after].map((r) => r.completion.byWorld[0].terminals.map((row) => row.safeStates)), [[4, 2], [2, 4]]);
+  await view(page, "Compare").click();
+  await ready(heading(page, "Before and after"));
+  assert.match(await page.getByRole("heading", { name: /Recovery routing/ }).textContent(), /1 changed/);
+  const route = page.getByRole("row").filter({ hasText: "record · Observation · Retry" });
+  assert.deepEqual(await route.getByRole("cell").allTextContents(), ["done", "manual"]);
+  const review = page.getByRole("row").filter({ hasText: "world-1 · manual" });
+  assert.match(await review.getByRole("cell").nth(0).textContent(), /2 violation-free/);
+  assert.match(await review.getByRole("cell").nth(1).textContent(), /4 violation-free/);
+});

@@ -25,7 +25,7 @@ function rows(run: LocalRun): Record<string, Entries> {
     "Declared provider guarantees": Object.fromEntries(Object.entries(report.declaredGuarantees).map(([id, tool]) =>
       [id, humanize(tool.kind === "write" ? tool.deduplication : tool.certainty)])),
     "Recovery routing": Object.fromEntries(steps.flatMap(([id, step]) => [
-      ...Object.entries(step.on).map(([observation, target]) => [`${id} · ${observation}`, target]),
+      ...Object.entries(step.on).map(([observation, target]) => [`${id} · Observation · ${observation}`, target]),
       ...(step.retry ? [
         [`${id} · Retry`, step.retry.on.slice().sort().join(", ")],
         [`${id} · Exhausted`, step.retry.exhausted],
@@ -49,9 +49,9 @@ function rows(run: LocalRun): Record<string, Entries> {
     "Completion reachability": {
       Summary: report.completion.reachableInEveryWorld ? "Reached in every world" : "Not established in every world",
       ...Object.fromEntries(report.completion.byWorld.flatMap(({ assumptionWorld, terminals }) => terminals
-        .filter(({ classification }) => classification === "success" || classification === "compensated")
-        .map(({ terminal, validCompletion, reachableWithoutViolation }) => [
-          `${assumptionWorld} · ${terminal}`, validCompletion ? "Valid completion reached" : humanize(reachableWithoutViolation),
+        .map(({ terminal, classification, safeStates, unsafeStates, validCompletion, reachableWithoutViolation }) => [
+          `${assumptionWorld} · ${terminal}`,
+          `${humanize(classification)} · ${safeStates} violation-free · ${unsafeStates} with violation · ${validCompletion ? "Valid completion reached" : humanize(reachableWithoutViolation)}`,
         ]))),
     },
   };
