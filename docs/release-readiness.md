@@ -1,5 +1,7 @@
 # Final security and release review
 
+**19 December 2026 independent review.** The adversarial audit at `6f8713c` returned HOLD. Local remediation of its five confirmed findings and the verification of the remediation candidate are recorded in [Codex evidence](codex-evidence.md#independent-adversarial-audit-and-remediation--19-december-2026). Independent re-verification is pending. The earlier release review below remains historical evidence.
+
 **NARROW for public release preparation.** Engineering verification covers the bounded engine, CLI, offline viewer, CI commands, and local MCP adapter. The owner has approved Trivunel as the public name. Publication remains pending on owner approvals for licensing, the public Git identity, the publication copy, and release. See the [current publication plan](public-release.md).
 
 ## Findings and corrections

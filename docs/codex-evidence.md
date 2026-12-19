@@ -593,3 +593,68 @@ Timing started after the home page was visible. Interactions include the six but
 | Browser layout and interaction checks | 60 views at 360, 390, 768, 1024, and 1440 px. No measured page-level horizontal overflow or clipped button text. Desktop and mobile axe scans, reduced motion, keyboard interaction, offline analysis and report import, and production CSP passed in Chromium. |
 
 The initial browser run caught two problems with the polish. Some shortened navigation labels did not match their accessible names, and the new finding hierarchy displaced the imported contract heading. The final labels include the visible text in the accessible name, and the contract heading remains available as secondary context. Browser checks used Chromium and emulated mobile viewports. Physical devices, Safari, Firefox, assistive technology, and hosted release checks remain open. Publication, deployment, and license adoption remain pending owner approval.
+
+## Independent adversarial audit and remediation — 19 December 2026
+
+The independent read-only audit at `6f8713ca5c69d07637781804d1eb110b7238d550` (40 commits) returned **HOLD**. It found one high-severity gate defect, three medium-severity evidence or comparison defects, and one low-severity imported annotation defect. The audit's direct declarative checker agreed with its independent path oracle across the tested contracts. Its HOLD decision is preserved as historical evidence and has not been superseded by an independent review of the remediation.
+
+### Session and provenance
+
+| Setting | Recorded value |
+| --- | --- |
+| Objective | Reproduce and remediate the five confirmed findings, preserve the audit privately, and re-verify the local release candidate offline. |
+| Independent audit model and effort | Owner reports GPT-6.3 Astra with Extra High reasoning. The original audit recorded that its exact serving model and effort were not observable. |
+| Remediation model | `gpt-6.2-sol`, identified by the runtime instructions for this turn. Selected reasoning effort and token usage were not exposed and require manual confirmation. |
+| Session and thread | Both `01a28f4e-6e47-70f1-8ada-30014214d133`, read from the Codex environment. A distinct turn identifier was not exposed. |
+| Timestamps | First remediation command on 19 December 2026 at 17:48:02 UTC. Baseline failures recorded before implementation. Clean archive verification and evidence capture completed through 17:55:37 UTC. |
+| Environment | Local macOS arm64, Node 24.22.0, npm 11.19.1, TypeScript 5.9.3, Python 3.9.6 and Chromium 151.0.7922.34. |
+| Capabilities | Filesystem and Git inspection, local commits, checksum verification, shell, Python and Node harnesses, TypeScript checks, offline locked installs, production Chromium through Playwright, SDK stdio subprocess checks, screenshots and redacted Git history scanning. |
+
+The original report and ZIP were copied byte for byte into the private sibling directory `../Trivunel-Private-Audit-2026-12-19/`, outside the publication checkout. The original ZIP passed its integrity test and all **519** files listed in `SHA256SUMS` verified. The audit's frozen expectations were also re-generated in a separate disposable extraction.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| `Trivunel-audit.md` | `e5eaff41a06c4fc969a5467c94e4d19746e82eadf6e22d867557a82882a98238` |
+| `Trivunel-evidence.zip` | `82cd0c8de51b45f143a2dc3f36772844a592361c55e1708dd60048766bd0f4e2` |
+| `Trivunel-remediation-evidence.zip` | `bf404a1c76f4a49731ff548c1f9a98658452ffb934d9cbf25e3033c6f900f5d1` |
+
+The remediation ZIP contains 108 verified files plus its checksum manifest, including baseline failure logs, fresh test and parity results, the original audit harness output, cutoff report round trips, the adjusted browser harness with rejection assertions, before-and-after report mutation results, actual action-shell logs, the comparison screenshot and build hashes. The independent audit's report, original harness and oracle remain in the original ZIP. Both evidence archives were excluded from the publication checkout.
+
+### Findings, independent expectations and observed remediation
+
+Four core regressions in `test/audit-remediation.test.ts` and two production-browser regressions in `dashboard/tests/dashboard.browser.mjs` and `dashboard/tests/playground.browser.mjs` were written from the audit's frozen expectations. On the unmodified production implementation, all six failed as expected. After the fixes all six passed, alongside the existing tests.
+
+| Finding | Baseline reproduction | Remediation and observed result |
+| --- | --- | --- |
+| **H1 · High** | Filesystem resolution of a symlink followed by `..` reached the unsafe voucher. Direct CLI exit 1, gate and composite action exit 0 on a different hash. A missing component followed by `..` also returned wrapper exit 0. | `scripts/ci-gate.ts` retains the contract argument and terminates options before passing it to the CLI in the inherited working directory. It creates the requested output directory using filesystem traversal before resolving the created directory. Direct CLI, wrapper and actual composite shell all returned 1 and both portable reports bound to `b4a85a082e89bfbd34a75cea2e44beabd83419a413108f3f82f9839a2295d036`. The missing path returned 2 without a report. Aliased output and dash-prefixed path controls passed. |
+| **M1 · Medium** | Reader accepted a complete pass at depth zero, impossible terminal totals, an empty terminal inventory, a missing violated-terminal count, and a contradictory claimed shortest length. | `src/report-validation.ts` and `src/report-schema.ts` require correct initial-world admission and zero-horizon coverage, disjoint terminal/initial/frontier counts, nonempty consistent terminal declarations, and agreement of the final violated terminal and witness length with reported summaries. All six core mutant variants were rejected. Imported zero-horizon and impossible-total files produced an error offline while genuine bounded and incomplete reports remained usable. |
+| **M2 · Medium** | Swapping the two unknown-provider assignments, changing the fault budget, guarantee declaration or declared state bound preserved successful replay (exit 0). | Shared `src/assumptions.ts` gives the interpreter and reader the same bounded, sorted world expansion. The initial snapshot's fault budgets must agree with the report. `src/report.ts` checks declared guarantees, world assignments, search limits and fault budgets against the original contract on replay. Swapped assignments and false budgets now return validation exit 2, replay exit 5. A plausible altered guarantee or declared limit can still satisfy structural consistency but replay against the original contract returns 5. |
+| **M3 · Medium** | The compound comparison label for a legal observation named `Retry` collided with the automatic retry entry. Eight-state runs with safe success/review counts changing from 4/2 to 2/4 were displayed as unchanged. | `dashboard/src/RunComparison.tsx` prefixes authored routes with an explicit observation category that cannot collide with the retry, exhaustion, compensation or reconciliation labels. Comparison includes each terminal class and its violation-free and violating state counts. Chromium showed the route `record · Observation · Retry` changing from `done` to `manual` and both count changes. |
+| **L1 · Low** | The report validated with a `TIMEOUT_NO_EFFECT` annotation on a `TIMEOUT_APPLIED` transition, although replay rejected it. | `src/witness-format.ts` decodes the transition format and both report assembly and report validation use it. A wrong, missing or inconsistent outcome or dispatch is rejected before import. The mutated report now returns validation exit 2 and replay exit 5. |
+
+The reader checks structural and internal report consistency. Semantic replay checks path feasibility, model binding, rule and context. A fresh analysis is required to establish search coverage, shortestness and other report claims. The analyzer's search ordering, safety and completion semantics, bounds, portable report format and authored examples remain compatible.
+
+### Re-verification at the remediation implementation tip
+
+Implementation commits were `ec7f373d53f5fc66241b0eeaa7acf8d84025dbb0` (gate and report integrity, regression tests and report format documentation) and `65274a71cf3a115b1848d3975273ce4bd9f2f663` (comparison and browser regressions). The latter was the clean archive tip used below.
+
+| Check | Observed result |
+| --- | --- |
+| Baseline regressions | 4 core and 2 browser cases failed against the audit baseline. The private evidence records their assertions. |
+| `node --test`, `npm --prefix mcp test`, `npm --prefix dashboard run test:browser` | **180 passed**, 134 core, 12 MCP, 34 Chromium. Zero failures or skips. This includes all existing 174 tests and six new regressions. |
+| Strict checks and build | `npm run typecheck`, `npm --prefix mcp run typecheck` and `npm --prefix dashboard run build` passed. Both dependency trees installed from cached lockfiles with scripts disabled. The clean archive and workspace build were byte-identical. |
+| Fixture and CI commands | `node scripts/verify-ci.ts NEW_DIRECTORY` passed seven legacy and ten declarative analyses, nine canonical report comparisons, seven existing replays, six fresh witnesses in both forms, 11 gate cases and the 1,023-state benchmark. Unsafe/replay/repaired quick start gave 1/0/0. Repeat of the actual composite shell gave all repaired exits 0, unsafe 1, conditional 3 and aliased unsafe 1. |
+| Existing browser parity | 23 Worker cases and eight Playground cases matched fresh CLI bytes, witness replay and both historical parity matrices. |
+| Independent audit harness | Re-generated and matched 359 inputs (358 valid and one expected rejection), 49,678 path prefixes, 40,497 distinct states summed across runs and 182 fresh witnesses in both replay forms. The expected and observed result JSON digests remained exactly those from the audit. |
+| Bounded-search sweep | All 5,709 limit checks passed again, with zero passes among 3,111 incomplete searches. The additional round-trip sweep serialized and validated all 5,709 produced reports successfully. |
+| Independent boundary and browser checks | Nine added SDK wire analyses matched CLI reports; four invalid inputs produced MCP errors. The updated audit UI harness rejected all six contradictory imports and matched 14 additional offline CLI/Worker cases, with zero page errors and external requests. Browser keyboard, accessibility, stale result and cancellation checks passed in the existing suite. |
+| Original report mutation harness | 14 of the 18 original mutations rejected structurally or for inconsistency. The remaining four, altered guarantee, declared bound, snapshot and checksum, fail semantic replay against the original contract, exit 5. Canonical key ordering, signed zero, edited and wrong-contract witness checks all passed. Legacy horizon behavior stayed as documented. |
+| Supply chain and local security | Redacted Gitleaks 8.30.1 scan of 42 commits reported zero leaks. All 55 dashboard and 15 MCP nonroot lock entries still have npm registry URLs and SHA-512 integrity values, and direct versions are exact. Production CSP, local import, stdio limits, subprocess cleanup and output failure cases passed. Ruby YAML parsing and static assertions passed for both workflows and the composite action. The workflows and dependency lockfiles were unchanged. |
+
+The executable browser bundle changed because report validation and comparison rendering changed. The shared browser-analysis bundle now has SHA-256 `6407feec95f3803e839fe9796737a0695705e73262bbaefe1980eb1a60f8594a`. No canonical analysis output changed in the 31 existing parity cases or independent path oracle runs. The two observed/expected oracle pairs have matching SHA-256 values `d89bb6f5a965c941f90f616ebce60a3d02d37e506c8073f98ace688189640150` and `afe9bcfd7dc00a1f8f2f648d1324f1da063aad913bd14927f1b1cabfe6c54860`. The current SDK demo matches the checked-in historical artifact after applying the already documented server name change.
+
+### Remaining limitations and decision
+
+The remediation addressed the five confirmed audit findings and passed local re-verification. The original audit's HOLD remains the independent historical decision. Request independent re-verification of the candidate using the same frozen evidence before changing that disposition.
+
+Hosted CI and actual branch protection, provider conformance, other operating systems and browsers, named MCP hosts, physical devices, and independent human review remain unverified. No new registry advisory lookup or upstream action-reference verification was performed because this phase remained offline. Actionlint was unavailable locally. Static YAML and action-shell checks were run instead. The legacy prototype horizon behavior, fixture-directory build exposure and other documented model limits remain outside the five confirmed defect fixes. Publication, deployment, license adoption, identity strategy and public history changes remain for owner review.
