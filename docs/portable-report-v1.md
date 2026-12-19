@@ -1,6 +1,6 @@
 # Portable analysis report v1
 
-The canonical representation is a UTF-8 JSON object followed by a newline. The CLI emits the report schema using `schema --report` and checks report input using `validate --report FILE`. Validation checks format, bounds, the declared assumption alternatives, and agreement among coverage, findings, completion, the gate and embedded witness snapshots. Reproduce the analysis with the original contract before relying on an imported verdict.
+The canonical representation is a UTF-8 JSON object followed by a newline. The CLI emits the report schema using `schema --report` and checks report input using `validate --report FILE`. Structural validation and consistency checks cover format, bounds, canonical assumption world assignments, and agreement among coverage, findings, completion, the gate and embedded witness snapshots. For example, a zero-transition search admits only initial states, and terminal counts must fit alongside the initial states and live frontier. A valid report can still contain claims that only a fresh analysis can establish. Reproduce the analysis with the original contract before relying on an imported verdict.
 
 | Field | Meaning |
 | --- | --- |
@@ -24,7 +24,7 @@ Each snapshot stores the controller observation, location, and cumulative operat
 
 Findings are derived from states reached by the verifier. The repeated-write recommendation appears when a counterexample shows a second application of the same logical write crossing a historical counter's invariant limit. Using a stable key additionally requires a verified provider deduplication guarantee. Recommendations for terminal evidence come from explicit observation predicates or required facts at a compensated terminal. Other rules receive generic explanations where there is insufficient semantic information. Reanalyze any edited contract to evaluate the proposed change.
 
-Replay with the original contract checks transitions, snapshots, the stated rule, witness checksum, and the call annotations when supplied in a report. It does not prove shortestness, certify the other report claims, or authenticate authorship. A bounded witness can replay under the original declared limits because the effective limits only restrict search.
+Replay with the original contract checks transitions, snapshots, the stated rule and witness checksum. Report replay also checks call annotations, declared guarantees, canonical assumption assignments, declared search limits and fault budgets against that contract. The report reader checks the outcome and dispatch encoded in each transition and the witness length against the reported finding minima. Shortestness, full coverage and the other search claims require a fresh analysis. Replay does not authenticate authorship. A bounded witness can replay under the original declared limits because the effective limits only restrict search.
 
 ## Determinism and resource limits
 

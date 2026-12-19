@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { lstatSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
+import { lstatSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { EXIT } from "../src/cli-arguments.ts";
@@ -31,11 +31,13 @@ function runGate(args: string[]): number {
     return EXIT.invalid;
   }
 
-  const contract = resolve(values.contract);
-  const output = resolve(values.output);
+  // Preserve filesystem traversal, including symlink/.. and missing components.
+  const contract = values.contract;
+  let output: string;
   try {
     // A fresh directory prevents mixing this attempt with reports from earlier runs.
-    mkdirSync(output, { mode: 0o700 });
+    mkdirSync(values.output, { mode: 0o700 });
+    output = realpathSync.native(values.output);
   } catch (error) {
     if (error instanceof Error && "code" in error && ["EEXIST", "ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes(String(error.code))) {
       process.stderr.write("Gate output must be a new, writable directory with an existing parent.\n");
@@ -45,11 +47,12 @@ function runGate(args: string[]): number {
   }
 
   const reportPath = join(output, "analysis.json");
-  const cliArgs = [cli, "analyze", contract, "--gate", "--export-report", reportPath];
+  const cliArgs = [cli, "analyze", "--gate", "--export-report", reportPath];
   if (values["require-completion"]) cliArgs.push("--require-completion");
   for (const limit of ["max-states", "max-transitions"] as const) {
     if (values[limit] !== undefined) cliArgs.push(`--${limit}`, values[limit]);
   }
+  cliArgs.push("--", contract);
 
   const result = spawnSync(process.execPath, cliArgs, {
     encoding: "utf8",
@@ -66,7 +69,8 @@ function runGate(args: string[]): number {
   const gateExit = failedProcess || missingReport ? EXIT.internal : exitCode;
   if (failedProcess) diagnostic += "The CLI did not finish with a recognized exit code.\n";
   if (missingReport) diagnostic += "The CLI reported success without producing a report.\n";
-  diagnostic = diagnostic.replaceAll(contract, "<contract>").replaceAll(output, "<output>").replaceAll(`${process.cwd()}${sep}`, "");
+  diagnostic = diagnostic.replaceAll(JSON.stringify(contract), '"<contract>"')
+    .replaceAll(output, "<output>").replaceAll(`${process.cwd()}${sep}`, "");
   writeFileSync(join(output, "diagnostics.txt"), diagnostic, { flag: "wx", mode: 0o600 });
   writeFileSync(join(output, "exit.json"), `${JSON.stringify({ exitCode: gateExit, cliExitCode: exitCode, reportPresent })}\n`, {
     flag: "wx", mode: 0o600,

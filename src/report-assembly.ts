@@ -1,6 +1,8 @@
 import type { Analysis } from "./analysis.ts";
 import { DECLARATIVE_WITNESS_LIMIT } from "./contract-json.ts";
 import type { ContractV1 } from "./contract-schema.ts";
+import { declaredGuarantees } from "./assumptions.ts";
+import { decodeTransition } from "./witness-format.ts";
 import { REPORT_EXCLUSIONS, REPORT_LIMIT, REPORT_VERSION } from "./report-schema.ts";
 import { encodeJson, gateReason, reviewOutcomes } from "./report-validation.ts";
 import { CHECKER_VERSION } from "./witness-format.ts";
@@ -70,9 +72,9 @@ export function describeWitness(contract: ContractV1, witness: Witness) {
     const { position } = (steps[index - 1]?.state ?? initial).controller;
     if (position.kind !== "step") throw new Error("Witness transitioned from a non-step position");
     const { tool, operation, compensates, reconciles } = contract.steps[position.id];
-    const [, marker, outcome] = transition.split("/");
-    const dispatch = marker === "outcome" ? "write"
-      : marker === "probe" ? "probe" : marker === "precondition" ? "blocked" : "unavailable";
+    const decoded = decodeTransition(transition);
+    if (!decoded || decoded.step !== position.id) throw new Error("Invalid witness transition");
+    const { dispatch, outcome } = decoded;
     return {
       transition, step: position.id, tool, dispatch,
       ...(outcome === undefined ? {} : { outcome }),
@@ -89,11 +91,6 @@ export function assembleReport(contract: ContractV1, analysis: Analysis, require
   const { maxStates, maxTransitions, faults } = analysis.bounds;
   const reachableInEveryWorld = completion.every(({ terminals }) => terminals.some(({ validCompletion }) => validCompletion));
   const reason = gateReason(safety.status, requireCompletion, reachableInEveryWorld);
-  const declaredGuarantees = Object.fromEntries(Object.keys(contract.tools).sort().map((id) => {
-    const tool = contract.tools[id];
-    return [id, tool.kind === "write" ? { kind: tool.kind, deduplication: tool.deduplication }
-      : { kind: tool.kind, certainty: tool.certainty }];
-  }));
   return {
     reportVersion: REPORT_VERSION,
     versions: { analyzer: CHECKER_VERSION, interpreter: analysis.semanticsVersion },
@@ -106,7 +103,7 @@ export function assembleReport(contract: ContractV1, analysis: Analysis, require
       effective: { maxTransitions, maxStates }, faults,
     },
     assumptionWorlds: analysis.assumptions,
-    declaredGuarantees,
+    declaredGuarantees: declaredGuarantees(contract),
     excludedBehaviors: REPORT_EXCLUSIONS,
     findings: safety.findings.map((finding) => ({ ...finding, ...explainFinding(contract, finding.rule, safety.counterexample) })),
     conditionalFindings: safety.findings.filter(({ classification }) => classification === "conditional-risk").map(({ rule }) => rule),

@@ -1,18 +1,15 @@
 import type { ContractPredicate, ContractStep, ContractTool, ContractV1 } from "./contract-schema.ts";
 import type { StateModel, Transition } from "./explorer.ts";
+import { enumerateWorlds, unknownWriteTools } from "./assumptions.ts";
+import type { AssumptionWorld } from "./assumptions.ts";
+export type { AssumptionWorld } from "./assumptions.ts";
 
 type FactValue = boolean | number;
-type Guarantee = "guaranteed" | "absent";
 type Terminal = ContractV1["terminals"][string];
 type Write = Extract<ContractTool, { kind: "write" }>;
 type Probe = Extract<ContractTool, { kind: "probe" }>;
 type Outcome = Write["outcomes"][number];
 type Rule = `invariant/${string}` | `precondition/${string}`;
-
-export type AssumptionWorld = {
-  id: string;
-  guarantees: Readonly<Record<string, Guarantee>>;
-};
 
 export type RuntimeDiagnostic = {
   code: "counter-out-of-domain" | "unsupported-runtime";
@@ -52,18 +49,6 @@ function addMember(members: readonly string[], value: string): readonly string[]
   return members.includes(value) ? members : [...members, value].sort();
 }
 
-function enumerateWorlds(contract: ContractV1): AssumptionWorld[] {
-  let alternatives: AssumptionWorld["guarantees"][] = [{}];
-  for (const id of Object.keys(contract.tools).sort()) {
-    const tool = contract.tools[id];
-    if (tool.kind !== "write" || tool.deduplication !== "unknown") continue;
-    alternatives = alternatives.flatMap((guarantees) => [
-      { ...guarantees, [id]: "guaranteed" }, { ...guarantees, [id]: "absent" },
-    ]);
-  }
-  return alternatives.map((guarantees, index) => ({ id: `world-${index + 1}`, guarantees }));
-}
-
 function factValue(state: InterpretedState, name: string): FactValue {
   return Object.hasOwn(state.world.history, name) ? state.world.history[name] : state.world.facts[name];
 }
@@ -89,7 +74,7 @@ function faultEnabled(state: InterpretedState, fault: string | undefined): boole
 export function compileContract(contract: ContractV1): StateModel<InterpretedState, ModelTerminal, Rule> & {
   worlds: readonly AssumptionWorld[];
 } {
-  const worlds = enumerateWorlds(contract);
+  const worlds = enumerateWorlds(unknownWriteTools(contract.tools));
   const byId = new Map(worlds.map(({ id, guarantees }) => [id, guarantees]));
   const facts: Record<string, FactValue> = {};
   const history: Record<string, number> = {};

@@ -120,7 +120,7 @@ export const REPORT_SCHEMA_V1 = {
     completion: object({
       reachableInEveryWorld: bool,
       byWorld: list(object({
-        assumptionWorld: world, terminals: list(terminal, limits.terminals),
+        assumptionWorld: world, terminals: list(terminal, limits.terminals, 1),
       }), limits.assumptionWorlds, 1),
     }),
     reviewOutcomes: list(object({
