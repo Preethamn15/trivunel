@@ -732,3 +732,77 @@ The shared browser-analysis bundle SHA-256 is `f194718fa3e5db73d3cb8e7d8281ddf82
 ### Limits and owner review
 
 The implementation-side verification supports targeted independent re-verification of RV1 and RV2. The original HOLD and re-verification HOLD remain recorded pending that assessment. Structural consistency provides necessary report and trace constraints under v1. Full report verification requires the original contract, settings and a fresh analysis. Witness checksums carry no authorship authentication. The direct analyzer remains limited to explicit modeled bounds and provider declarations, and completion means violation-free terminal reachability per world. Hosted CI and required checks, cross-platform and non-Chromium behavior, named MCP hosts, real provider conformance and independent human review remain outside the observed verification. Publication, deployment, license and public identity/history decisions remain with the owner.
+
+## Targeted release blocker closure and report trust boundary — 20 December 2026
+
+The independent targeted review at `1f607242d9ee401a2a7c77ff902d0918cf1d710a` (46 commits) returned **HOLD** for a remaining medium-severity write-only coverage contradiction. All nine preceding confirmed malformed examples were rejected, and direct analysis, CI and the independent corpus passed. Two additional findings concerned first-step assumption-world symmetry and blocked-write eligibility. Both were low severity. The original HOLD at `6f8713c`, the re-verification HOLD at `4626f13`, and the targeted HOLD at `1f60724` remain historical independent decisions. The work below is implementation-side remediation.
+
+### Evidence preservation and session
+
+| Item | Recorded value |
+| --- | --- |
+| Objective | Enforce the three independently identified v1 consistency relationships and qualify imported results visibly as unverified claims. Preserve genuine reports and existing canonical analysis outputs. |
+| Model | `gpt-6.2-sol` from the remediation runtime instructions. Selected reasoning effort, token usage and distinct turn ID were unavailable. The independent targeted report recorded `gpt-6.3-astra` as its runtime model. |
+| Session and thread | Both `01a28f4e-6e47-70f1-8ada-30014214d133` from the Codex environment. |
+| Time | First inspection 20 December 2026 at 13:34:55 UTC. Baseline reproductions and independent expectations recorded before implementation at 13:35:34 UTC. Final verification and evidence assembly through 13:56:10 UTC on the same date. |
+| Environment | macOS arm64, Node 24.22.0, npm 11.19.1, Python 3.9.6, TypeScript 5.9.3, Chromium 151.0.7922.34. |
+| Capabilities | Read-only baseline archives, local commits, SHA-256 and ZIP integrity checks, frozen expectations, Node and Python oracle harnesses, cached lockfile installation, strict typechecks, local CI shell and CLI, SDK stdio, offline Chromium and screenshots, redacted history scanning, durable private evidence. |
+
+The complete independent targeted report, evidence archive, consistency experiment (`necessary.mjs`), checksum manifest and session metadata are recorded byte for byte under the existing private sibling directory `../Trivunel-Private-Audit-2026-12-19/targeted-verification/`, outside the publication checkout. All **760** evidence manifest entries, ZIP CRC and the original top-level report/archive checksums passed. The earlier preserved audits remain in the parent directory.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| `targeted-verification/Trivunel-targeted-verification.md` | `5849c3a3ff77d20abcbb940e39b817d0d0016535d86a2a25be92dc2f671645d7` |
+| `targeted-verification/Trivunel-targeted-verification-evidence.zip` | `7a6e6602fe0b8413f83ea2b27a06dd97eec3f6a2ec5128de846361e4b4a53f9a` |
+| `targeted-verification/necessary.mjs` | `3239573378c7cc7675aea6924a973c77400f87f08a70cf48c97f980dbc9bd4e5` |
+| `targeted-verification/session.json` | `87d1af38be4a244c93aa9d8068e73eeec04a02abc9ad0d2adf54097969ee6aee` |
+| `Trivunel-release-blocker-closure-evidence.zip` | `c2d537067dc371287c8b200f8fb48d4a60677ce8ebe6990b602ca0abcdc06444` |
+
+The supplemental remediation ZIP includes 711 verified files plus its own checksum manifest. The preserved evidence includes the independent expectation file and timestamp, baseline and final regression logs, current archived mutation results, adapted independent experimental scripts, clean-archive checks, parity matrices, screenshots and reproduction instructions.
+
+### Findings and closure
+
+All seven newly accepted mutations, all four additional hidden-frontier reports and the previously disputed archived unaccounted-states report validated with exit 0 at the pinned baseline. Both altered blocked traces failed replay with exit 5. The genuine controls validated at the baseline. Four new core regression groups and one new browser case failed before the corresponding fixes. The existing imported-viewer assertions were updated to require qualified reported verdicts instead of the same presentation as a local run.
+
+| Finding | Baseline | Candidate | Root cause and remediation |
+| --- | --- | --- | --- |
+| RV1 write-only horizon coverage (medium) | Shortened voucher, removed probe declaration, hidden frontier, disputed archived report and four depth-series mutations validated 0. | All validate 2. Genuine cutoffs, eight-way limits and the probe convergence control validate 0. | The geometric bound permitted a live horizon visit to close through merging even for a write-only model. For a complete write-only pass every live state has cumulative write attempts equal to its depth. A further write increments them or produces a distinct blocked position, so a live horizon state always contributes frontier. The total states minus terminal visits must fit the geometric sum through H−1 across admitted worlds. The reader uses the existing saturated parent bound for this proven case. |
+| First-step assumption-world symmetry (low) | Altered terminal distribution and odd duplicate count validated 0. | Both validate 2. Cap-truncated search and genuine first-layer alternatives remain accepted. | Each initial world has the same empty ledger and starting values. Provider deduplication is inert on the first dispatch. At effective horizon one without cap refusal, admissions and duplicate transitions must be divisible by the number of worlds and each terminal's safe and unsafe counts must match across worlds. The comparison is by terminal ID. |
+| Blocked write eligibility (low) | Both unchanged-fact retry witnesses validated 0, replay 5. | Validation 2 and replay 5. Genuine blocked retries with changed current facts or history validate and replay. | Fixed tool preconditions inspect only world facts and history. A blocked call with the same facts and history as any earlier eligible dispatch of that tool contradicts the recorded path. The reader compares the pre-dispatch snapshots from its existing write evidence. |
+
+For the four independent delayed-branch controls at horizons one through four, respectively 1, 8, 64 and 512 live frontier states were concealed. Each altered import now rejects. The genuine cutoff analyses exit 4 and next-horizon analyses expose the predicted violations (exit 1). All 27 earlier archived variants and controls now match the targeted auditor's corrected expectations, including the formerly disputed write-only control. The independent probe-based horizon merge retains its three reached states, one terminal and bounded pass.
+
+The production checks were derived from `docs/contract-v1.md` and inspection of the auditor's experiment, explorer and interpreter. I reran the separate necessary-condition experiment on the frozen 5,709 genuine report corpus, including 88 write-only passes, 120 uncapped first-layer multi-world cases and 424 previously eligible dispatch followed by block cases. It found zero false rejections and separately flagged all twelve residual inputs, which the candidate also rejected. No change to the explorer, interpreter, canonical format, fault budgets, gate or assumption-world enumeration was required.
+
+### Trust boundary
+
+The viewer now identifies every imported report as unverified across its tabs, with a persistent prominent notice and reported-result heading. The verdict badge uses a neutral warning presentation, and the gate explicitly reads as a reported and unverified gate outcome. Findings, coverage and completion sections identify their source as the report. The import dialog describes the assurance. A structurally plausible report with a substituted canonical hash remains importable and displays **Reported bounded pass** and **Reported gate passed · unverified**. This demonstrates the trust boundary on a file that cannot be authenticated by the local reader.
+
+Fresh browser analysis and the curated examples retain their existing verdict presentation. Local-run comparison remains tied to two browser analyses, while the bundled comparison uses checked-in example results. Imported files cannot be pinned, compared as local runs or exported through the viewer. The portable report and witness exports retain canonical bytes, model identity and exact analysis settings. The original contract should travel with the report. A reimport is unverified, even if the bytes came from an earlier export. The human report-validation command also explains the unverified status. Its JSON validity response and process codes retain their meaning.
+
+The existing engine establishes semantic verification through full analysis with the original contract, matching versions, effective bounds and completion settings, followed by full report comparison. Replay establishes the witness path and context. Coverage and shortestness require a fresh full search. The viewer has no trusted evidence of an external reproduction and does not promote imported claims on the basis of structural validity or witness replay. The report wire format carries no authenticated provenance.
+
+Implementation commits:
+
+- `c6b0655f44ac82adfa59e0e37e88027010168c54` — write-only coverage bounds, first-step symmetry, blocked eligibility and four core regression groups.
+- `a556af8bbc1ea9ed6cd4f4f361d9de889e6883d9` — unverified report presentation, CLI human validation wording, documentation and browser cases. The latter was the 48-commit implementation tip used for the clean archives.
+
+### Verification results
+
+| Check | Observed result |
+| --- | --- |
+| Complete automated suite | **195 tests passed**, comprising 146 core, 12 MCP and 37 Chromium, zero failures or skips in the final clean-archive runs. All 190 prior tests remain exercised and five regression groups/cases were added. |
+| Archived and targeted mutation suites | All 27 archived variants/controls met corrected expectations. 90/90 targeted malformed reports rejected, including all seven previously accepted. All four additional hidden-frontier reports rejected. The targeted original-contract replay failures remain 5. A fresh run of the 246-control harness accepted every genuine report, matched baseline analysis bytes and replayed all 15 witnesses in both forms. All 56 mutated witnesses failed original-contract replay. |
+| Independent frozen oracle | 359 inputs regenerated byte for byte, 358 valid and one expected rejection, 49,678 prefixes and 40,497 distinct states summed across runs. 182 witnesses reproduced in both forms. Expected and observed digests match the historical values `d89bb6f5a965c941f90f616ebce60a3d02d37e506c8073f98ace688189640150` and `afe9bcfd7dc00a1f8f2f648d1324f1da063aad913bd14927f1b1cabfe6c54860`. |
+| Resource-bound reports | 5,709 searches and report round trips (1,542 state caps and 4,167 horizons). No pass among 3,111 incomplete runs. Both result files matched the frozen hash `021ed7caf0fb1a239607fd72fc43a72f317409d384ca99782d1d2cf9d04b3475`. |
+| Published fixtures, gate and replay | Seven legacy and ten declarative analyses, nine canonical reports, seven historical replays, six fresh witnesses in both forms, 11 CI gates and the 1,023-state benchmark passed. Actual composite action shell gave 0 for three repaired models, 1 unsafe, 3 conditional and 1 aliased unsafe. Eight additional gate variations matched expected decisions. The alias report was byte-identical across the CLI, wrapper and composite action. |
+| Production browser and comparison | 23 Worker and eight playground parity cases matched the historical matrices. The additional offline audit rejected 27 contradictory imports and accepted four genuine control imports with explicit provenance. A separate plausible unverified pass displayed a qualified gate and verdict. It also matched 14 offline Worker reports, 10 witness strings and three routing comparisons, with zero page errors and external requests. The full browser suite retained export, replay, reimport, keyboard, accessibility, cancellation, CSP and mobile tests. |
+| MCP | 12 protocol cases passed, the official SDK demo matched historical data after the previously documented server rename, nine additional wire analyses matched CLI output and four invalid inputs failed. The original mutation harness still rejected 16 of 18 structurally, with the two plausible declared-bound/checksum changes failing replay. |
+| Typechecks and clean build | Core, MCP and dashboard strict TypeScript checks passed. Pinned lockfiles installed offline with lifecycle scripts disabled and two clean builds reproduced all 11 distribution files byte for byte. Shared analyzer SHA-256 `f194718fa3e5db73d3cb8e7d8281ddf826cfaa1f09cc162d1a07644e22b05ea0`, main viewer `9f08aa59c4ab9cba8bd839f86712738f416daaba5300981409ffc69f2735025d`. |
+| Local integrity | Full Git object check, whitespace check and redacted Gitleaks scan (48 commits at implementation tip, zero leaks) passed. Workflows and lockfiles have no diff against targeted baseline. No fresh external advisory request was performed in this offline phase. |
+
+The first parallel workspace browser run encountered timeouts during browser interactions, the parity run and the keyboard/axe case. A rerun of all 37 tests from the clean archive with test-file concurrency one passed using the existing test deadlines. The initial fresh targeted harness required the preserved merge-control file; pointing it at the original archive resolved that input omission. Both initial logs are available alongside the final evidence. Production analyzer output and historical parity bytes stayed identical. The report reader's rejection of the newly identified contradictions, the human validation wording and the imported result presentation are intentional changes.
+
+### Remaining limits and owner decision
+
+The three confirmed findings are closed in implementation-side local verification. The targeted auditor's **HOLD** remains preserved pending owner review and narrowly scoped acceptance. Structural validation tests known necessary consistency relationships. An imported report can remain structurally plausible while making false claims about an omitted model or search. Full reproduction with the original contract establishes the modeled result, and the imported UI treats claims as unverified. Real providers, unmodeled behavior, universal safety, hosted CI/required checks, additional browsers and operating systems, named MCP hosts and physical devices remain outside observed verification. The owner retains publication, deployment, license and public identity/history decisions.
