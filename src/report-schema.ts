@@ -105,10 +105,10 @@ export const REPORT_SCHEMA_V1 = {
     }),
     bounds: object({ declared: object(search), effective: object(search), faults: faultMap }),
     assumptionWorlds: list(object({ id: world, guarantees: map(known, limits.tools) }), limits.assumptionWorlds, 1),
-    declaredGuarantees: map(either(
+    declaredGuarantees: { ...map(either(
       object({ kind: literal("write"), deduplication: declared }),
       object({ kind: literal("probe"), certainty: pick("authoritative", "unknown") }),
-    ), limits.tools),
+    ), limits.tools), minProperties: 1 },
     excludedBehaviors: list(pick(...REPORT_EXCLUSIONS), REPORT_EXCLUSIONS.length, REPORT_EXCLUSIONS.length),
     findings: list(object({
       rule, classification: classifiedFinding, worlds, shortestTransitions: int(limits.transitions),

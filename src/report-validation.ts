@@ -7,6 +7,7 @@ import { isRecord } from "./model-input.ts";
 import { REPORT_EXCLUSIONS, REPORT_LIMIT, REPORT_SCHEMA_V1, REPORT_VERSION } from "./report-schema.ts";
 import type { PortableReport } from "./report-assembly.ts";
 import { decodeTransition } from "./witness-format.ts";
+import { checkWitnessSnapshots } from "./report-witness-consistency.ts";
 
 export class ReportError extends Error {}
 
@@ -55,6 +56,9 @@ function checkAssumptionWorlds(report: PortableReport): boolean {
 
 function checkReportConsistency(report: PortableReport) {
   const modeledAlternative = checkAssumptionWorlds(report);
+  if (!Object.values(report.declaredGuarantees).some(({ kind }) => kind === "write")) {
+    throw new ReportError("Report declared guarantees must include a write tool");
+  }
   const worldIds = new Set(report.assumptionWorlds.map(({ id }) => id));
   const { coverage, runtimeDiagnostics, bounds: { effective, declared } } = report;
   const initialCount = Math.min(effective.maxStates, worldIds.size);
@@ -82,6 +86,7 @@ function checkReportConsistency(report: PortableReport) {
     if (rules.has(finding.rule) || affected.size !== finding.worlds.length ||
         finding.worlds.some((world) => !admittedWorlds.has(world)) ||
         finding.shortestTransitions > effective.maxTransitions ||
+        (finding.rule.startsWith("precondition/") && finding.shortestTransitions === 0) ||
         finding.shortestTransitions + initialCount > coverage.statesExplored ||
         finding.classification !== (affected.size === worldIds.size ? "violation" : "conditional-risk")) {
       throw new ReportError("Report finding disagrees with the explored worlds or bounds");
@@ -102,7 +107,84 @@ function checkReportConsistency(report: PortableReport) {
     throw new ReportError("Report coverage exclusions must name each v1 exclusion exactly once");
   }
   checkCompletion(report, worldIds, admittedWorlds, violatingWorlds);
+  checkCoverageBounds(report, admittedWorlds);
   return { modeledAlternative, admittedWorlds };
+}
+
+/** Necessary bounds on the first-discovery forest, independent of the contract. */
+function checkCoverageBounds(report: PortableReport, admittedWorlds: ReadonlySet<string>): void {
+  const { coverage, completion, findings, runtimeDiagnostics, bounds: { effective } } = report;
+  const { maxStates, maxTransitions: horizon } = effective;
+  const { statesExplored: states, deduplicatedTransitions: duplicates, stateLimitReached } = coverage;
+  const starts = admittedWorlds.size;
+  const branching = CONTRACT_LIMITS.outcomes;
+  // Saturate above the effective cap. No caller needs the astronomical full tree.
+  const ceiling = maxStates + 1;
+  let tree = 1, leaves = 1, parents = 0;
+  for (let depth = 0; depth < horizon; depth++) {
+    parents = tree;
+    leaves = Math.min(ceiling, leaves * branching);
+    tree = Math.min(ceiling, 1 + branching * tree);
+  }
+
+  const diagnostics = new Set<string>();
+  const exceptionalEnds = new Map<string, number>();
+  const addEnd = (world: string) => exceptionalEnds.set(world, (exceptionalEnds.get(world) ?? 0) + 1);
+  for (const { rule, worlds } of findings) {
+    if (rule.startsWith("precondition/")) worlds.forEach(addEnd);
+  }
+  for (const { diagnostic, affectedWorlds } of runtimeDiagnostics) {
+    if (diagnostic.code === "counter-out-of-domain" && (diagnostic.outcome === undefined ||
+        diagnostic.fact === undefined || diagnostic.attemptedValue === undefined || diagnostic.attemptedValue === 0)) {
+      throw new ReportError("Report counter diagnostic is missing an out-of-domain effect");
+    }
+    const key = JSON.stringify([diagnostic.code, diagnostic.step, diagnostic.message, diagnostic.outcome,
+      diagnostic.fact, diagnostic.attemptedValue]);
+    if (diagnostics.has(key) || new Set(affectedWorlds).size !== affectedWorlds.length) {
+      throw new ReportError("Report repeats a runtime diagnostic or its affected worlds");
+    }
+    diagnostics.add(key);
+    affectedWorlds.forEach(addEnd);
+  }
+
+  let ends = 0, minimumStates = 0;
+  const minimumDepth = new Map<string, number>();
+  for (const { shortestTransitions, worlds } of findings) {
+    for (const world of worlds) minimumDepth.set(world, Math.max(minimumDepth.get(world) ?? 0, shortestTransitions));
+  }
+  for (const { assumptionWorld, terminals } of completion.byWorld) {
+    if (!admittedWorlds.has(assumptionWorld)) continue;
+    const worldEnds = terminals.reduce((sum, row) => sum + row.safeStates + row.unsafeStates, 0)
+      + (exceptionalEnds.get(assumptionWorld) ?? 0);
+    // A tree with B-way branches and L leaves needs at least ceil((L-1)/(B-1))
+    // internal nodes. Declared and exceptional terminal visits are leaves.
+    const internal = Math.max(1, Math.ceil((worldEnds - 1) / (branching - 1)));
+    const example = report.counterexamples[0];
+    const witness = example?.assumptionWorld === assumptionWorld ? example.witness.proof.trace : undefined;
+    const last = witness?.steps.at(-1)?.state ?? witness?.initial;
+    const witnessInterior = witness ? witness.steps.length + (last?.controller.position.kind === "step" ? 1 : 0) : 0;
+    const minimum = Math.max(worldEnds + Math.max(internal, witnessInterior), 1 + (minimumDepth.get(assumptionWorld) ?? 0),
+      horizon > 0 && !stateLimitReached ? 2 : 1);
+    if (worldEnds > leaves || minimum > tree || (coverage.complete && worldEnds === 0)) {
+      throw new ReportError("Report world terminal states or findings exceed feasible coverage");
+    }
+    minimumStates += minimum;
+    ends += worldEnds;
+  }
+
+  const frontier = horizon > 0 ? coverage.horizonFrontier : 0;
+  // A live frontier has a shortest prefix of horizon-1 nonterminal descendants
+  // before it. Frontier visits and terminal visits never enqueue successors.
+  const interiorPrefix = frontier > 0 ? horizon - 1 : 0;
+  const expanded = Math.min(starts * parents, states - ends - frontier);
+  const rejectedEdge = stateLimitReached && starts === report.assumptionWorlds.length ? 1 : 0;
+  if (states + rejectedEdge > starts * tree || minimumStates > states ||
+      starts + ends + frontier + interiorPrefix > states ||
+      ends + coverage.horizonFrontier > starts * leaves ||
+      states - starts + duplicates + rejectedEdge > branching * expanded ||
+      (states === starts && (duplicates > 0 || (horizon > 0 && !stateLimitReached)))) {
+    throw new ReportError("Report exceeds feasible coverage for its horizon, state cap or branching limit");
+  }
 }
 
 function checkCompletion(report: PortableReport, worldIds: ReadonlySet<string>, admittedWorlds: ReadonlySet<string>,
@@ -210,6 +292,9 @@ export function readReport(bytes: Uint8Array): PortableReport {
         row.terminal === terminal.id && row.classification === terminal.classification && row.unsafeStates > 0))) {
       throw new ReportError("Report counterexample terminal disagrees with completion counts");
     }
+    checkWitnessSnapshots(report, counterexample, (detail) => {
+      throw new ReportError(`Report counterexample snapshots or call annotations disagree: ${detail}; witness does not reproduce a locally consistent trace`);
+    });
     encodeJson(witness, DECLARATIVE_WITNESS_LIMIT, "Witness");
   }
   return report;

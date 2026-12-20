@@ -94,7 +94,7 @@ test("M2: assumption worlds, budgets and declared model context bind to report r
     writeFileSync(path, json(report));
     results.push([name, run("src/cli.ts", "validate", "--report", path).status, run("src/cli.ts", "replay", fixture(model), path).status]);
   }
-  assert.deepEqual(results, [["swapped", 2, 5], ["faults", 2, 5], ["guarantee", 0, 5], ["bounds", 0, 5]]);
+  assert.deepEqual(results, [["swapped", 2, 5], ["faults", 2, 5], ["guarantee", 2, 5], ["bounds", 0, 5]]);
 });
 
 test("L1: report imports reject inconsistent dispatch and outcome annotations", () => {
