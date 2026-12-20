@@ -178,6 +178,14 @@ function checkCoverageBounds(report: PortableReport, admittedWorlds: ReadonlySet
   const interiorPrefix = frontier > 0 ? horizon - 1 : 0;
   const expanded = Math.min(starts * parents, states - ends - frontier);
   const rejectedEdge = stateLimitReached && starts === report.assumptionWorlds.length ? 1 : 0;
+  // Every live state in a write-only search has one accumulated attempt per
+  // transition. Its next dispatch (or precondition block) cannot merge with
+  // an admitted state at the horizon. A complete pass has no such live leaf.
+  if (report.verdict === "pass-within-bounds" &&
+      Object.values(report.declaredGuarantees).every(({ kind }) => kind === "write") &&
+      states - ends > starts * parents) {
+    throw new ReportError("Report write-only pass exceeds the available states before its horizon");
+  }
   if (states + rejectedEdge > starts * tree || minimumStates > states ||
       starts + ends + frontier + interiorPrefix > states ||
       ends + coverage.horizonFrontier > starts * leaves ||
@@ -233,6 +241,19 @@ function checkCompletion(report: PortableReport, worldIds: ReadonlySet<string>, 
           row.reachableWithoutViolation !== actual.reachableWithoutViolation;
       })) {
     throw new ReportError("Report completion, review outcomes or gate disagree");
+  }
+  // The initial request ledger is empty in every alternative, so deduplication
+  // cannot distinguish first dispatches. Without a cap refusal the first layer
+  // has identical terminal counts, admissions and duplicate edges in each world.
+  if (report.bounds.effective.maxTransitions === 1 && !coverage.stateLimitReached && worldIds.size > 1) {
+    const first = new Map(completion.byWorld[0].terminals.map((row) => [row.terminal, row]));
+    if (coverage.statesExplored % worldIds.size !== 0 || coverage.deduplicatedTransitions % worldIds.size !== 0 ||
+        completion.byWorld.some(({ terminals }) => terminals.some((row) => {
+          const expected = first.get(row.terminal)!;
+          return row.safeStates !== expected.safeStates || row.unsafeStates !== expected.unsafeStates;
+        }))) {
+      throw new ReportError("Report first-transition counts disagree across assumption worlds");
+    }
   }
 }
 

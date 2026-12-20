@@ -218,6 +218,13 @@ export function checkWitnessSnapshots(report: PortableReport, entry: Entry, reje
           !equalWorld(previous.world, state.world) || state.controller.observation !== previous.controller.observation) {
         reject("blocked or unavailable dispatch");
       }
+      // Preconditions depend only on external facts and history. Any earlier
+      // dispatch of this tool was eligible at its pre-dispatch snapshot.
+      if (call.dispatch === "blocked" && writes.some(({ tool, before }) =>
+        tool === call.tool && equalRecord(before.world.facts, previous.world.facts) &&
+        equalRecord(before.world.history, previous.world.history))) {
+        reject("blocked dispatch contradicts earlier eligibility");
+      }
     } else if (call.dispatch === "probe") {
       const faulted = call.outcome === "FAULT";
       const expected = faulted || tool.kind === "probe" && tool.certainty === "unknown" ? "UNKNOWN"

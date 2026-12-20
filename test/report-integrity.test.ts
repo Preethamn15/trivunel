@@ -294,3 +294,140 @@ test("RV1: runtime diagnostic leaves consume resources and an overflow report re
   largeDepth.bounds.maxTransitions = 32;
   assert.deepEqual(accepted(reportFor(largeDepth).report), reportFor(largeDepth).report);
 });
+
+test("RV1: write-only horizon cannot hide a live state behind a complete pass", () => {
+  const voucher = example("voucher-repaired");
+  const shortened = structuredClone(voucher);
+  shortened.bounds.effective.maxTransitions = 1;
+  const withoutDuplicates = structuredClone(shortened);
+  withoutDuplicates.coverage.deduplicatedTransitions = 0;
+
+  // A probe can close a horizon branch by merging into an already reached terminal.
+  const mergeModel = {
+    schemaVersion: 1, id: "probe-merge", facts: { x: { type: "counter", initial: 0, max: 1, historical: true } },
+    tools: {
+      write: { kind: "write", requires: [], effects: [["add", "x", 1]], deduplication: "guaranteed",
+        outcomes: [{ id: "direct", observe: "APPLIED", apply: true }, { id: "lost", observe: "LOST", apply: true }] },
+      lookup: { kind: "probe", certainty: "authoritative" },
+    },
+    start: "write", steps: {
+      write: { tool: "write", operation: "item", on: { APPLIED: "done", LOST: "probe" } },
+      probe: { tool: "lookup", reconciles: "item", on: { APPLIED: "done", NOT_APPLIED: "done" } },
+    },
+    terminals: { done: "success" }, invariants: [{ id: "once", require: [["lte", "x", 1]] }],
+    bounds: { maxStates: 100, maxTransitions: 1, faults: {} },
+  };
+  const merge = reportFor(mergeModel).report;
+  assert.equal(merge.verdict, "pass-within-bounds");
+  assert.equal(merge.coverage.statesExplored, 3);
+  accepted(merge);
+  delete merge.declaredGuarantees.lookup;
+
+  const invalid = [["shortened voucher", shortened], ["without duplicate transitions", withoutDuplicates], ["removed probe", merge]];
+  const failures = invalid.filter(([, report]) => {
+    try { accepted(report); return true; } catch (error) { assert(error instanceof ReportError); return false; }
+  }).map(([name]) => name);
+  assert.deepEqual(failures, []);
+});
+
+test("RV1: hidden write-only frontiers at horizons one through four", () => {
+  const failures: number[] = [];
+  for (const horizon of [1, 2, 3, 4]) {
+    const facts = { x: { type: "counter", initial: 0, max: horizon + 1, historical: true } };
+    const tools: Record<string, unknown> = {}, steps: Record<string, unknown> = {};
+    const faults: Record<string, number> = {};
+    for (let depth = 0; depth < horizon; depth++) {
+      const last = depth === horizon - 1;
+      const outcomes = Array.from({ length: 8 }, (_, index) => {
+        const fault = `p${depth}-${index}`;
+        if (index) faults[fault] = 1;
+        return { id: `o${index}`, apply: true, observe: last && index === 7 ? "NEXT" : "ACK", ...(index ? { fault } : {}) };
+      });
+      tools[`write${depth}`] = { kind: "write", requires: [], deduplication: "absent", effects: [["add", "x", 1]], outcomes };
+      steps[`step${depth}`] = { tool: `write${depth}`, operation: `op${depth}`,
+        on: last ? { ACK: "done", NEXT: "pending" } : { ACK: `step${depth + 1}` } };
+    }
+    tools.last = { kind: "write", requires: [], deduplication: "absent", effects: [["add", "x", 1]],
+      outcomes: [{ id: "ack", observe: "ACK", apply: true }] };
+    steps.pending = { tool: "last", operation: "pending", on: { ACK: "done" } };
+    const model = { schemaVersion: 1, id: "write-only-cutoff", facts, tools, steps, start: "step0",
+      terminals: { done: "success" }, invariants: [{ id: "limit", require: [["lte", "x", horizon]] }],
+      bounds: { maxTransitions: horizon + 1, maxStates: 10000, faults } };
+    const report = reportFor(model, horizon).report;
+    assert.equal(report.verdict, "incomplete");
+    assert.equal(report.coverage.statesExplored, (8 ** (horizon + 1) - 1) / 7);
+    assert.equal(report.coverage.horizonFrontier, 8 ** (horizon - 1));
+    assert.equal(report.completion.byWorld[0].terminals[0].safeStates, 7 * 8 ** (horizon - 1));
+    accepted(report);
+    const deeper = reportFor(model).report;
+    assert.equal(deeper.verdict, "violation");
+    accepted(deeper);
+
+    report.coverage.horizonFrontier = 0;
+    report.coverage.complete = true;
+    report.verdict = "pass-within-bounds";
+    report.gate.status = report.gate.reason = "passed";
+    try { accepted(report); failures.push(horizon); } catch (error) { assert(error instanceof ReportError); }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("RV1: first-transition assumption worlds have identical counts before any cap refusal", () => {
+  const model = branching(1, true);
+  const report = reportFor(model, 1).report;
+  assert.equal(report.assumptionWorlds.length, 2);
+  assert.equal(report.coverage.statesExplored, 18);
+  accepted(report);
+  // Keep totals and leaf limits possible using a four-outcome model.
+  model.tools.write0.outcomes.splice(4);
+  for (const key of ["OBS4", "OBS5", "OBS6", "OBS7"]) delete model.steps.step0.on[key];
+  const four = reportFor(model).report;
+  assert.equal(four.coverage.statesExplored, 10);
+  const asymmetric = structuredClone(four);
+  asymmetric.completion.byWorld[0].terminals[0].safeStates++;
+  asymmetric.completion.byWorld[1].terminals[0].safeStates--;
+  const oddDuplicates = structuredClone(four);
+  oddDuplicates.coverage.deduplicatedTransitions++;
+  const oddStates = structuredClone(four);
+  oddStates.coverage.statesExplored++;
+  for (const cap of [1, 2, 3, 9, 10]) accepted(reportFor(model, 1, cap).report);
+
+  // World and terminal ordering are independent of counts.
+  const reordered = structuredClone(four);
+  reordered.completion.byWorld.reverse();
+  accepted(reordered);
+  const failures = [asymmetric, oddDuplicates, oddStates].filter((item) => {
+    try { accepted(item); return true; } catch (error) { assert(error instanceof ReportError); return false; }
+  });
+  assert.equal(failures.length, 0);
+});
+
+test("RV2: a previously eligible write cannot block with identical facts and history", () => {
+  for (const historical of [false, true]) {
+    const fact = historical ? { type: "counter", initial: 0, max: 1, historical: true } : { type: "bool", initial: false };
+    const before = historical ? 0 : false;
+    const after = historical ? 1 : true;
+    const model = {
+      schemaVersion: 1, id: "blocked-retry", facts: { x: fact },
+      tools: { write: { kind: "write", requires: [["eq", "x", before]], effects: [[historical ? "add" : "set", "x", after]],
+        deduplication: "guaranteed", outcomes: [{ id: "lost", observe: "LOST", apply: true }] } },
+      start: "send", steps: { send: { tool: "write", operation: "item", on: {},
+        retry: { on: ["LOST"], maxAttempts: 2, key: "same", exhausted: "done" } } },
+      terminals: { done: "review" }, invariants: [{ id: "scope", at: "done", require: [["eq", "x", after]] }],
+      bounds: { maxTransitions: 2, maxStates: 100, faults: {} },
+    };
+    const { contract, report } = reportFor(model);
+    assert.equal(report.counterexamples[0].calls[1].dispatch, "blocked");
+    assert.equal(replayFromReport(contract, accepted(report)).status, "reproduced");
+    const unchanged = structuredClone(report);
+    for (const { state } of unchanged.counterexamples[0].witness.proof.trace.steps) {
+      state.world[historical ? "history" : "facts"].x = before;
+    }
+    rejected("unchanged facts at blocked retry", reseal(unchanged));
+    if (!historical) {
+      const other = structuredClone(report);
+      other.counterexamples[0].witness.proof.trace.initial.world.facts.x = after;
+      rejected("unchanged initial eligibility", reseal(other));
+    }
+  }
+});
