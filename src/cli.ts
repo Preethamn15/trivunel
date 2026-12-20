@@ -51,7 +51,7 @@ function validate(args: Arguments): number {
   const human = args.flags.has("--human");
   if (args.flags.has("--report")) {
     const report = readReport(readInput(path, REPORT_LIMIT));
-    if (human) print(`Portable report v${report.reportVersion} is structurally valid for ${report.contract.id}.`);
+    if (human) print(`Portable report v${report.reportVersion} is structurally valid for ${report.contract.id}. Its reported verdict is unverified. Reproduce the analysis with the original contract and matching settings.`);
     else printJson({ ok: true, reportVersion: report.reportVersion, id: report.contract.id });
     return EXIT.success;
   }

@@ -195,7 +195,7 @@ function App() {
             </button>)}</div>
         </nav>
         {recentImport && imported !== undefined && <div className="imported-nav">
-          <h2>Imported report</h2>
+          <h2>Unverified import</h2>
           <button type="button" className={screen === "report" && entry ? "selected" : ""}
             aria-current={screen === "report" && entry ? "true" : undefined} onClick={() => push({ ...view, screen: "report", selection: { source: "import", id: imported }, page: "Overview" })}>
             <Icon name="file" size={17} /><span>{recentImport.report.contract.id}</span>

@@ -214,6 +214,7 @@ test("incomplete CLI output imports with a live frontier and no passing verdict"
   assert.equal(result.status, 4, result.stderr.toString());
   const { page } = await open(t);
   await importFile(page, "incomplete.json", result.stdout);
+  await visible(metrics(page).getByText("Reported incomplete", { exact: true }));
   await visible(metrics(page).getByText("Incomplete", { exact: true }).first());
   await visible(metrics(page).getByText("1 live frontier state", { exact: true }));
   await visible(page.getByText("No counterexample in this report", { exact: true }));
@@ -328,5 +329,32 @@ test("import provenance distinguishes structural checks from semantic reproducti
   await visible(notice);
   assert.match(await notice.textContent(), /structural.*semantic verification/i);
   assert.match(await notice.textContent(), /original contract/i);
+  await visible(metrics(page).getByText("Reported bounded pass", { exact: true }));
+});
+
+test("unverified imported verdicts and gates stay qualified across navigation", async (t) => {
+  const { context, page } = await open(t);
+  await context.setOffline(true);
+  // A well-formed report can still claim an arbitrary model identity.
+  const report = JSON.parse(file("voucher-repaired"));
+  report.contract.canonicalHash = "a".repeat(64);
+  await importFile(page, "unverified.json", Buffer.from(JSON.stringify(report)));
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  const notice = page.locator(".import-notice");
+  for (const tab of ["Overview", "Workflow", "Counterexample", "Overview"]) {
+    await view(page, tab).click();
+    assert.match(await page.locator(".run-source").innerText(), /unverified/i);
+    assert.match(await notice.innerText(), /unverified/i);
+    assert.equal(await page.getByRole("button", { name: "Compare", exact: true }).count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Export report", exact: true }).count(), 0);
+  }
+  await visible(metrics(page).getByText("Reported bounded pass", { exact: true }));
+  await visible(metrics(page).getByText("Reported gate passed · unverified", { exact: true }));
+  assert.equal(await metrics(page).getByText("Bounded pass", { exact: true }).count(), 0);
+  assert.equal(await metrics(page).locator(".success").count(), 0);
+  assert.equal(await metrics(page).getByText("Gate passed", { exact: true }).count(), 0);
+  await workflow(page, "Voucher issuance").click();
+  await variant(page, "Repaired").click();
   await visible(metrics(page).getByText("Bounded pass", { exact: true }));
+  assert.equal(await notice.count(), 0);
 });

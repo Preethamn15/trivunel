@@ -25,6 +25,7 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
   const hash = report.contract.canonicalHash;
   const overview = page === "Overview";
   const boundedPass = report.verdict === "pass-within-bounds";
+  const unverified = importedName !== undefined;
 
   function openTrace(index: number) {
     setFrame(index);
@@ -35,8 +36,8 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
     <div className="page-intro">
       <div className="page-title">
         <div className="run-source"><Icon name={example?.id ?? "file"} size={16} />
-          {example ? "Example analysis" : local ? "Browser analysis" : "Imported report"}</div>
-        <h1>{overview ? reportHeadline(report) : title}</h1>
+          {example ? "Example analysis" : local ? "Browser analysis" : "Imported report · Unverified"}</div>
+        <h1>{overview ? (unverified ? `Reported result · ${reportHeadline(report)}` : reportHeadline(report)) : title}</h1>
         {overview && <h2 className="report-context">{title}</h2>}
         <p>{metadata?.summary ?? (local ? "Generated locally from the exact submitted contract and settings." :
           "Viewing the findings and witness recorded in the selected file.")}</p>
@@ -46,17 +47,19 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
           onClick={() => chooseVariant(variant, page)}>{humanize(variant)}</button>)}
       </div>}
     </div>
-    {overview && !boundedPass && <FindingLead report={report} headlineShown openTrace={() => openTrace(report.counterexamples[0].calls.length)} />}
+    {unverified && <p className="import-notice" role="status">
+      <strong>Unverified report.</strong> This verdict comes from the imported report. Structural and internal consistency checks passed.
+      Semantic verification requires the original contract. Reproduce the full analysis with matching versions, effective bounds and completion settings.
+      Witness replay verifies only the recorded path.</p>}
+    {overview && !boundedPass && <FindingLead report={report} headlineShown unverified={unverified} openTrace={() => openTrace(report.counterexamples[0].calls.length)} />}
     <details className="contract-meta">
       <summary><span><code>{report.contract.id}</code><span className="meta-sep">/</span><span>Report v{report.reportVersion}</span></span>
         <code title={hash}>{hash.slice(0, 10)}</code></summary>
       <div><span>Contract hash</span> <code>{hash}</code>
         <span>Versions</span><code>Analyzer {report.versions.analyzer} · Interpreter {report.versions.interpreter}</code>
-        {importedName && <><span>Local file</span><code>{importedName}</code></>}
+        {unverified && <><span>Local file</span><code>{importedName}</code></>}
       </div>
     </details>
-    {importedName && <p className="import-notice" role="status">
-      This verdict comes from the imported report. Structural and internal consistency checks passed. Semantic verification requires the original contract. Reproduce the full analysis with the same settings, or replay a witness to verify its path.</p>}
     {example && <div className="result-tools"><div className="action-row">
       <button type="button" className="button" onClick={editExample}>Edit this contract <Icon name="arrow" size={14} /></button>
     </div></div>}
@@ -80,10 +83,10 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
     </nav>
     <div className={`page-panels${page === "Overview" ? " overview" : ""}`}>
       {page === "Overview" && <>
-        <Metrics key={`metrics-${hash}`} report={report} />
-        {boundedPass ? <AnalysisContext report={report} /> : <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} />}
-        <div className="overview-grid"><Findings report={report} /><Reachability report={report} /></div>
-        {!boundedPass && <AnalysisContext report={report} />}
+        <Metrics key={`metrics-${hash}`} report={report} unverified={unverified} />
+        {boundedPass ? <AnalysisContext report={report} unverified={unverified} /> : <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} />}
+        <div className="overview-grid"><Findings report={report} unverified={unverified} /><Reachability report={report} unverified={unverified} /></div>
+        {!boundedPass && <AnalysisContext report={report} unverified={unverified} />}
       </>}
       {page === "Workflow" && <Workflow key={hash} contract={contract} report={report} frame={frame} setFrame={setFrame} openTrace={openTrace} />}
       {page === "Counterexample" && <Inspector key={hash} report={report} frame={frame} setFrame={setFrame} expanded />}

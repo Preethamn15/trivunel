@@ -43,8 +43,9 @@ export function verdictInfo(verdict: PortableReport["verdict"]) {
   return verdicts[verdict];
 }
 
-export function Verdict({ value }: { value: PortableReport["verdict"] }) {
+export function Verdict({ value, unverified = false }: { value: PortableReport["verdict"]; unverified?: boolean }) {
   const { label, tone, icon } = verdictInfo(value);
+  if (unverified) return <span className="badge warning"><Icon name="question" size={13} />Reported {label.toLowerCase()}</span>;
   return <span className={`badge ${tone}`}><Icon name={icon} size={13} />{label}</span>;
 }
 

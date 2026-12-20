@@ -127,7 +127,8 @@ code, .mono { font-family: var(--mono); font-size: .8em; overflow-wrap: anywhere
 .meta-sep { color: var(--muted); }
 .contract-meta > div { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 8px 13px; padding: 12px; margin-top: 7px; border: 1px solid var(--border); border-radius: 7px; width: fit-content; max-width: 100%; }
 .contract-meta > div code { color: var(--text); }
-.import-notice { margin-top: 10px; color: var(--secondary); font-size: .82rem; }
+.import-notice { margin-block: 10px; padding: 12px; border: 1px solid var(--border); border-inline-start: 3px solid var(--warning); border-radius: var(--radius); color: var(--secondary); font-size: .82rem; }
+.import-notice strong { color: var(--warning); }
 .page-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--border); margin-top: 18px; }
 .page-tabs button {
   display: flex; align-items: center; gap: 7px; min-height: 47px; white-space: nowrap;

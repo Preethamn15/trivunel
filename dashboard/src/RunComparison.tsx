@@ -79,7 +79,7 @@ export function RunComparison({ baseline, latest }: { baseline?: LocalRun; lates
     (left.changed.length ? rank(left.group) - rank(right.group) : 0));
   return <section className="panel comparison" aria-labelledby="run-diff">
     <SectionTitle id="run-diff" title="Before and after"
-      description="Differences are based on the two analyzed contracts and effective settings. Provider guarantees are declarations." />
+      description="Differences are based on two local browser analyses and their effective settings. Provider guarantees are declarations." />
     {voucherDedupChanged && <div className="comparison-note comparison-insight">
       <h3>Declared deduplication: {before["Declared provider guarantees"].issueVoucher} → {after["Declared provider guarantees"].issueVoucher}</h3>
       <p>Both contracts declare same-key retries. Preventing a duplicate requires that guarantee to hold for the actual request.</p>

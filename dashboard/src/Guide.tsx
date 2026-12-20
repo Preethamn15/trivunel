@@ -168,7 +168,8 @@ export function Documentation() {
         <p>Run the playground from HTTPS or trusted loopback. Export the canonical report and exact analyzed contract together.
           The counterexample export is available when analysis found a witness.</p>
         <Commands>{`node src/cli.ts replay contract.json analysis.json\nnode src/cli.ts replay contract.json counterexample.json`}</Commands>
-        <p>Imported report files undergo structural and internal consistency checks. The viewer cannot establish their semantic verification status. Reproduce the full analysis with the original contract and identical effective settings to compare reports. Replay verifies a witness path and its model context.</p>
+        <p>Imported reports remain unverified in the viewer. Their verdict and gate are reported claims. Reproduce the full analysis with the original contract, matching versions and effective settings, then compare the complete reports. Replay verifies a witness path and its model context. Full coverage requires reproducing the analysis.</p>
+        <p>Compare fresh browser analyses or the bundled example results. Keep locally exported contracts and reports together for reproduction. A report loaded through import is unverified, including a previously exported result.</p>
       </div>
     </section>
     <section className="panel" aria-labelledby="limits-guide-title">

@@ -89,7 +89,7 @@ node src/cli.ts analyze fixtures/contracts/voucher.json --export-report voucher.
 node src/cli.ts validate --report voucher.report.json
 ```
 
-The first command exits `1` and still writes the report. Import checks local JSON files up to 4 MiB for structural and internal consistency. Imported verdicts remain claims until reproduced with the original contract and settings. The dashboard uses the report's witness and terminal summaries. Full workflow topology is available for bundled examples and browser analyses backed by the original contract. Run `replay CONTRACT REPORT` in the CLI to verify an imported counterexample against its contract, or rerun analysis and compare the complete canonical report. See [report verification status](docs/portable-report-v1.md#verification-status).
+The first command exits `1` and still writes the report. Import checks local JSON files up to 4 MiB for structural and internal consistency. The viewer labels imports unverified and displays reported verdicts and gate claims. Reproduce the full analysis with the original contract and matching versions, effective bounds and completion settings before relying on those claims. Comparisons use fresh browser analyses or bundled results. Keep local report exports with their original contracts. The dashboard uses the report's witness and terminal summaries. Full workflow topology is available for bundled examples and browser analyses backed by the original contract. Run `replay CONTRACT REPORT` in the CLI to verify an imported counterexample against its contract, or rerun analysis and compare the complete canonical report. See [report verification status](docs/portable-report-v1.md#verification-status).
 
 ```sh
 npm --prefix dashboard run build

@@ -1,26 +1,26 @@
 import type { PortableReport } from "../../src/report.ts";
 import { DataRows, Icon, SectionTitle, Verdict, humanize, ruleName, verdictInfo } from "./ui.tsx";
 
-export function Metrics({ report }: { report: PortableReport }) {
+export function Metrics({ report, unverified = false }: { report: PortableReport; unverified?: boolean }) {
   const { verdict, gate, coverage, bounds, assumptionWorlds } = report;
   const meta = verdictInfo(verdict);
   return <section className="metrics" aria-label="Analysis summary">
-    <article className={`metric primary ${meta.tone}`}>
-      <span>Safety verdict</span><Verdict value={verdict} />
-      <small>{meta.detail}</small>
+    <article className={`metric primary ${unverified ? "warning" : meta.tone}`}>
+      <span>{unverified ? "Reported safety verdict" : "Safety verdict"}</span><Verdict value={verdict} unverified={unverified} />
+      <small>{unverified ? "Unverified claim from the imported file." : meta.detail}</small>
     </article>
     <article className="metric">
-      <span>States explored</span><strong>{coverage.statesExplored.toLocaleString("en-US")}</strong>
+      <span>{unverified ? "Reported states explored" : "States explored"}</span><strong>{coverage.statesExplored.toLocaleString("en-US")}</strong>
       <small>of {bounds.effective.maxStates.toLocaleString("en-US")} maximum states</small>
     </article>
     <article className="metric">
-      <span>Search coverage</span><strong className={coverage.complete ? "" : "incomplete-text"}>{coverage.complete ? "Complete" : "Incomplete"}</strong>
+      <span>{unverified ? "Reported search coverage" : "Search coverage"}</span><strong className={coverage.complete ? "" : "incomplete-text"}>{coverage.complete ? "Complete" : "Incomplete"}</strong>
       <small>{coverage.horizonFrontier} live frontier {coverage.horizonFrontier === 1 ? "state" : "states"}{coverage.stateLimitReached ? " · state limit reached" : ""}</small>
     </article>
     <article className="metric">
       <span>Assumption worlds</span><strong>{assumptionWorlds.length}</strong>
-      <small className="gate-status"><Icon name={gate.status === "passed" ? "check" : "alert"} size={13} />
-        Gate {gate.status}{gate.requireCompletion ? " · completion required" : ""}</small>
+      <small className="gate-status"><Icon name={unverified ? "question" : gate.status === "passed" ? "check" : "alert"} size={13} />
+        {unverified ? `Reported gate ${gate.status} · unverified` : `Gate ${gate.status}`}{gate.requireCompletion ? " · completion required" : ""}</small>
     </article>
   </section>;
 }
@@ -48,37 +48,38 @@ export function reportHeadline(report: PortableReport) {
   return report.coverage.complete ? "No modeled failure reached" : "Exploration ended with open paths";
 }
 
-export function FindingLead({ report, openTrace, headlineShown = false }: {
-  report: PortableReport; openTrace: () => void; headlineShown?: boolean;
+export function FindingLead({ report, openTrace, headlineShown = false, unverified = false }: {
+  report: PortableReport; openTrace: () => void; headlineShown?: boolean; unverified?: boolean;
 }) {
   const witness = report.counterexamples[0]?.witness;
   const finding = primaryFinding(report);
   const meta = verdictInfo(report.verdict);
-  const label = finding ? "Primary finding" : "Result summary";
-  return <section className={`finding-lead ${meta.tone}`} aria-labelledby="finding-lead-title">
-    <div className="lead-icon"><Icon name={meta.icon} size={20} /></div>
+  const label = unverified ? "Reported finding" : finding ? "Primary finding" : "Result summary";
+  return <section className={`finding-lead ${unverified ? "warning" : meta.tone}`} aria-labelledby="finding-lead-title">
+    <div className="lead-icon"><Icon name={unverified ? "question" : meta.icon} size={20} /></div>
     <div>{headlineShown ? <h2 className="lead-label" id="finding-lead-title">{label}</h2> :
       <><p className="lead-label">{label}</p><h2 id="finding-lead-title">{reportHeadline(report)}</h2></>}
-      <p>{finding ? `Reached in ${finding.worlds.length} of ${report.assumptionWorlds.length} assumption worlds. Shortest reported path takes ${finding.shortestTransitions} ${finding.shortestTransitions === 1 ? "transition" : "transitions"}.` : meta.detail}
+      <p>{finding ? `${unverified ? "Reported in" : "Reached in"} ${finding.worlds.length} of ${report.assumptionWorlds.length} assumption worlds. Shortest reported path takes ${finding.shortestTransitions} ${finding.shortestTransitions === 1 ? "transition" : "transitions"}.` : unverified ? "The imported file reports incomplete exploration." : meta.detail}
         {report.gate.reason === "completion-required" &&
-        " The gate requires a violation-free completion that the analysis did not establish."}</p>
+        (unverified ? " The file reports that the completion requirement was unsatisfied." :
+          " The gate requires a violation-free completion that the analysis did not establish.")}</p>
     </div>
     {witness && <button className="button primary-button" type="button" onClick={openTrace}>
       Open counterexample <Icon name="arrow" size={14} /></button>}
   </section>;
 }
 
-export function Findings({ report }: { report: PortableReport }) {
+export function Findings({ report, unverified = false }: { report: PortableReport; unverified?: boolean }) {
   return <section className="panel" aria-labelledby="findings-title">
-    <SectionTitle id="findings-title" title="Findings" description="Rules violated by admitted execution paths."
+    <SectionTitle id="findings-title" title={unverified ? "Reported findings" : "Findings"} description={unverified ? "Findings claimed by the imported report." : "Rules violated by admitted execution paths."}
       action={report.conditionalFindings.length > 0 && <span className="quiet-badge">{report.conditionalFindings.length} conditional</span>} />
-    {!report.findings.length ? <p className="panel-text">{report.coverage.complete
+    {!report.findings.length ? <p className="panel-text">{unverified ? "The file reports no invariant or precondition failure." : report.coverage.complete
       ? "No invariant or precondition failure was found within the reported bounds."
       : "No failure was found in the admitted search. Coverage remains incomplete."}</p>
       : <div className="finding-list">{report.findings.map((finding) => {
         const hasWitness = report.counterexamples[0]?.witness.proof.invariant === finding.rule;
         return <article key={finding.rule} className="finding">
-          <div className="split"><h3>{ruleName(finding.rule)}</h3><Verdict value={finding.classification} /></div>
+          <div className="split"><h3>{ruleName(finding.rule)}</h3><Verdict value={finding.classification} unverified={unverified} /></div>
           <code>{finding.rule}</code>
           <p>{finding.explanation}</p>
           <p className="subtle">{finding.worlds.join(", ")} · shortest path {finding.shortestTransitions}
@@ -97,14 +98,15 @@ export function Findings({ report }: { report: PortableReport }) {
   </section>;
 }
 
-export function Reachability({ report }: { report: PortableReport }) {
+export function Reachability({ report, unverified = false }: { report: PortableReport; unverified?: boolean }) {
   const completion = report.completion.reachableInEveryWorld
     ? "A violation-free success or compensated outcome was reached in every world."
     : report.coverage.complete
       ? "At least one world had no violation-free completion within the bounds."
       : "The admitted search did not establish completion in every world.";
   return <section className="panel" aria-labelledby="completion-title">
-    <SectionTitle id="completion-title" title="Completion and review" description={completion} />
+    <SectionTitle id="completion-title" title={unverified ? "Reported completion and review" : "Completion and review"}
+      description={unverified ? "Terminal counts and reachability claimed by the imported file." : completion} />
     <div className="panel-body">
       {report.completion.byWorld.map(({ assumptionWorld, terminals }) => <details key={assumptionWorld} className="context-details"
         open={report.completion.byWorld.length <= 2}>
@@ -129,9 +131,10 @@ export function Reachability({ report }: { report: PortableReport }) {
   </section>;
 }
 
-export function AnalysisContext({ report }: { report: PortableReport }) {
+export function AnalysisContext({ report, unverified = false }: { report: PortableReport; unverified?: boolean }) {
   return <section className="panel" aria-labelledby="context-title">
-    <SectionTitle id="context-title" title="Bounds and assumptions" description={report.verdict === "pass-within-bounds"
+    <SectionTitle id="context-title" title="Bounds and assumptions" description={unverified
+      ? "Model bounds and provider guarantees recorded in the imported file." : report.verdict === "pass-within-bounds"
       ? "The pass applies to this model and its declared guarantees. Provider behavior must be verified separately."
       : "The conditions under which this report applies."} />
     <div className="panel-body context-grid">

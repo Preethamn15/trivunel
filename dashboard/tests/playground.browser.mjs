@@ -185,7 +185,8 @@ test("home through guided voucher analysis, exact path, comparison, export, repl
   const reportPath = join(scratch, "same-key-unknown-report.json");
   await page.getByLabel("Portable report file").setInputFiles(reportPath);
   await ready(page.getByText(/This verdict comes from the imported report/));
-  await ready(metrics(page).getByText("Conditional risk", { exact: true }));
+  await ready(metrics(page).getByText("Reported conditional risk", { exact: true }));
+  await ready(metrics(page).getByText("Reported gate blocked · unverified", { exact: true }));
   await nav(page, "Integrations").click();
   await ready(heading(page, "Local MCP"));
   await screenshot(page, "integrations");

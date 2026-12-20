@@ -63,7 +63,7 @@ export function ImportDialog({ onClose, onImport }: {
     onClose();
   }} aria-labelledby="import-heading">
     <div className="dialog-head">
-      <div><h2 id="import-heading">Import a portable report</h2><p>Inspect a CLI-generated report using a local file.</p></div>
+      <div><h2 id="import-heading">Import a portable report</h2><p>Inspect a local report. Imported verdicts are unverified claims until reproduced.</p></div>
       <button type="button" className="icon-button" onClick={() => {
         cancelImport();
         dialog.current?.close();
