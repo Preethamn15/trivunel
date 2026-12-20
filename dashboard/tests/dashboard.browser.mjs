@@ -298,3 +298,35 @@ test("audit: report import rejects impossible coverage, reversed assumptions and
     await visible(metrics(page).getByText("Violation", { exact: true }));
   }
 });
+
+test("RV1 and RV2: offline import rejects impossible positive-horizon reports and coordinated witness edits", async (t) => {
+  const { context, page } = await open(t);
+  await context.setOffline(true);
+  const impossible = JSON.parse(file("voucher-repaired"));
+  impossible.bounds.effective.maxTransitions = 1;
+  impossible.coverage.statesExplored = 10;
+  impossible.coverage.deduplicatedTransitions = 0;
+  impossible.completion.byWorld[0].terminals[0].safeStates = 9;
+  const probe = JSON.parse(file("artifact-publication-unsafe"));
+  const e = probe.counterexamples[0];
+  e.calls[1].outcome = "FAULT";
+  e.calls[1].transition = e.witness.proof.trace.steps[1].transition = "reconcile/probe/FAULT";
+  for (const [name, report] of [["impossible", impossible], ["probe", probe]]) {
+    await importFile(page, name + ".json", Buffer.from(JSON.stringify(report)));
+    await visible(page.getByRole("alert"));
+    await closeDialog(page);
+    await visible(metrics(page).getByText("Violation", { exact: true }));
+  }
+});
+
+test("import provenance distinguishes structural checks from semantic reproduction", async (t) => {
+  const { context, page } = await open(t);
+  await context.setOffline(true);
+  await importFile(page, "valid.json", file("voucher-repaired"));
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  const notice = page.locator(".import-notice");
+  await visible(notice);
+  assert.match(await notice.textContent(), /structural.*semantic verification/i);
+  assert.match(await notice.textContent(), /original contract/i);
+  await visible(metrics(page).getByText("Bounded pass", { exact: true }));
+});

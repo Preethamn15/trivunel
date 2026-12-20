@@ -19,7 +19,7 @@ The playground passes raw UTF-8 bytes, a draft revision and settings to the same
 
 The editor cancels an active run when its inputs change or when the user leaves. Timed-out, invalid, canceled, and late operations cannot publish a completed report. A previous valid report remains available as a snapshot and receives an explicit stale notice if the draft or settings change. The production content security policy blocks connections. Assets and examples are bundled. The app stores drafts, generated results, pins, and imports in page memory. Explicit downloads create local artifacts.
 
-Report-only inspection checks format and consistency and treats the verdict as an imported claim. Use the CLI to rerun the original contract or replay the witness. The analyzer models declared guarantees and cannot establish provider conformance. For the wire format and assumptions see [Contract v1](contract-v1.md) and [Portable analysis report](portable-report-v1.md).
+Report-only inspection checks format and internal consistency and treats the verdict as an imported claim. The viewer cannot infer whether an imported file was independently reproduced. Run the original contract with identical versions, effective limits and completion settings to reproduce and compare the complete canonical report. Replay verifies a witness path against its original contract. Browser analysis produces a fresh local result. The analyzer models declared guarantees and cannot establish provider conformance. For the wire format and verification procedures see [Contract v1](contract-v1.md) and [Portable analysis report](portable-report-v1.md).
 
 ## Run and verify
 

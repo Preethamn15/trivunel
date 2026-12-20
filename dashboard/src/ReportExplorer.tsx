@@ -56,7 +56,7 @@ export function ReportExplorer({ report, example, local, baseline, importedName,
       </div>
     </details>
     {importedName && <p className="import-notice" role="status">
-      This verdict comes from the imported report. The viewer checked format and consistency. Use the CLI to reproduce the analysis.</p>}
+      This verdict comes from the imported report. Structural and internal consistency checks passed. Semantic verification requires the original contract. Reproduce the full analysis with the same settings, or replay a witness to verify its path.</p>}
     {example && <div className="result-tools"><div className="action-row">
       <button type="button" className="button" onClick={editExample}>Edit this contract <Icon name="arrow" size={14} /></button>
     </div></div>}
