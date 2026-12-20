@@ -2,6 +2,8 @@
 
 **19 December 2026 independent review.** The adversarial audit at `6f8713c` returned HOLD. Local remediation of its five confirmed findings and the verification of the remediation candidate are recorded in [Codex evidence](codex-evidence.md#independent-adversarial-audit-and-remediation--19-december-2026). Independent re-verification is pending. The earlier release review below remains historical evidence.
 
+**19–20 December 2026 final integrity remediation.** Independent re-verification at `4626f13` also returned HOLD, with two remaining medium-severity imported-report consistency findings. The local implementation has since added general bounded-coverage constraints, local witness-snapshot checks, and explicit imported-report provenance wording. The clean-archive verification passed 190 tests and the independent frozen oracle corpus. Both independent HOLD decisions remain historical evidence, and the candidate awaits targeted independent re-verification. See [final integrity remediation evidence](codex-evidence.md#independent-re-verification-hold-and-final-report-integrity-remediation--1920-december-2026).
+
 **NARROW for public release preparation.** Engineering verification covers the bounded engine, CLI, offline viewer, CI commands, and local MCP adapter. The owner has approved Trivunel as the public name. Publication remains pending on owner approvals for licensing, the public Git identity, the publication copy, and release. See the [current publication plan](public-release.md).
 
 ## Findings and corrections
