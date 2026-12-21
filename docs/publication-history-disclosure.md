@@ -1,0 +1,7 @@
+# Publication history disclosure
+
+The original local development history of Trivunel concluded at commit fc1b01536e721df4761bba6157bc3f732d0181e5, at which the project passed its independently executed release acceptance. For privacy, a separate private publication copy was prepared with owner authorization. Author and committer name/email fields in the 49 original commits were changed to Preetham N <194388210+Preethamn15@users.noreply.github.com>. The resulting historical tip is bb76a3f7ba500de65e4c045ac7802fc58eb0ad40.
+
+The verification checks confirmed a one-to-one mapping of all 49 commits, unchanged Git tree IDs and bytes, identical complete commit messages, unchanged author and committer timestamps including timezone offsets, unchanged commit ordering and mapped parent relationships. Git commit IDs changed because identity metadata is part of the hashed commit object. Private workspace checkpoint refs are excluded. Original historical evidence and Git objects remain preserved privately in the original workspace. A full old-to-new hash map is retained privately for authorized audit.
+
+The 49 transformed commits contain the accepted product without content changes. With owner approval, the LICENSE, NOTICE and this disclosure are included together in a separate release preparation commit following the 49 transformed commits. Original hash references within documentation remain historical anchors. The organizer's response concerning this privacy-only history preparation is pending; public repository publication remains pending.

@@ -1,0 +1,14 @@
+Trivunel
+Copyright 2026 Preetham N
+
+The Apache License, Version 2.0 applies to project-owned material within the
+approved scope. Third-party components remain subject to their own licenses.
+
+The static dashboard incorporates React, React DOM, Scheduler and the Vite
+module preload helper under the MIT license. Their complete notices are in
+dashboard/public/THIRD-PARTY-NOTICES.txt and the built distribution.
+Geist Sans and Geist Mono are distributed under the SIL Open Font License 1.1.
+See dashboard/public/fonts/GEIST-OFL.txt for their upstream attribution.
+
+The separately installed MCP packages retain their applicable upstream
+licenses, including the SDK licensing transition notice.
