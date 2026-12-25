@@ -6,11 +6,13 @@
 
 Trivunel explores how declared workflows recover from ambiguous external effects. AgentPreflight was its original working name. Within declared bounds, it can show how a policy duplicates a write, leaves an external obligation unresolved, or safely reaches a terminal. The synthetic examples cover voucher issuance, warehouse compensation, and artifact publication.
 
+**[Watch the 75-second demonstration (MP4, 6.3 MiB)](https://github.com/Preethamn15/trivunel/releases/download/demo-8c873f0/Trivunel-75s.mp4)** · [Follow the walkthrough](docs/demonstration.md)
+
 [Try the live dashboard](https://trivunel.vercel.app/) · [Watch the voucher walkthrough](docs/evidence/judge-experience/) · [Review a workflow with Codex](docs/codex-workflow-review.md) · [Reproduce the benchmark](benchmarks/recovery/README.md)
 
 ## Review a recovery decision
 
-In the [artifact publication example](docs/artifact-publication-oracle.md), a lost reply leads to an authoritative lookup. The unsafe policy publishes again even after `APPLIED`. The repaired policy confirms that write, retries only after `NOT_APPLIED`, and sends `UNKNOWN` to review. Both assume absent deduplication and no late commits. The policy change moves the gate from violation to bounded pass.
+In the [artifact publication example](docs/artifact-publication-oracle.md), a lost reply leads to an authoritative lookup. The unsafe policy publishes again even after `APPLIED`. The repaired policy confirms that write, retries only after `NOT_APPLIED`, and sends `UNKNOWN` to review. Both assume absent deduplication and no late commits. The repaired contract keeps the original invariants and bounds and adds an `APPLIED` check for the new confirmation terminal. The policy change moves the gate from violation to bounded pass.
 
 From the repository root, invoke `$trivunel-workflow-review` in Codex with a synthetic workflow or a v1 contract. The [skill guide](docs/codex-workflow-review.md) covers assumptions, replay and unsupported behavior. The [Codex CLI MCP trial](docs/mcp.md#codex-cli-host-verification) used the local adapter directly.
 
