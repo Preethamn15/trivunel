@@ -1,0 +1,20 @@
+// One policy description feeds the conventional controller and v1 builder.
+export const policies = [
+  { id: "P0", P: "retry", N: "retry", U: "review" },
+  { id: "P1", P: "confirmed", N: "retry", U: "review" },
+  { id: "P2", P: "review", N: "retry", U: "review" },
+  { id: "P3", P: "confirmed", N: "review", U: "review" },
+  { id: "P4", P: "confirmed", N: "confirmed", U: "review" },
+  { id: "P5", P: "confirmed", N: "retry", U: "confirmed" },
+  { id: "P6", P: "confirmed", N: "retry", U: "retry" },
+  { id: "P7", P: "review", N: "review", U: "review" },
+  { id: "C0", dedup: "absent" },
+  { id: "C1", dedup: "guaranteed" },
+  { id: "C2", dedup: "unknown" },
+  { id: "C3", dedup: "unknown", stop: true },
+  { id: "C4", dedup: "guaranteed", fresh: true },
+  { id: "C5", dedup: "guaranteed", exhaust: true },
+  { id: "C6", dedup: "unknown", exhaust: true },
+  { id: "C7", dedup: "absent", exhaust: true },
+  { id: "C8", dedup: "unknown", rejection: true },
+];
