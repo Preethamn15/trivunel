@@ -6,6 +6,16 @@
 
 Trivunel explores how declared workflows recover from ambiguous external effects. AgentPreflight was its original working name. Within declared bounds, it can show how a policy duplicates a write, leaves an external obligation unresolved, or safely reaches a terminal. The synthetic examples cover voucher issuance, warehouse compensation, and artifact publication.
 
+[Try the live dashboard](https://trivunel.vercel.app/) · [Watch the voucher walkthrough](docs/evidence/judge-experience/) · [Review a workflow with Codex](docs/codex-workflow-review.md) · [Reproduce the benchmark](benchmarks/recovery/README.md)
+
+## Review a recovery decision
+
+In the [artifact publication example](docs/artifact-publication-oracle.md), a lost reply leads to an authoritative lookup. The unsafe policy publishes again even after `APPLIED`. The repaired policy confirms that write, retries only after `NOT_APPLIED`, and sends `UNKNOWN` to review. Both assume absent deduplication and no late commits. The policy change moves the gate from violation to bounded pass.
+
+From the repository root, invoke `$trivunel-workflow-review` in Codex with a synthetic workflow or a v1 contract. The [skill guide](docs/codex-workflow-review.md) covers assumptions, replay and unsupported behavior. The [Codex CLI MCP trial](docs/mcp.md#codex-cli-host-verification) used the local adapter directly.
+
+Run `node benchmarks/recovery/run.mjs` to compare hand-authored fault tests, systematic fault injection and bounded exploration. All three detected all ten unsafe policies and accepted all six valid ones. The [results](benchmarks/recovery/README.md) explain schedule coverage, runtime and modeling costs.
+
 ## Install and run
 
 Use Node.js 24 or later. Run from the root of a local checkout or an extracted repository archive. The CLI has no package dependencies. On macOS and Linux, run `./trivunel` from the checkout. Add the checkout directory to your PATH to invoke it as `trivunel`. Use `node src/cli.ts` for direct source invocation on any supported Node.js platform.
@@ -123,6 +133,8 @@ node mcp/demo.ts
 The demo uses the official MCP client to analyze the unsafe and repaired voucher contracts. Configure a local stdio host to launch `node mcp/src/server.ts`. The server identifies itself as `trivunel-mcp`. The adapter exposes inline validation and analysis through the production CLI. Read the returned `report.verdict` to decide whether a successfully completed tool call found a violation. [MCP setup, examples, and limits](docs/mcp.md)
 
 ## Release verification
+
+The [published baseline](https://github.com/Preethamn15/trivunel/commit/44d36057108582f12a282e7076fba807112803fa) passed [Verification](https://github.com/Preethamn15/trivunel/actions/runs/51750381168) and the [Workflow reliability gate](https://github.com/Preethamn15/trivunel/actions/runs/51750381052). See the [final acceptance outcome](docs/codex-evidence.md#release-acceptance-and-hosted-verification) and [publication history disclosure](docs/publication-history-disclosure.md).
 
 The [publication plan](docs/public-release.md) covers release approval and hosting. The [engineering release review](docs/release-readiness.md) records the checks, fixes, publication prerequisites, and competition evidence. Each verdict applies to the declared model, provider assumptions and explored bounds.
 

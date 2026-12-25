@@ -806,3 +806,24 @@ The first parallel workspace browser run encountered timeouts during browser int
 ### Remaining limits and owner decision
 
 The three confirmed findings are closed in implementation-side local verification. The targeted auditor's **HOLD** remains preserved pending owner review and narrowly scoped acceptance. Structural validation tests known necessary consistency relationships. An imported report can remain structurally plausible while making false claims about an omitted model or search. Full reproduction with the original contract establishes the modeled result, and the imported UI treats claims as unverified. Real providers, unmodeled behavior, universal safety, hosted CI/required checks, additional browsers and operating systems, named MCP hosts and physical devices remain outside observed verification. The owner retains publication, deployment, license and public identity/history decisions.
+
+## Release acceptance and hosted verification
+
+The preceding entries retain the decisions and open questions at each milestone. Independent Codex acceptance on 20 December 2026 returned **GO** at the original `fc1b015` after the three historical HOLD decisions. All ten acceptance criteria passed. The checks included 195 automated tests, 359 oracle contracts and 5,709 resource-bound report round trips, with zero incorrect passes among 3,111 incomplete searches. This was independent engineering verification using Codex and separate expectations, with no human developer validation claimed.
+
+The [accepted public product tree](https://github.com/Preethamn15/trivunel/commit/bb76a3f) was followed by a [release documentation commit](https://github.com/Preethamn15/trivunel/commit/44d36057108582f12a282e7076fba807112803fa). The [publication disclosure](publication-history-disclosure.md) explains the identity-only transformation. Organizer confirmation remains pending.
+
+On 25 December 2026, [Verification](https://github.com/Preethamn15/trivunel/actions/runs/51750381168) and the [Workflow reliability gate](https://github.com/Preethamn15/trivunel/actions/runs/51750381052) passed at `44d3605`. Two deployment attempts stopped when Vercel selected Node 26.15.1. A cache-free build pinned Node 24.22.0 and all 11 served files matched the approved hashes. The [live dashboard](https://trivunel.vercel.app/) completed the voucher walkthrough offline after load in desktop and mobile Chromium emulation. These checks apply to the published baseline.
+
+## Competitive improvements and model decisions
+
+The owner supervised the work. An external ChatGPT planning assistant helped select milestones and settings. The following prospective choices were recorded before the work. Runtime settings refer to supervising Codex turns. Separate ephemeral CLI sessions requested Sol Medium and recorded tool or command events and usage without resolved model and effort fields.
+
+| Work | Requested GPT-6.2 Sol effort and rationale | Recorded supervising runtime | Outcome |
+| --- | --- | --- | --- |
+| 01 · Host integration | Medium for an existing adapter | GPT-6.2 Sol Medium | [Nine Codex CLI MCP calls](mcp.md#codex-cli-host-verification), including a successful invocation with a blocked gate. |
+| 02 · Reusable skill | Medium for packaging verified workflows | GPT-6.2 Sol Medium | [Repository skill](codex-workflow-review.md) discovered and invoked. Eight analyses matched expectations. Both ordinary and skill-assisted reviews found the new kit duplicate. |
+| 03 · Comparative experiment | High for fairness, independent expectations and semantic equivalence | GPT-6.2 Sol Medium | [Benchmark](../benchmarks/recovery/README.md) matched the frozen expectations. The requested and recorded efforts differed. |
+| 05A · Integration | Medium for combining verified files and updating documentation | GPT-6.2 Sol Medium | Local integration passed 146 core, 12 MCP and 37 serial Chromium tests, all three TypeScript checks and 31 parity cases. The fresh build matched all 11 baseline asset hashes. Hosted review requires separate authorization. |
+
+The escalation conditions were unresolved compatibility, interpretation, oracle, integration, privacy or regression issues. The work stopped after verification. Sprint 04 human validation was skipped because participants were unavailable. No developer feedback is claimed. The benchmark compares synthetic policies under declared assumptions. Human authoring time was unmeasured. The runtime comparison applies only to the in-memory experiment.

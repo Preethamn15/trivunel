@@ -1,0 +1,2244 @@
+{
+  "sha": "8b145437597fd9a220452691a92f6e551339d957cff496c82b82e8f4163b0eca",
+  "environment": {
+    "node": "v24.22.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "27.3.0"
+  },
+  "summary": [
+    {
+      "method": "A",
+      "detected": 10,
+      "missed": 0,
+      "falseAlarms": 0,
+      "schedules": 91,
+      "possible": 109,
+      "replayed": 10,
+      "failingSchedules": 21,
+      "possibleFailures": 29
+    },
+    {
+      "method": "B",
+      "detected": 10,
+      "missed": 0,
+      "falseAlarms": 0,
+      "schedules": 109,
+      "possible": 109,
+      "replayed": 10,
+      "failingSchedules": 29,
+      "possibleFailures": 29
+    },
+    {
+      "method": "C",
+      "detected": 10,
+      "missed": 0,
+      "falseAlarms": 0,
+      "schedules": 109,
+      "possible": 109,
+      "replayed": 10,
+      "failingSchedules": null,
+      "possibleFailures": 29
+    }
+  ],
+  "rows": [
+    {
+      "id": "P0",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BNA",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LPA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LU",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LPA",
+          "absent:LU"
+        ],
+        "failures": [
+          "absent:LPA"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LPA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LPA",
+          "absent:LU"
+        ],
+        "failures": [
+          "absent:LPA"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LPA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LPA",
+          "absent:LU"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "absent",
+          "path": "LPA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BNA",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LP",
+          "count": 1,
+          "terminal": "confirmed",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LU",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "verdict": "pass-within-bounds",
+        "witness": null
+      }
+    },
+    {
+      "id": "P2",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BNA",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LP",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LU",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "verdict": "pass-within-bounds",
+        "witness": null
+      }
+    },
+    {
+      "id": "P3",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BN",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LP",
+          "count": 1,
+          "terminal": "confirmed",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LU",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "verdict": "pass-within-bounds",
+        "witness": null
+      }
+    },
+    {
+      "id": "P4",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BN",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LP",
+          "count": 1,
+          "terminal": "confirmed",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LU",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [
+          "absent:BN"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "BN",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [
+          "absent:BN"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "BN",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "absent",
+          "path": "BN",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BNA",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LP",
+          "count": 1,
+          "terminal": "confirmed",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LU",
+          "count": 1,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [
+          "absent:BU",
+          "absent:LU"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [
+          "absent:BU",
+          "absent:LU"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "confirmed",
+          "rules": [
+            "CONFIRMED_REQUIRES_APPLIED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "P6",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BNA",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BUA",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LP",
+          "count": 1,
+          "terminal": "confirmed",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LUA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BUA",
+          "absent:LP",
+          "absent:LUA"
+        ],
+        "failures": [
+          "absent:LUA"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LUA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BUA",
+          "absent:LP",
+          "absent:LUA"
+        ],
+        "failures": [
+          "absent:LUA"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LUA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BNA",
+          "absent:BUA",
+          "absent:LP",
+          "absent:LUA"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "absent",
+          "path": "LUA",
+          "count": 2,
+          "terminal": "published",
+          "rules": [
+            "AT_MOST_ONE_PUBLICATION"
+          ]
+        }
+      }
+    },
+    {
+      "id": "P7",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "published",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BN",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BU",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LP",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LU",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BN",
+          "absent:BU",
+          "absent:LP",
+          "absent:LU"
+        ],
+        "verdict": "pass-within-bounds",
+        "witness": null
+      }
+    },
+    {
+      "id": "C0",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BB",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LB",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LL",
+          "count": 2,
+          "terminal": "review",
+          "rules": [
+            "ONE_CREDIT"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:LA",
+          "absent:LL"
+        ],
+        "failures": [
+          "absent:LA",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL"
+        ],
+        "failures": [
+          "absent:LA",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C1",
+      "truth": [
+        {
+          "world": "guaranteed",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LB",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:LA",
+          "guaranteed:LL"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "B": {
+        "covered": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "C": {
+        "inferredCoverage": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "verdict": "pass-within-bounds",
+        "witness": null
+      }
+    },
+    {
+      "id": "C2",
+      "truth": [
+        {
+          "world": "guaranteed",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LB",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BB",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LB",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LL",
+          "count": 2,
+          "terminal": "review",
+          "rules": [
+            "ONE_CREDIT"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:LA",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:LA",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "absent:LA",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "absent:LA",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "verdict": "conditional-risk",
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C3",
+      "truth": [
+        {
+          "world": "guaranteed",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "B",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "L",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "B",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "L",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:B",
+          "absent:L",
+          "guaranteed:A",
+          "guaranteed:B",
+          "guaranteed:L"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:B",
+          "absent:L",
+          "guaranteed:A",
+          "guaranteed:B",
+          "guaranteed:L"
+        ],
+        "failures": [],
+        "witness": null
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:B",
+          "absent:L",
+          "guaranteed:A",
+          "guaranteed:B",
+          "guaranteed:L"
+        ],
+        "verdict": "pass-within-bounds",
+        "witness": null
+      }
+    },
+    {
+      "id": "C4",
+      "truth": [
+        {
+          "world": "guaranteed",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "guaranteed",
+          "path": "LB",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LL",
+          "count": 2,
+          "terminal": "review",
+          "rules": [
+            "ONE_CREDIT"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:LA",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "guaranteed:LA",
+          "guaranteed:LL"
+        ],
+        "witness": {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "guaranteed:LA",
+          "guaranteed:LL"
+        ],
+        "witness": {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C5",
+      "truth": [
+        {
+          "world": "guaranteed",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "guaranteed",
+          "path": "BL",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LB",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "guaranteed",
+          "path": "LL",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:LA",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "guaranteed:BB",
+          "guaranteed:LL"
+        ],
+        "witness": {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "witness": {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "truth": [
+        {
+          "world": "guaranteed",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "guaranteed",
+          "path": "BL",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LB",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "guaranteed",
+          "path": "LL",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "BL",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LB",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LL",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:LA",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:LA",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "absent:BB",
+          "absent:LA",
+          "absent:LL",
+          "guaranteed:BB",
+          "guaranteed:LL"
+        ],
+        "witness": {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "witness": {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BL",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LL"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C7",
+      "truth": [
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "BL",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LB",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LL",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:LA",
+          "absent:LL"
+        ],
+        "failures": [
+          "absent:BB",
+          "absent:LA",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL"
+        ],
+        "failures": [
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BL",
+          "absent:LA",
+          "absent:LB",
+          "absent:LL"
+        ],
+        "verdict": "violation",
+        "witness": {
+          "world": "absent",
+          "path": "BB",
+          "count": 0,
+          "terminal": "compensated",
+          "rules": [
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C8",
+      "truth": [
+        {
+          "world": "guaranteed",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BB",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LB",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "D",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "BD",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "guaranteed",
+          "path": "LD",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "A",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BA",
+          "count": 1,
+          "terminal": "compensated",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BB",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BL",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "LB",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LL",
+          "count": 2,
+          "terminal": "review",
+          "rules": [
+            "ONE_CREDIT"
+          ]
+        },
+        {
+          "world": "absent",
+          "path": "D",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "BD",
+          "count": 0,
+          "terminal": "review",
+          "rules": []
+        },
+        {
+          "world": "absent",
+          "path": "LD",
+          "count": 1,
+          "terminal": "review",
+          "rules": []
+        }
+      ],
+      "A": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:D",
+          "absent:LA",
+          "absent:LD",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:D",
+          "guaranteed:LA",
+          "guaranteed:LD",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "absent:LA",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "B": {
+        "covered": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BD",
+          "absent:BL",
+          "absent:D",
+          "absent:LA",
+          "absent:LB",
+          "absent:LD",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BD",
+          "guaranteed:BL",
+          "guaranteed:D",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LD",
+          "guaranteed:LL"
+        ],
+        "failures": [
+          "absent:LA",
+          "absent:LL"
+        ],
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      },
+      "C": {
+        "inferredCoverage": [
+          "absent:A",
+          "absent:BA",
+          "absent:BB",
+          "absent:BD",
+          "absent:BL",
+          "absent:D",
+          "absent:LA",
+          "absent:LB",
+          "absent:LD",
+          "absent:LL",
+          "guaranteed:A",
+          "guaranteed:BA",
+          "guaranteed:BB",
+          "guaranteed:BD",
+          "guaranteed:BL",
+          "guaranteed:D",
+          "guaranteed:LA",
+          "guaranteed:LB",
+          "guaranteed:LD",
+          "guaranteed:LL"
+        ],
+        "verdict": "conditional-risk",
+        "witness": {
+          "world": "absent",
+          "path": "LA",
+          "count": 2,
+          "terminal": "compensated",
+          "rules": [
+            "ONE_CREDIT",
+            "COMPENSATION_CONFIRMED"
+          ]
+        }
+      }
+    }
+  ],
+  "timings": [
+    {
+      "method": "A",
+      "medianMs": 0.011583500000007518,
+      "q1Ms": 0.01041600000000642,
+      "q3Ms": 0.01358399999999449
+    },
+    {
+      "method": "B",
+      "medianMs": 0.015687499999998522,
+      "q1Ms": 0.013332999999988715,
+      "q3Ms": 0.01920800000000611
+    },
+    {
+      "method": "C",
+      "medianMs": 1.7137500000000045,
+      "q1Ms": 1.6328329999999909,
+      "q3Ms": 1.7971670000000017
+    }
+  ],
+  "samples": {
+    "A": [
+      0.013750000000001705,
+      0.011542000000005714,
+      0.014124999999992838,
+      0.01616599999999835,
+      0.0105829999999969,
+      0.013833000000005313,
+      0.02616700000000094,
+      0.01291699999998741,
+      0.011208000000010543,
+      0.013165999999998235,
+      0.014416999999994573,
+      0.011625000000009322,
+      0.010082999999994513,
+      0.00925000000000864,
+      0.01012500000000216,
+      0.0098339999999979,
+      0.011542000000005714,
+      0.01358399999999449,
+      0.01099999999999568,
+      0.010000000000005116,
+      0.012083000000004063,
+      0.010417000000003895,
+      0.07187500000000568,
+      0.012374999999991587,
+      0.012375000000005798,
+      0.009541999999996165,
+      0.011499999999998067,
+      0.011750000000006366,
+      0.009416000000001645,
+      0.01041600000000642
+    ],
+    "B": [
+      0.01808299999999008,
+      0.01712499999999295,
+      0.0206670000000031,
+      0.01920800000000611,
+      0.014957999999992921,
+      0.020624999999995453,
+      0.018374999999991815,
+      0.02708299999999042,
+      0.015959000000009382,
+      0.015957999999997696,
+      0.02025000000000432,
+      0.019208999999989373,
+      0.014166999999986274,
+      0.012500000000002842,
+      0.049791999999996506,
+      0.01633300000000304,
+      0.012708000000003494,
+      0.013208000000005882,
+      0.013958999999999833,
+      0.012167000000005146,
+      0.013332999999988715,
+      0.013582999999997014,
+      0.015416999999999348,
+      0.015208999999998696,
+      0.015249999999994657,
+      0.012208000000001107,
+      0.021957999999997924,
+      0.01229200000000219,
+      0.011833000000009974,
+      0.018292000000002417
+    ],
+    "C": [
+      1.980249999999998,
+      2.024124999999998,
+      1.8091249999999945,
+      1.8569579999999917,
+      1.9670829999999881,
+      1.7696669999999983,
+      1.8369580000000099,
+      1.7547499999999872,
+      1.8601249999999965,
+      1.776416999999995,
+      1.7324580000000083,
+      1.7739589999999907,
+      1.6673329999999993,
+      1.580292,
+      1.6151669999999996,
+      1.5970839999999953,
+      1.626291000000009,
+      1.6760419999999954,
+      1.6922500000000014,
+      1.665542000000002,
+      1.7389589999999941,
+      1.5915409999999923,
+      1.7971670000000017,
+      1.6950420000000008,
+      1.658042000000009,
+      1.7345830000000007,
+      1.648582999999988,
+      1.6328329999999909,
+      1.5848330000000033,
+      1.5549170000000032
+    ]
+  }
+}
